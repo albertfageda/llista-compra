@@ -166,7 +166,7 @@ body.has-footer .mic { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .menu { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .menu .mw { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(40px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
 .menu .mtop { display: flex; gap: 8px; align-items: center; position: sticky; top: 0; background: var(--bg); padding: 4px 0 8px; z-index: 1; }
-.menu .mtop .modes { flex: 1; }
+.menu .mtop .modes { flex: 1; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .menu .mtop .ibtn { height: 40px; width: 44px; font-size: 1.2rem; }
 .mcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .mcard h3 { margin: 0; font: 600 1rem var(--font-body); }
@@ -346,7 +346,7 @@ html, body { margin: 0; }
       <button class="ibtn" id="btnShare" aria-label="Comparteix el que falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
       <button class="ibtn" id="btnPrint" aria-label="Imprimeix la llista o desa-la en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
       <button class="ibtn pdfbtn" id="btnPdf" aria-label="Descarrega la llista en PDF"><span aria-hidden="true">PDF</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13M6.5 11.5L12 17l5.5-5.5M5 21h14"/></svg></button>
-      <button class="ibtn" id="btnMenu" aria-label="Menú: historial i estadístiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="ibtn" id="btnMenu" aria-label="Menú: historial, estadístiques i accés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <button class="mic" id="mic" aria-label="Digues què falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel" class="sr">Digues què falta</span></button>
     <input id="say" type="text" placeholder="Ex: llet, ous i paper de cuina" autocomplete="off" enterkeyhint="done" aria-label="Digues o escriu què falta" hidden>
@@ -364,8 +364,6 @@ html, body { margin: 0; }
     <div class="empty"><strong>Carregant la llista…</strong>Els productes apareixeran aquí per categories.</div>
   </main>
   <p class="note" id="note" hidden></p>
-  <div id="access" class="access" hidden></div>
-  <div class="foot"><button class="linkbtn" id="btnAccess">Qui hi té accés</button></div>
 </div>
 <div class="qtybar" id="qtybar" hidden></div>
 <div class="menu" id="menu" role="dialog" aria-label="Menú" hidden></div>
@@ -587,8 +585,13 @@ function renderMenu() {
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
   const tab = (k, t) => el("button", { "aria-pressed": String(state.menu === k), onclick: () => { state.menu = k; renderMenu(); m.scrollTop = 0; } }, t);
-  const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("div", { class: "modes", role: "group" }, tab("hist", "Historial"), tab("stats", "Estadístiques")),
+  const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("div", { class: "modes", role: "group" }, tab("hist", "Historial"), tab("stats", "Estadístiques"), window.__llistaAccess ? tab("acc", "Accés") : null),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
+  if (state.menu === "acc" && window.__llistaAccess) {
+    const box = el("section", { class: "mcard access" }, el("h3", {}, "Qui hi té accés"));
+    const inner = el("div", { class: "accin" }); box.append(inner); w.append(box);
+    const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; window.__llistaAccess(inner); return;
+  }
   if (state.menu === "hist") {
     if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
     for (const t of trips) {

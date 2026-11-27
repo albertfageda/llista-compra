@@ -147,12 +147,12 @@
   }
 
   /* Qui hi té accés */
-  async function openAccess() {
-    const pnl = $g("access"); pnl.hidden = !pnl.hidden; if (pnl.hidden) return;
+  /* «Qui hi té accés»: es pinta dins del menú ☰ de l'app */
+  window.__llistaAccess = function (pnl) {
     const u = firebase.auth().currentUser;
     const draw = (emails) => {
       const me = (u.email || "").toLowerCase(), adm = emails[0] === me;
-      pnl.innerHTML = '<h4>Qui hi té accés</h4><ul class="mlist">' + emails.map((m, i) => '<li><span>' + esc(m) + '</span>' + (m === me ? '<em>tu' + (i === 0 ? ' · administrador' : '') + '</em>' : i === 0 ? '<em>administrador</em>' : adm ? '<button class="btn danger" data-m="' + esc(m) + '">Treu</button>' : '') + '</li>').join("") +
+      pnl.innerHTML = '<ul class="mlist">' + emails.map((m, i) => '<li><span>' + esc(m) + '</span>' + (m === me ? '<em>tu' + (i === 0 ? ' · admin' : '') + '</em>' : i === 0 ? '<em>administrador</em>' : adm ? '<button class="btn danger" data-m="' + esc(m) + '">Treu</button>' : '') + '</li>').join("") +
         '</ul>' + (adm ? '<div class="madd"><input id="newMail" type="email" placeholder="correu@gmail.com" autocomplete="off" aria-label="Correu de Google que vols afegir"><button class="btn primary" id="btnAddMail">Afegeix</button></div><p class="vhint">Cada persona entra amb el seu compte de Google. Afegeix el seu correu i després envia-li l\'enllaç.</p><button class="btn" id="btnInvite">Envia l\'enllaç de l\'app</button>' : '<p class="vhint">Només l\'administrador pot afegir o treure persones.</p>') + '<button class="btn" id="btnSignOut">Surt d\'aquest compte</button>';
       pnl.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => fdb.doc("config/members").update({ emails: firebase.firestore.FieldValue.arrayRemove(b.dataset.m) }).then(load)));
       if (adm) $g("btnInvite").onclick = async () => { const url = location.origin + location.pathname, text = "Llista de la compra de casa. Entra amb el teu compte de Google:"; try { if (navigator.share) { await navigator.share({ title: "Llista de la compra", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); $g("btnInvite").textContent = "Enllaç copiat"; } catch (e) {} };
@@ -164,7 +164,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    $g("btnAccess").onclick = openAccess;
     if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.apiKey) {
       gate("<h2>Falta configurar Firebase</h2><p>Enganxa les dades del projecte Firebase a <code>config.js</code>.</p>");
       return;
