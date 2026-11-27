@@ -90,6 +90,9 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; d
 .dd hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
 .addmore { margin-top: 14px; width: 100%; background: none; border: 1px dashed var(--line); border-radius: 12px; padding: 12px; color: var(--muted); font: 500 0.9rem var(--font-body); cursor: pointer; }
 .search { display: flex; gap: 6px; align-items: center; } .search .clrw { flex: 1; }
+.clrw.hasmic > input { padding-right: 88px !important; }
+.clrw.hasmic .clrx { right: 46px; width: 32px; height: 32px; }
+.clrw.hasmic .qmic { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 38px; border-radius: 9px; }
 .search input { border: 2px solid var(--accent); }
 .qmic { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .qmic svg { width: 22px; height: 22px; } .qmic.on { background: var(--cross); animation: pulse 1.2s infinite; }
@@ -1277,6 +1280,7 @@ for (const id of ["say", "q"]) {
   new MutationObserver(syncClr).observe(i, { attributes: true, attributeFilter: ["hidden"] });
 }
 setInterval(syncClr, 500);
+{ const w = $("q").parentNode; if (w.classList.contains("clrw")) { w.classList.add("hasmic"); w.append($("qMic")); } }
 /* A la web, l'administrador és qui va crear la llista; a l'artifact (privat) sempre ho és el propietari */
 function isAdmin() { return window.__llistaAdmin !== false; }
 $("btnPrint").onclick = () => printSheet();
