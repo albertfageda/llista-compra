@@ -63,6 +63,11 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; marg
 .modes button { font: 600 0.9rem var(--font-body); border: 0; border-radius: 8px; padding: 7px 6px; background: transparent; color: var(--muted); cursor: pointer; }
 .modes button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .search { display: flex; gap: 8px; }
+.clrw { position: relative; display: block; flex: 1; min-width: 0; }
+.clrw[hidden] { display: none; }
+.clrw > input { width: 100%; padding-right: 44px !important; }
+.clrx { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--line); color: var(--fg); font-size: 1rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.clrx[hidden] { display: none; }
 .search input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .summary { font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .summary b { color: var(--fg); }
@@ -479,7 +484,7 @@ const QUNITS = ["u", "kg", "g", "L", "paquet", "caixa", "ampolla", "llauna", "pa
 let qtyTimer = null;
 function toggleNeed(it) {
   if (it.needed) { write(it.id, { needed: false, bought: false, qty: null, unit: null }); if (state.qtyFor === it.id) closeQty(); }
-  else { write(it.id, { needed: true, bought: false }); openQty(it.id); }
+  else { write(it.id, { needed: true, bought: false }); openQty(it.id); if (state.q) { $("q").value = ""; state.q = ""; syncClr(); render(); } }
 }
 function openQty(id) { const it = state.items.find((x) => x.id === id); state.qtyFor = id; state.qd = { q: (it && it.qty) || 1 }; renderQty(); }
 let qtyWrite = null;
@@ -989,7 +994,7 @@ function renderVoice() {
   });
   pnl.append(el("div", { class: "vbtns" },
     el("button", { class: "btn primary", onclick: applyVoice }, "Apunta-ho"),
-    el("button", { class: "btn", onclick: () => { voice.plan = null; renderVoice(); } }, "Cancel·la")));
+    el("button", { class: "btn", onclick: () => { voice.plan = null; clearSay(); renderVoice(); } }, "Cancel·la")));
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 async function applyVoice() {
@@ -1029,7 +1034,8 @@ $("mic").onclick = () => {
   $("say").hidden = false;
   if (!d) { vmsg("Toca el 🎤 del teclat, digues què falta i prem Fet."); $("say").focus(); return; }
   if (d.active()) { d.stop().catch(() => {}); return; }
-  voice.base = $("say").value.trim();
+  if (voice.plan) { voice.plan = null; renderVoice(); }
+  $("say").value = ""; voice.base = ""; lastSaid = ""; syncClr();
   d.start(voice.langFail ? undefined : { language: "ca" }).catch((e) => {
     const c = e && e.code;
     if (c === "unavailable" && !voice.langFail) { voice.langFail = true; vmsg("El dictat en català no està disponible. Torna a tocar el micròfon verd per dictar en castellà. Si tampoc va: " + KB_TIP); }
@@ -1069,6 +1075,20 @@ $("say").addEventListener("input", () => {
     lastSaid = t; interpret(t); $("say").blur();
   }, 1800);
 });
+/* Botó ✕ per esborrar el text dictat o buscat */
+function clearSay() { $("say").value = ""; voice.base = ""; lastSaid = ""; clearTimeout(sayTimer); vmsg(""); syncClr(); }
+function syncClr() { for (const id of ["say", "q"]) { const i = $(id), w = i.parentNode; if (w.classList.contains("clrw")) { w.hidden = i.hidden; w.querySelector(".clrx").hidden = !i.value; } } }
+for (const id of ["say", "q"]) {
+  const i = $(id), w = el("span", { class: "clrw" }); i.parentNode.insertBefore(w, i); w.append(i);
+  const x = el("button", { class: "clrx", type: "button", "aria-label": "Esborra el text", onclick: () => {
+    if (id === "say") { clearSay(); voice.plan = null; renderVoice(); } else { i.value = ""; state.q = ""; render(); }
+    syncClr(); i.focus();
+  } }, "✕");
+  x.hidden = true; w.append(x);
+  i.addEventListener("input", syncClr);
+  new MutationObserver(syncClr).observe(i, { attributes: true, attributeFilter: ["hidden"] });
+}
+setInterval(syncClr, 500);
 $("btnMenu").onclick = () => { state.menu = state.menu || "hist"; state.resetAsk = false; renderMenu(); };
 $("btnView").onclick = () => setView(state.view === "sheet" ? "list" : "sheet");
 $("btnSearch").onclick = () => {
