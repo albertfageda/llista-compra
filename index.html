@@ -296,6 +296,14 @@ li.needed .box .x { stroke: var(--surface); }
 .rlist .ibtn:disabled { opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
 .menu .mprint { width: 100%; justify-content: center; font-weight: 600; }
+/* Estil arrodonit a tota l'app: botons en forma de píndola i caixes amb cantonades àmplies */
+.btn, .chip, .ibtn, .addmore, select, input[type="text"], input[type="email"], input[type="number"], .shoplist .btn, .qtybar select { border-radius: 999px !important; }
+.addmore { border-radius: 18px !important; }
+ul, .mcard, .vpanel, .pickshop, .tpanel, .access, .clrask, .addbox, .routebox, .trip, .dd, .qtybar, .menu details, .summary .clrask { border-radius: 18px !important; }
+.blk.hue { border-radius: 16px; overflow: hidden; } .blk.hue h3 { border-radius: 0; padding-left: 8px; }
+section.cat.hue ul { border-left-width: 6px; }
+.dd button { border-radius: 12px !important; }
+.blk .it { border-radius: 10px; }
 #print { position: absolute; left: -10000px; top: 0; width: 283mm; font-family: var(--font-body); color: #1b241f; background: #fff; }
 #print header { display: flex; flex-direction: row; align-items: baseline; gap: 10px; border-bottom: 1.2px solid #1f7a55; padding: 0 0 2px; margin-bottom: 3px; position: static; box-shadow: none; background: none; }
 #print h1 { font: 700 11pt var(--font-body); margin: 0; color: #1f7a55; }
