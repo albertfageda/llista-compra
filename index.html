@@ -79,6 +79,10 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; d
 .search input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .summary { font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .summary b { color: var(--fg); }
+.summary { display: flex; align-items: center; gap: 10px; }
+.summary .clrall { margin-left: auto; border: 1px solid var(--cross); color: var(--cross); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: 600 0.8rem var(--font-body); cursor: pointer; }
+.summary .clrask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--cross); border-radius: 10px; background: var(--cross-soft); color: var(--fg); }
+.summary .clrask span { flex: 1 1 100%; font-size: 0.85rem; }
 .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
 section.cat { margin-top: 18px; }
@@ -866,7 +870,15 @@ function render() {
   $("modeHome").replaceChildren("A casa");
   if (state.mode === "home") {
     $("summary").hidden = false;
-    $("summary").replaceChildren(el("b", {}, String(needed.length)), needed.length === 1 ? " producte seleccionat" : " productes seleccionats");
+    const sm = $("summary");
+    if (state.clearAsk && needed.length) {
+      sm.replaceChildren(el("div", { class: "clrask" }, el("span", {}, "Segur que vols treure les " + needed.length + " creus? Els productes no s'esborren, només es desmarquen."),
+        el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
+        el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
+    } else {
+      sm.replaceChildren(el("span", {}, el("b", {}, String(needed.length)), needed.length === 1 ? " producte seleccionat" : " productes seleccionats"),
+        needed.length && !state.readOnly ? el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "✕ Buida la llista") : null);
+    }
     $("bar").hidden = true;
   } else {
     $("summary").hidden = false;
