@@ -769,7 +769,7 @@ async function readTicket(file) {
     state.ticket = { shop, shopName: (r && r.shop) || "", lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "" })) };
     renderTicket();
   } catch (e) {
-    pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir el tiquet"), el("p", { class: "vhint" }, e && e.code === "not_granted" ? "Cal permetre que l'app faci servir Claude per llegir-lo." : e && e.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : "Prova amb una foto més nítida i amb tot el tiquet dins."),
+    pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir el tiquet"), el("p", { class: "vhint" }, e && e.code === "not_granted" ? "Cal permetre que l'app faci servir Claude per llegir-lo." : e && e.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : e && e.code === "not_enabled" ? "La lectura de tiquets encara no està activada (Firebase → AI Logic)." : "Prova amb una foto més nítida i amb tot el tiquet dins."),
       el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "D'acord")));
   }
 }

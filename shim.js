@@ -52,10 +52,38 @@
     };
   }
 
+  /* Lectura de tiquets amb Firebase AI Logic (Gemini, pla gratuït). Mateixa interfície que el «sample» de l'artifact. */
+  function aiSample() {
+    const V = "https://www.gstatic.com/firebasejs/12.18.0/";
+    let mk = null;
+    const model = () => mk || (mk = (async () => {
+      const { initializeApp } = await import(V + "firebase-app.js");
+      const { getAI, getGenerativeModel, GoogleAIBackend } = await import(V + "firebase-ai.js");
+      const ai = getAI(initializeApp(window.FIREBASE_CONFIG, "ia"), { backend: new GoogleAIBackend() });
+      return (name) => getGenerativeModel(ai, { model: name, generationConfig: { responseMimeType: "application/json", temperature: 0 } });
+    })().catch((e) => { mk = null; throw e; }));
+    const b64 = (blob) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(blob); });
+    return {
+      limits: async () => ({ images: true }),
+      json: async (prompt, opts) => {
+        const get = await model(), parts = [prompt];
+        for (const im of (opts && opts.images) || []) parts.push({ inlineData: { data: await b64(im), mimeType: im.type || "image/jpeg" } });
+        let last = null;
+        for (const name of ["gemini-flash-latest", "gemini-2.5-flash"]) {
+          try { const r = await get(name).generateContent(parts); return JSON.parse(r.response.text().trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); }
+          catch (e) { last = e; if (/429|quota|exhausted/i.test(String(e && e.message))) break; }
+        }
+        console.warn("IA tiquet:", last);
+        const err = new Error("No s'ha pogut llegir"); err.code = /429|quota|exhausted/i.test(String(last && last.message)) ? "rate_limited" : /403|permission|not enabled|disabled|api-not-enabled/i.test(String(last && last.message)) ? "not_enabled" : "failed"; throw err;
+      },
+    };
+  }
+
   window.claude = {
     use: async (name) => {
       if (name === "db") { await ready; return offlineSafe(fdb); }
       if (name === "dictation") return speech();
+      if (name === "sample") { await ready; return aiSample(); }
       return null;
     },
   };
