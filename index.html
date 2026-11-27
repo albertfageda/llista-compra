@@ -611,7 +611,7 @@ function renderMenu() {
     w.append(card("Canvis de preu", chg.length ? null : el("p", { class: "mempty" }, "Quan hi hagi dues fotos de tiquet del mateix súper, aquí veuràs què ha pujat o baixat de preu."),
       ...chg.slice(0, 15).map((c) => el("div", { class: "pchg" }, el("span", {}, itemName(c.id) + " · " + shopName(c.sh)), el("span", { class: c.b > c.a ? "up" : "down" }, (c.b > c.a ? "↑ " : "↓ ") + eur(c.b) + " (" + (c.pct > 0 ? "+" : "") + Math.round(c.pct) + "%)")))));
   }
-  if (!state.readOnly) {
+  if (!state.readOnly && isAdmin()) {
     const nP = Object.keys(state.prices || {}).length, nR = Object.keys(state.learn || {}).length;
     w.append(el("section", { class: "mcard mreset" }, el("h3", {}, "Dades de prova"),
       el("p", { class: "vhint" }, "Esborra l'historial (" + (state.trips || []).length + " compres), els preus apresos (" + nP + " súpers) i els recorreguts apresos (" + nR + "). La llista de productes no es toca."),
@@ -843,6 +843,7 @@ async function write(id, patch) {
 }
 
 function render() {
+  $("btnShare").hidden = !isAdmin();
   $("modeHome").setAttribute("aria-pressed", state.mode === "home");
   $("modeShop").setAttribute("aria-pressed", state.mode === "shop");
   const list = $("list"); list.replaceChildren();
@@ -1230,6 +1231,8 @@ for (const id of ["say", "q"]) {
   new MutationObserver(syncClr).observe(i, { attributes: true, attributeFilter: ["hidden"] });
 }
 setInterval(syncClr, 500);
+/* A la web, l'administrador és qui va crear la llista; a l'artifact (privat) sempre ho és el propietari */
+function isAdmin() { return window.__llistaAdmin !== false; }
 $("btnPrint").onclick = () => printSheet();
 $("btnPdf").onclick = () => pdfSheet();
 $("btnShare").onclick = async () => {

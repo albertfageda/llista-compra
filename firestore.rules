@@ -2,18 +2,38 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
     function members() { return get(/databases/$(database)/documents/config/members).data; }
-    function isMember() { return signedIn() && (request.auth.token.email.lower() in members().emails); }
+    function isMember() { return signedIn() && (me() in members().emails); }
+    // L'administrador és la primera adreça de la llista de membres (qui va crear la llista).
+    function isAdmin() { return isMember() && members().emails[0] == me(); }
 
-    // La primera persona que entra queda com a membre; després només els membres poden afegir-ne.
+    // Només l'administrador pot afegir o treure persones, i no pot deixar de ser el primer.
     match /config/members {
-      allow read, write: if isMember();
+      allow read: if isMember();
+      allow update: if isAdmin() && request.resource.data.emails[0] == resource.data.emails[0];
       allow create: if signedIn()
         && !exists(/databases/$(database)/documents/config/members)
-        && request.resource.data.emails == [request.auth.token.email.lower()];
+        && request.resource.data.emails == [me()];
     }
-    match /{document=**} {
+    match /config/main {
       allow read, write: if isMember();
+    }
+    match /items/{id} {
+      allow read, write: if isMember();
+    }
+    match /prices/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
+    match /routes/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
+    // L'historial de compres només el pot esborrar l'administrador.
+    match /trips/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
     }
   }
 }

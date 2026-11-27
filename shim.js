@@ -85,8 +85,10 @@
     try { snap = await ref.get({ source: "server" }); }
     catch (e) {
       if (e.code === "unavailable") { try { snap = await ref.get(); } catch (e2) {} if (snap) return true; }
-      try { await ref.set({ emails: [email] }); return true; } catch (e3) { return false; }
+      try { await ref.set({ emails: [email] }); window.__llistaAdmin = true; return true; } catch (e3) { return false; }
     }
+    /* La primera adreça de la llista és l'administrador: només ell pot afegir o treure persones */
+    if (snap) { const em = (snap.data() || {}).emails || []; window.__llistaAdmin = em[0] === email; }
     return !!snap;
   }
 
@@ -121,10 +123,11 @@
     const pnl = $g("access"); pnl.hidden = !pnl.hidden; if (pnl.hidden) return;
     const u = firebase.auth().currentUser;
     const draw = (emails) => {
-      pnl.innerHTML = '<h4>Qui hi té accés</h4><ul class="mlist">' + emails.map((m) => '<li><span>' + esc(m) + '</span>' + (m === (u.email || "").toLowerCase() ? '<em>tu</em>' : '<button class="btn danger" data-m="' + esc(m) + '">Treu</button>') + '</li>').join("") +
-        '</ul><div class="madd"><input id="newMail" type="email" placeholder="correu@gmail.com" autocomplete="off" aria-label="Correu de Google que vols afegir"><button class="btn primary" id="btnAddMail">Afegeix</button></div><p class="vhint">Cada persona entra amb el seu compte de Google.</p><button class="btn" id="btnSignOut">Surt d\'aquest compte</button>';
+      const me = (u.email || "").toLowerCase(), adm = emails[0] === me;
+      pnl.innerHTML = '<h4>Qui hi té accés</h4><ul class="mlist">' + emails.map((m, i) => '<li><span>' + esc(m) + '</span>' + (m === me ? '<em>tu' + (i === 0 ? ' · administrador' : '') + '</em>' : i === 0 ? '<em>administrador</em>' : adm ? '<button class="btn danger" data-m="' + esc(m) + '">Treu</button>' : '') + '</li>').join("") +
+        '</ul>' + (adm ? '<div class="madd"><input id="newMail" type="email" placeholder="correu@gmail.com" autocomplete="off" aria-label="Correu de Google que vols afegir"><button class="btn primary" id="btnAddMail">Afegeix</button></div><p class="vhint">Cada persona entra amb el seu compte de Google.</p>' : '<p class="vhint">Només l\'administrador pot afegir o treure persones.</p>') + '<button class="btn" id="btnSignOut">Surt d\'aquest compte</button>';
       pnl.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => fdb.doc("config/members").update({ emails: firebase.firestore.FieldValue.arrayRemove(b.dataset.m) }).then(load)));
-      $g("btnAddMail").onclick = () => { const m = $g("newMail").value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return; fdb.doc("config/members").update({ emails: firebase.firestore.FieldValue.arrayUnion(m) }).then(load); };
+      if (adm) $g("btnAddMail").onclick = () => { const m = $g("newMail").value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return; fdb.doc("config/members").update({ emails: firebase.firestore.FieldValue.arrayUnion(m) }).then(load); };
       $g("btnSignOut").onclick = () => firebase.auth().signOut().then(() => location.reload());
     };
     const load = async () => { try { const s = await fdb.doc("config/members").get(); draw((s.data() || {}).emails || []); } catch (e) { pnl.textContent = "No s'ha pogut carregar."; } };
