@@ -335,6 +335,7 @@ html, body { margin: 0; }
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix l'app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
       <button class="ibtn" id="btnPrint" aria-label="Imprimeix la llista o desa-la en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
+      <button class="ibtn" id="btnPdf" aria-label="Desa la llista en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14l3 3 3-3"/></svg></button>
       <button class="ibtn" id="btnMenu" aria-label="Menú: historial i estadístiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <button class="mic" id="mic" aria-label="Digues què falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel" class="sr">Digues què falta</span></button>
@@ -621,7 +622,7 @@ function renderMenu() {
   const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep;
 }
 /* Full imprès: A4 apaïsat, totes les famílies en 6 columnes sense partir-ne cap, lletra ajustada perquè hi càpiga tot. */
-function printSheet() {
+function buildPrint() {
   const old = document.getElementById("print"); if (old) old.remove();
   const cats = baseOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
   const secs = [], sizes = [];
@@ -652,6 +653,31 @@ function printSheet() {
   const tall = () => Math.max(...[...pg.querySelectorAll(".pcol")].map((c) => c.getBoundingClientRect().bottom));
   pg.style.setProperty("--fs", f + "pt");
   while (tall() > lim && f > 4.5) { f -= 0.1; pg.style.setProperty("--fs", f.toFixed(2) + "pt"); }
+  return pg;
+}
+function loadJs(src) { return new Promise((ok, ko) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = ko; document.head.append(t); }); }
+/* PDF directe: es fa una imatge del full i es desa com a PDF A4, sense finestra d'impressió */
+async function pdfSheet() {
+  const b = $("btnPdf"); if (b.disabled) return; b.disabled = true; showNote("Preparant el PDF…");
+  let pg;
+  try {
+    await Promise.all([loadJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"), loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]);
+    pg = buildPrint(); pg.classList.add("snap");
+    const cv = await html2canvas(pg, { scale: 3, backgroundColor: "#ffffff", logging: false, useCORS: true });
+    const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const w = 283, h = Math.min(196, cv.height * w / cv.width);
+    pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 7, 7, w, h);
+    const d = new Date(), name = "llista-compra-" + d.toISOString().slice(0, 10) + ".pdf";
+    const blob = pdf.output("blob"), file = new File([blob], name, { type: "application/pdf" });
+    let shared = false;
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Llista de la compra" }); shared = true; } } catch (e) { if (e && e.name === "AbortError") shared = true; }
+    if (!shared) { const u = URL.createObjectURL(blob), a = el("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    showNote("");
+  } catch (e) { showNote("No s'ha pogut fer el PDF. Prova amb el botó d'imprimir i tria «Desa com a PDF»."); }
+  finally { if (pg) pg.remove(); b.disabled = false; }
+}
+function printSheet() {
+  const pg = buildPrint();
   document.body.classList.add("printing");
   const done = () => { document.body.classList.remove("printing"); pg.remove(); window.removeEventListener("afterprint", done); };
   window.addEventListener("afterprint", done);
@@ -1205,6 +1231,7 @@ for (const id of ["say", "q"]) {
 }
 setInterval(syncClr, 500);
 $("btnPrint").onclick = () => printSheet();
+$("btnPdf").onclick = () => pdfSheet();
 $("btnShare").onclick = async () => {
   const url = "https://albertfageda.github.io/llista-compra/", text = "Llista de la compra de casa. Entra amb el teu compte de Google:";
   try { if (navigator.share) { await navigator.share({ title: "Llista de la compra", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
