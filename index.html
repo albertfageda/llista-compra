@@ -79,6 +79,15 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; d
 .search input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .summary { font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .summary b { color: var(--fg); }
+.search { position: relative; }
+.search .sbtn { height: 46px; width: 46px; border-radius: 12px; }
+.search .sbtn[hidden] { display: none; }
+.dd { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 240px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 6px; display: flex; flex-direction: column; }
+.dd[hidden] { display: none; }
+.dd button { display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; border-radius: 10px; padding: 11px 12px; font: 500 0.98rem var(--font-body); color: var(--fg); cursor: pointer; }
+.dd button:hover, .dd button:focus-visible { background: var(--bg); outline: none; }
+.dd .ddi { width: 24px; text-align: center; font-size: 1.1rem; }
+.dd hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
 .addmore { margin-top: 14px; width: 100%; background: none; border: 1px dashed var(--line); border-radius: 12px; padding: 12px; color: var(--muted); font: 500 0.9rem var(--font-body); cursor: pointer; }
 .search { display: flex; gap: 6px; align-items: center; } .search .clrw { flex: 1; }
 .search input { border: 2px solid var(--accent); }
@@ -343,15 +352,15 @@ html, body { margin: 0; }
       </div>
       <span class="sync" id="sync" title="Connectant…"><i></i><span id="syncText" class="sr">Connectant…</span></span>
     </div>
-    <div class="row2 tools">
+    <div class="row2 tools" hidden>
       
-      <button class="ibtn" id="btnTicket" aria-label="Fes una foto al tiquet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix el que falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
       <button class="ibtn" id="btnPrint" aria-label="Imprimeix la llista o desa-la en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
       <button class="ibtn pdfbtn" id="btnPdf" aria-label="Descarrega la llista en PDF"><span aria-hidden="true">PDF</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13M6.5 11.5L12 17l5.5-5.5M5 21h14"/></svg></button>
-      <button class="ibtn" id="btnMenu" aria-label="Menú: historial, estadístiques i accés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      
     </div>
     <button class="mic" id="mic" aria-label="Digues què falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel" class="sr">Digues què falta</span></button>
     <input id="say" type="text" placeholder="Ex: llet, ous i paper de cuina" autocomplete="off" enterkeyhint="done" aria-label="Digues o escriu què falta" hidden>
@@ -359,6 +368,9 @@ html, body { margin: 0; }
     <div class="search" id="searchRow">
       <input id="q" type="search" placeholder="Cerca un producte" autocomplete="off" aria-label="Busca o afegeix un producte">
       <button class="qmic" id="qMic" type="button" aria-label="Dicta el producte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="ibtn sbtn" id="btnTicket" aria-label="Fes una foto al tiquet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button class="ibtn sbtn" id="btnMenu" aria-label="Més opcions" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="dd" id="dd" role="menu" hidden></div>
     </div>
     <div class="chips" id="chips" role="group"></div>
     <div class="summary" id="summary"></div>
@@ -1282,7 +1294,27 @@ $("btnShare").onclick = async () => {
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); showNote("Llista copiada. Enganxa-la on vulguis."); } catch (e) { showNote("No s'ha pogut compartir."); }
 };
-$("btnMenu").onclick = () => { state.menu = state.menu || "hist"; state.resetAsk = false; renderMenu(); };
+/* Desplegable del ☰: vista, compartir, imprimir, PDF i el menú d'historial/estadístiques/accés */
+function openPanel(k) { closeDd(); state.menu = k; state.resetAsk = false; renderMenu(); }
+function closeDd() { $("dd").hidden = true; $("btnMenu").setAttribute("aria-expanded", "false"); }
+function ddItem(ico, t, fn) { return el("button", { role: "menuitem", onclick: () => { closeDd(); fn(); } }, el("span", { class: "ddi", "aria-hidden": "true" }, ico), t); }
+$("btnMenu").onclick = (e) => {
+  e.stopPropagation();
+  const dd = $("dd"); if (!dd.hidden) { closeDd(); return; }
+  const home = state.mode === "home";
+  dd.replaceChildren(
+    home ? ddItem(state.view === "sheet" ? "▤" : "▦", state.view === "sheet" ? "Vista en llista gran" : "Vista de full sencer", () => setView(state.view === "sheet" ? "list" : "sheet")) : null,
+    ddItem("🔗", "Comparteix el que falta", () => $("btnShare").click()),
+    ddItem("🖨️", "Imprimeix", () => printSheet()),
+    ddItem("📄", "Descarrega en PDF", () => pdfSheet()),
+    el("hr"),
+    ddItem("🧾", "Historial", () => openPanel("hist")),
+    ddItem("📊", "Estadístiques", () => openPanel("stats")),
+    window.__llistaAccess ? ddItem("👥", "Qui hi té accés", () => openPanel("acc")) : null);
+  dd.hidden = false; $("btnMenu").setAttribute("aria-expanded", "true");
+};
+document.addEventListener("click", (e) => { if (!$("dd").hidden && !$("dd").contains(e.target)) closeDd(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDd(); });
 $("btnView").onclick = () => setView(state.view === "sheet" ? "list" : "sheet");
 $("say").addEventListener("blur", () => setTimeout(() => { if (!$("say").value.trim() && !(voice.d && voice.d.active())) { $("say").hidden = true; vmsg(""); } }, 200));
 $("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
