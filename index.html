@@ -306,6 +306,10 @@ section.cat.hue ul { border-left-width: 6px; }
 .blk .it { border-radius: 10px; }
 .box, .it .b { border-radius: 50% !important; }
 .it .b { width: 16px; height: 16px; font-size: 10px; }
+/* Marcat = cercle ple, sense creu; filet més fi */
+.it.on .b, .blk.hue .it.on .b { color: transparent !important; }
+li.needed .box .x { display: none !important; }
+.it.on { box-shadow: inset 0 0 0 1px var(--fg) !important; }
 #print { position: absolute; left: -10000px; top: 0; width: 283mm; font-family: var(--font-body); color: #1b241f; background: #fff; }
 #print header { display: flex; flex-direction: row; align-items: baseline; gap: 10px; border-bottom: 1.2px solid #1f7a55; padding: 0 0 2px; margin-bottom: 3px; position: static; box-shadow: none; background: none; }
 #print h1 { font: 700 11pt var(--font-body); margin: 0; color: #1f7a55; }
