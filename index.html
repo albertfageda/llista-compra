@@ -898,7 +898,7 @@ function render() {
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
       sm.replaceChildren(el("span", {}, el("b", {}, String(needed.length)), needed.length === 1 ? " producte seleccionat" : " productes seleccionats"),
-        needed.length && !state.readOnly ? el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "✕ Buida la llista") : null);
+        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "✕ Buida la llista")] : []));
     }
     $("bar").hidden = true;
   } else {
