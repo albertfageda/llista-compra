@@ -1109,7 +1109,9 @@ function findMatches(p) {
     if (s) scored.push({ it, s: s - n.length / 100 });
   }
   scored.sort((a, b) => b.s - a.s);
-  return scored.slice(0, 10);
+  /* Si hi ha coincidències bones, no mostris les llunyanes (arròs → no proposis «Protector solar») */
+  const top = scored.length ? scored[0].s : 0;
+  return scored.filter((x) => top < 60 || x.s >= Math.max(45, top - 25)).slice(0, 10);
 }
 const voice = { plan: null, undo: null, d: null, langFail: false, base: "" };
 function interpret(text) {
