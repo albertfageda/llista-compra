@@ -130,6 +130,9 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .mic { position: fixed; z-index: 8; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--accent); color: var(--surface); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .35), 0 2px 4px hsl(150 40% 10% / .25); transition: bottom .2s; }
 body.has-footer .mic { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .row1 .ibtn { height: 40px; width: 44px; }
+.row2.tools { display: flex; gap: 6px; }
+.row2.tools .ibtn { flex: 1; width: auto; height: 40px; }
+.row2.tools .ibtn[hidden] { display: none; }
 .mic svg { width: 34px; height: 34px; }
 .mic:active { transform: translateY(1px); }
 .mic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
@@ -324,11 +327,15 @@ html, body { margin: 0; }
         <button id="modeShop" aria-pressed="false">Al súper</button>
       </div>
       <span class="sync" id="sync" title="Connectant…"><i></i><span id="syncText" class="sr">Connectant…</span></span>
+    </div>
+    <div class="row2 tools">
       <button class="ibtn" id="btnSearch" aria-label="Busca un producte" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button class="ibtn" id="btnTicket" aria-label="Fes una foto al tiquet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
-      <button class="ibtn" id="btnMenu" aria-label="Menú: imprimir, historial i estadístiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="ibtn" id="btnShare" aria-label="Comparteix l'app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
+      <button class="ibtn" id="btnPrint" aria-label="Imprimeix la llista o desa-la en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
+      <button class="ibtn" id="btnMenu" aria-label="Menú: historial i estadístiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <button class="mic" id="mic" aria-label="Digues què falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel" class="sr">Digues què falta</span></button>
     <input id="say" type="text" placeholder="Ex: llet, ous i paper de cuina" autocomplete="off" enterkeyhint="done" aria-label="Digues o escriu què falta" hidden>
@@ -571,7 +578,6 @@ function renderMenu() {
   const tab = (k, t) => el("button", { "aria-pressed": String(state.menu === k), onclick: () => { state.menu = k; renderMenu(); m.scrollTop = 0; } }, t);
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("div", { class: "modes", role: "group" }, tab("hist", "Historial"), tab("stats", "Estadístiques")),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
-  w.append(el("button", { class: "btn mprint", onclick: () => { state.menu = null; renderMenu(); printSheet(); } }, "🖨️ Imprimeix la llista o desa-la en PDF"));
   if (state.menu === "hist") {
     if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
     for (const t of trips) {
@@ -1198,6 +1204,12 @@ for (const id of ["say", "q"]) {
   new MutationObserver(syncClr).observe(i, { attributes: true, attributeFilter: ["hidden"] });
 }
 setInterval(syncClr, 500);
+$("btnPrint").onclick = () => printSheet();
+$("btnShare").onclick = async () => {
+  const url = "https://albertfageda.github.io/llista-compra/", text = "Llista de la compra de casa. Entra amb el teu compte de Google:";
+  try { if (navigator.share) { await navigator.share({ title: "Llista de la compra", text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text + " " + url); showNote("Enllaç copiat. Enganxa'l on vulguis."); } catch (e) { showNote(url); }
+};
 $("btnMenu").onclick = () => { state.menu = state.menu || "hist"; state.resetAsk = false; renderMenu(); };
 $("btnView").onclick = () => setView(state.view === "sheet" ? "list" : "sheet");
 $("btnSearch").onclick = () => {
