@@ -36,7 +36,10 @@
 .blk.hue h3 { background: var(--c); color: var(--fg); border-bottom-color: var(--c); padding: 4px 6px 3px; border-radius: 5px 5px 0 0; }
 .blk.hue .it:not(.on) .b { border-color: var(--cd); }
 section.cat.hue h2 { color: var(--cd); display: flex; align-items: center; gap: 6px; }
-section.cat.hue h2::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.cic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; border: 1.5px solid var(--cd, #999); font-size: 0.95em; line-height: 1; letter-spacing: 0; }
+.blk.hue h3 { display: flex; align-items: center; gap: 5px; }
+.blk.hue h3 .cic { width: 1.8em; height: 1.8em; margin: -2px 0; font-size: 0.9rem; }
+section.cat.hue h2 .cic { font-size: 0.95rem; }
 section.cat.hue ul { border-left: 5px solid var(--c); }
 .chip.hue { border-color: var(--c); color: var(--fg); background: var(--c); }
 .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
@@ -259,6 +262,30 @@ li.needed .box .x { stroke: var(--surface); }
 .rlist .ibtn { height: 36px; width: 40px; font-size: 1.1rem; }
 .rlist .ibtn:disabled { opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+.menu .mprint { width: 100%; justify-content: center; font-weight: 600; }
+#print { position: absolute; left: -10000px; top: 0; width: 283mm; font-family: var(--font-body); color: #1b241f; background: #fff; }
+#print header { display: flex; flex-direction: row; align-items: baseline; gap: 10px; border-bottom: 1.2px solid #1f7a55; padding: 0 0 2px; margin-bottom: 3px; position: static; box-shadow: none; background: none; }
+#print h1 { font: 700 11pt var(--font-body); margin: 0; color: #1f7a55; }
+#print header span { font-size: 6.5pt; color: #5d6b63; }
+#print .lg { display: flex; gap: 1mm; margin-left: 3mm; } #print .lg b { font-size: 5.6pt; font-weight: 600; padding: .3mm 1.6mm; border-radius: 2mm; color: #1b241f; }
+#print .r { margin-left: auto; }
+#print .pcols { display: flex; gap: 3mm; align-items: flex-start; } #print .pcol { flex: 1; min-width: 0; }
+#print section { background: hsl(var(--h) var(--cs) 96%); position: relative; margin: 3.7mm 0 1.6mm; border-radius: 1.5mm; break-inside: avoid; }
+#print .pic { position: absolute; left: 50%; top: -3.3mm; transform: translateX(-50%); width: 6.6mm; height: 6.6mm; border-radius: 50%; background: #fff; border: .45mm solid hsl(var(--h) var(--cs) 30%); box-shadow: 0 0 0 .6mm #fff; display: flex; align-items: center; justify-content: center; font-size: 9pt; line-height: 1; z-index: 2; }
+#print h3 { margin: 0; background: hsl(var(--h) var(--cs) 80%); font: 700 6.3pt var(--font-body); letter-spacing: .04em; text-transform: uppercase; text-align: center; padding: 3.5mm 1.5mm .5mm; border-radius: 1.5mm 1.5mm 0 0; }
+#print ul { list-style: none; margin: 0; padding: .4mm 1.2mm .8mm; background: none; border: 0; border-radius: 0; overflow: visible; }
+#print li { border: 0; background: none; box-shadow: none; font-size: var(--fs, 6.6pt); line-height: 1.27; display: flex; align-items: center; gap: 1.2mm; }
+#print li.b { font-weight: 700; }
+#print .bx { flex: none; width: 2.4mm; height: 2.4mm; border: .25mm solid hsl(var(--h) var(--cs) 30%); border-radius: .4mm; background: #fff; font-size: 5.5pt; line-height: 2.2mm; text-align: center; font-weight: 700; }
+#print li.on .bx { background: #1b241f; color: #fff; border-color: #1b241f; }
+#print .dt { flex: none; width: 1.7mm; height: 1.7mm; border-radius: 50%; display: inline-block; }
+#print em { font-style: normal; color: #c8402e; font-weight: 700; }
+@media print {
+  @page { size: A4 landscape; margin: 7mm 7mm 6mm; }
+  body.printing > *:not(#print) { display: none !important; }
+  body.printing { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.printing #print { position: static; left: auto; }
+}
 </style>
 
 <style>
@@ -301,7 +328,7 @@ html, body { margin: 0; }
       <button class="ibtn" id="btnTicket" aria-label="Fes una foto al tiquet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
-      <button class="ibtn" id="btnMenu" aria-label="Menú: historial i estadístiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="ibtn" id="btnMenu" aria-label="Menú: imprimir, historial i estadístiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <button class="mic" id="mic" aria-label="Digues què falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel" class="sr">Digues què falta</span></button>
     <input id="say" type="text" placeholder="Ex: llet, ous i paper de cuina" autocomplete="off" enterkeyhint="done" aria-label="Digues o escriu què falta" hidden>
@@ -346,7 +373,7 @@ function renderSheet(pool, list) {
   for (const cat of catOrder()) {
     const items = pool.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
     if (!items.length) continue;
-    const blk = el("div", { class: "blk hue", style: "--h:" + hueOf(cat), "data-cat": cat }, el("h3", {}, cat));
+    const blk = el("div", { class: "blk hue", style: hueStyle(cat), "data-cat": cat }, el("h3", {}, catIcon(cat), cat));
     for (const it of items) {
       blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null,
         onclick: () => toggleNeed(it) },
@@ -356,8 +383,23 @@ function renderSheet(pool, list) {
   }
   list.append(grid);
 }
-const HUES = { "Fruita": 100, "Verdura": 135, "Làctics / ous": 205, "Xarcuteria": 345, "Pasta": 42, "Pasta / arròs": 42, "Pa": 38, "Galetes / cereals": 25, "Conserves / rebost": 20, "Begudes": 180, "Higiene personal": 285, "Llegums": 30, "Fruits secs - snacks": 50, "Cafè / infusió / xoco": 15, "Condiments / salses": 65, "Precuinats": 330, "Pa / cereals": 38, "Congelats": 195, "Paper": 230, "Bosses escombraries": 240, "Piles": 260, "Arià": 300, "Farmàcia": 155, "Neteja": 215, "Altres": 0 };
-function hueOf(cat) { if (HUES[cat] != null) return HUES[cat]; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+const GROUPS = [
+  { n: "Fruita i verdura", h: 120, s: 55, c: ["Fruita", "Verdura"] },
+  { n: "Làctics i ous", h: 172, s: 45, c: ["Làctics / ous"] },
+  { n: "Xarcuteria", h: 6, s: 70, c: ["Xarcuteria"] },
+  { n: "Farinacis", h: 46, s: 85, c: ["Pa", "Galetes / cereals", "Pasta / arròs"] },
+  { n: "Rebost", h: 24, s: 75, c: ["Llegums", "Conserves / rebost", "Condiments / salses", "Precuinats"] },
+  { n: "Esmorzar i picar", h: 25, s: 30, c: ["Cafè / infusió / xocolata", "Fruits secs - snacks"] },
+  { n: "Congelats", h: 205, s: 65, c: ["Congelats"] },
+  { n: "Begudes", h: 268, s: 55, c: ["Begudes"] },
+  { n: "Casa", h: 210, s: 12, c: ["Neteja", "Paper", "Bosses escombraries", "Piles"] },
+  { n: "Cura personal", h: 322, s: 55, c: ["Higiene personal", "Farmàcia"] }
+];
+const GROUP_OF = {}; for (const g of GROUPS) for (const c of g.c) GROUP_OF[c] = g;
+const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧽", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
+function hueOf(cat) { const g = GROUP_OF[cat]; if (g) return g.h; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function hueStyle(cat) { const g = GROUP_OF[cat]; return "--h:" + hueOf(cat) + ";--cs:" + (g ? g.s : 25) + "%"; }
+function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" }, CAT_ICONS[cat] || "🛒"); }
 function pdot(it) { return it.dotColor ? el("span", { class: "pdot", style: "background:" + it.dotColor, "aria-hidden": "true" }) : null; }
 function forShop(i) { return !state.shop || !Array.isArray(i.shops) || !i.shops.length || i.shops.includes(state.shop); }
 function renderChips() {
@@ -369,7 +411,7 @@ function renderChips() {
   } else {
     const cats = catOrder().filter((ct) => state.items.some((i) => (i.cat || "Altres") === ct));
     c.hidden = !cats.length || !!state.q || state.view === "sheet"; c.setAttribute("aria-label", "Ves a la categoria");
-    for (const ct of cats) c.append(el("button", { class: "chip hue", style: "--h:" + hueOf(ct), onclick: () => { const s = document.querySelector('[data-cat="' + CSS.escape(ct) + '"]'); if (s) { const y = s.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8; window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } } }, ct));
+    for (const ct of cats) c.append(el("button", { class: "chip hue", style: hueStyle(ct), onclick: () => { const s = document.querySelector('[data-cat="' + CSS.escape(ct) + '"]'); if (s) { const y = s.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8; window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } } }, ct));
   }
 }
 
@@ -430,7 +472,7 @@ function routeList(pool, list) {
   const rows = routeKeys(pool); let sec = null, ul = null, cur = null;
   rows.forEach((r, i) => {
     const c = r.it.cat || "Altres";
-    if (c !== cur) { cur = c; ul = el("ul"); sec = el("section", { class: "cat hue", style: "--h:" + hueOf(c), "data-cat": c }, el("h2", {}, c), ul); list.append(sec); }
+    if (c !== cur) { cur = c; ul = el("ul"); sec = el("section", { class: "cat hue", style: hueStyle(c), "data-cat": c }, el("h2", {}, catIcon(c), c), ul); list.append(sec); }
     const li = itemRow(r.it);
     if (state.reorder) {
       const move = (dir) => {
@@ -529,6 +571,7 @@ function renderMenu() {
   const tab = (k, t) => el("button", { "aria-pressed": String(state.menu === k), onclick: () => { state.menu = k; renderMenu(); m.scrollTop = 0; } }, t);
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("div", { class: "modes", role: "group" }, tab("hist", "Historial"), tab("stats", "Estadístiques")),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
+  w.append(el("button", { class: "btn mprint", onclick: () => { state.menu = null; renderMenu(); printSheet(); } }, "🖨️ Imprimeix la llista o desa-la en PDF"));
   if (state.menu === "hist") {
     if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
     for (const t of trips) {
@@ -570,6 +613,71 @@ function renderMenu() {
         : el("div", { class: "vbtns" }, el("button", { class: "btn danger", onclick: () => { state.resetAsk = true; renderMenu(); } }, "Esborra dades de prova"))));
   }
   const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep;
+}
+/* Full imprès: A4 apaïsat, totes les famílies en 6 columnes sense partir-ne cap, lletra ajustada perquè hi càpiga tot. */
+function printSheet() {
+  const old = document.getElementById("print"); if (old) old.remove();
+  const cats = baseOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
+  const secs = [], sizes = [];
+  for (const c of cats) {
+    const its = state.items.filter((i) => (i.cat || "Altres") === c).sort((a, b) => a.name.localeCompare(b.name, "ca"));
+    sizes.push(its.length + 1.8);
+    secs.push(el("section", { class: "hue", style: hueStyle(c) }, el("span", { class: "pic" }, CAT_ICONS[c] || "🛒"), el("h3", {}, c),
+      el("ul", {}, ...its.map((i) => el("li", { class: (i.needed ? "on " : "") + (i.bold ? "b" : "") }, el("span", { class: "bx" }, i.needed ? "✕" : ""),
+        i.dotColor ? el("i", { class: "dt", style: "background:" + i.dotColor }) : null, i.name, i.needed && fmtQty(i) ? el("em", {}, " " + fmtQty(i)) : null)))));
+  }
+  /* Repartiment en columnes que minimitza la columna més alta */
+  const K = Math.min(6, secs.length), N = secs.length, pre = [0]; for (const z of sizes) pre.push(pre[pre.length - 1] + z);
+  const memo = new Map();
+  const best = (i, k) => { const key = i + "," + k; if (memo.has(key)) return memo.get(key); let r;
+    if (k === 1) r = [pre[N] - pre[i], [N]];
+    else for (let j = i + 1; j <= N - k + 1; j++) { const [m, cuts] = best(j, k - 1), v = Math.max(pre[j] - pre[i], m); if (!r || v < r[0]) r = [v, [j].concat(cuts)]; }
+    memo.set(key, r); return r; };
+  const cols = []; let a = 0; for (const b of (K ? best(0, K)[1] : [])) { cols.push(el("div", { class: "pcol" }, ...secs.slice(a, b))); a = b; }
+  const d = new Date(), n = state.items.filter((i) => i.needed).length;
+  const pg = el("div", { id: "print" },
+    el("header", {}, el("h1", {}, "Llista de la compra"), el("span", {}, "Marca amb una creu el que falta"),
+      el("span", { class: "lg" }, ...GROUPS.map((g) => el("b", { style: "background:hsl(" + g.h + " " + g.s + "% 80%)" }, g.n))),
+      el("span", { class: "r" }, state.items.length + " productes · " + n + " marcats · imprès el " + d.toLocaleDateString("ca-ES"))),
+    el("div", { class: "pcols" }, ...cols));
+  document.body.append(pg);
+  /* Ajusta la mida de lletra perquè tot càpiga en un full (196 mm d'alçada útil) */
+  let f = 7.2; const lim = pg.getBoundingClientRect().top + 196 * 96 / 25.4;
+  const tall = () => Math.max(...[...pg.querySelectorAll(".pcol")].map((c) => c.getBoundingClientRect().bottom));
+  pg.style.setProperty("--fs", f + "pt");
+  while (tall() > lim && f > 4.5) { f -= 0.1; pg.style.setProperty("--fs", f.toFixed(2) + "pt"); }
+  document.body.classList.add("printing");
+  const done = () => { document.body.classList.remove("printing"); pg.remove(); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  setTimeout(() => { try { window.print(); } catch (e) { done(); showNote("Aquest navegador no deixa imprimir des d'aquí."); } }, 50);
+}
+/* Canvis de dades del 27/11/2026: sense família Arià, dentifrici unificat, «Xoco» → «Xocolata», famílies en l'ordre dels grups. Es fa un sol cop. */
+let migBusy = false;
+async function migrateV2() {
+  if (migBusy || state.readOnly || !state.cfg || state.cfg.mig >= 2 || !state.items.length) return;
+  migBusy = true;
+  try {
+    const OLDX = "Cafè / infusió / xoco", NEWX = "Cafè / infusió / xocolata";
+    const xo = (t) => String(t).replace(/\b([Xx])oco\b/g, "$1ocolata");
+    const byName = (n) => state.items.find((i) => i.name === n);
+    const jobs = [], dup = byName("Dentifrici Fluor 1450 PPM"), polo = byName("Licor del Polo maduixa");
+    for (const it of state.items) {
+      if (it === dup && polo) continue;
+      const patch = {};
+      const nn = it === polo ? "Dentifrici Licor del Polo maduixa" : xo(it.name);
+      if (nn !== it.name) patch.name = nn;
+      let c = it.cat === OLDX ? NEWX : it.cat;
+      if (c === "Arià") c = /exomega|a-derma/i.test(it.name) ? "Farmàcia" : "Higiene personal";
+      if (it === polo) { c = "Higiene personal"; if (dup && dup.needed && !it.needed) patch.needed = true; }
+      if (c !== it.cat) patch.cat = c;
+      if (Object.keys(patch).length) jobs.push(db.collection("items").doc(it.id).update(patch));
+    }
+    if (dup && polo) jobs.push(db.collection("items").doc(dup.id).delete());
+    const order = GROUPS.flatMap((g) => g.c);
+    const rest = (state.cats || []).map((c) => (c === OLDX ? NEWX : c)).filter((c) => c !== "Arià" && !order.includes(c));
+    jobs.push(db.doc("config/main").update({ categories: order.concat(rest), mig: 2 }));
+    await Promise.all(jobs);
+  } catch (e) { migBusy = false; }
 }
 async function resetTestData() {
   state.resetAsk = false;
@@ -682,7 +790,7 @@ function routeBox() {
   const d = state.routeDraft;
   d.forEach((c, i) => {
     const mv = (j) => { const t = d[i]; d[i] = d[j]; d[j] = t; render(); };
-    ol.append(el("li", { class: "hue", style: "--h:" + hueOf(c) }, el("span", { class: "cdot" }), el("span", { class: "rn" }, c),
+    ol.append(el("li", { class: "hue", style: hueStyle(c) }, el("span", { class: "cdot" }), el("span", { class: "rn" }, c),
       el("button", { class: "ibtn", "aria-label": "Puja " + c, disabled: i === 0 ? "" : null, onclick: () => mv(i - 1) }, "↑"),
       el("button", { class: "ibtn", "aria-label": "Baixa " + c, disabled: i === d.length - 1 ? "" : null, onclick: () => mv(i + 1) }, "↓")));
   });
@@ -753,7 +861,7 @@ function render() {
     if (!items.length) continue;
     const ul = el("ul");
     for (const it of items) ul.append(itemRow(it));
-    list.append(el("section", { class: "cat hue", style: "--h:" + hueOf(cat), "data-cat": cat }, el("h2", {}, cat), ul));
+    list.append(el("section", { class: "cat hue", style: hueStyle(cat), "data-cat": cat }, el("h2", {}, catIcon(cat), cat), ul));
   }
   if (others.length) {
     const ul = el("ul"); for (const it of others.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) ul.append(itemRow(it));
@@ -854,7 +962,7 @@ function renderFooter(needed, bought) {
 $("modeHome").onclick = () => { if (state.mode === "shop") commitSeq(); state.mode = "home"; state.routeDraft = null; state.reorder = false; state.confirmClose = false; try { localStorage.setItem("mode", "home"); } catch (e) {} render(); };
 $("modeShop").onclick = () => { closeQty(); voice.undo = null; voice.plan = null; renderVoice(); if (state.mode !== "shop") state.shop = ""; state.mode = "shop"; state.editing = null; try { localStorage.setItem("mode", "shop"); } catch (e) {} render(); };
 /* ---- Què falta? (veu o text) ---- */
-const SYN = { "mermelada": "melmelada", "marmelada": "melmelada", "mejillones": "musclos", "calamares": "calamars", "gambas": "gambes", "pollo": "pollastre", "ternera": "vedella", "cerdo": "porc", "carne": "carn", "picada": "picada", "almendras": "ametlles", "cacahuetes": "cacauets", "embutido": "embotit", "embutit": "embotit", "salchichon": "llonganissa", "longaniza": "llonganissa", "butifarra": "botifarra", "pechuga": "pit", "pechugas": "pit", "huevos": "ous", "patatas": "patates", "fritas": "xips", "bocadillo": "entrepa", "mahonesa": "maionesa", "mayonesa": "maionesa", "vinagreta": "vinagre", "especias": "especies", "canela": "canyella", "comino": "comi", "oregano": "orenga", "perejil": "julivert", "albahaca": "alfabrega", "escoba": "escombra", "fregasuelos": "terra", "friegasuelos": "terra", "servilletes": "tovallons", "tovalloletes": "tovalloletes", "toallitas": "tovalloletes", "cepillo": "raspall", "maquinilla": "fulles", "algodon": "coto", "bastoncillos": "bastonets", "colacao": "cacau", "cola cao": "cacau", "magdalenas": "magdalenes", "bizcocho": "pa de pessic", "cruasan": "croissant", "croissants": "croissant", "tostadas": "biscotes", "pan de molde": "pa de motlle", "molde": "motlle", "mantequilla": "mantega", "natillas": "natilles", "requeson": "mato", "nata": "crema", "leche": "llet", "huevo": "ous", "huevos": "ous", "pan": "pa", "agua": "aigua", "aceite": "oli", "azucar": "sucre", "arroz": "arros", "queso": "formatge", "yogur": "iogurt", "yogures": "iogurt", "iogurts": "iogurt", "mantequilla": "mantega", "jamon": "pernil", "york": "dolc", "pavo": "indiot", "salchichas": "frankfurt", "salsitxes": "frankfurt", "bacon": "baco", "chorizo": "xoric", "papel": "paper", "manzana": "poma", "manzanas": "poma", "pomes": "poma", "platano": "platan", "platanos": "platan", "naranja": "taronges", "naranjas": "taronges", "taronja": "taronges", "tomate": "tomaquet", "tomates": "tomaquet", "tomaquets": "tomaquet", "cebolla": "ceba", "cebollas": "ceba", "cebes": "ceba", "patatas": "patates", "ajo": "alls", "ajos": "alls", "all": "alls", "zanahoria": "pastanaga", "zanahorias": "pastanagues", "pimiento": "pebrot", "pimientos": "pebrot", "calabacin": "carbasso", "pepino": "cogombre", "puerro": "porro", "brocoli": "broquil", "apio": "api", "lechuga": "enciams", "enciam": "enciams", "espinacas": "espinacs", "alcachofa": "escarxofa", "alcachofas": "escarxofa", "champinones": "xampinyo", "champinon": "xampinyo", "esparragos": "esparrecs", "guisantes": "pesols", "maiz": "blat", "fresa": "maduixa", "fresas": "maduixa", "maduixes": "maduixa", "melocoton": "pressec", "ciruela": "pruna", "uva": "raim", "uvas": "raim", "sandia": "sindria", "melon": "melo", "pina": "pinya", "aguacate": "alvocat", "arandanos": "nabius", "cerezas": "cirera", "cireres": "cirera", "higos": "figues", "limon": "llimona", "limones": "llimona", "lima": "llima", "cerveza": "cervesa", "vino": "vi", "zumo": "suc", "refresco": "fanta", "detergente": "detergent", "lejia": "llexiu", "lleixiu": "llexiu", "bayeta": "baieta", "estropajo": "fregalls", "fregall": "fregalls", "rentavaixelles": "rentaplats", "lavavajillas": "rentaplats", "rentaplat": "rentaplats", "pastillas": "pastilles", "capsulas": "capsules", "abrillantador": "abrillantador", "jabon": "sabo", "galletas": "galetes", "cereales": "cereals", "harina": "farina", "levadura": "llevat", "rallado": "ratllat", "tostadas": "biscotes", "garbanzos": "cigrons", "lentejas": "llenties", "alubias": "mongetes", "judias": "mongetes", "habas": "favetes", "nueces": "nous", "avellanas": "avellanes", "pasas": "panses", "pinones": "pinyons", "palomitas": "crispetes", "fideos": "fideus", "espaguetis": "espagueti", "macarrones": "macarrons", "canelones": "canelons", "tortilla": "truita", "gazpacho": "gaspatxo", "helado": "gelat", "helados": "gelat", "gelats": "gelat", "merluza": "lluc", "bacalao": "bacalla", "lenguado": "llenguado", "salmon": "salmo", "sardinas": "sardinetes", "atun": "tonyina", "anchoas": "anxoves", "boquerones": "seitons", "berberechos": "escopinyes", "aceitunas": "olives", "mostaza": "mostassa", "ketchup": "quetxup", "miel": "mel", "pimienta": "pebre", "laurel": "llorer", "descafeinado": "descafeinat", "manzanilla": "camamilla", "tila": "til·la", "tomillo": "farigola", "cacao": "cacau", "nocilla": "nutela", "nutella": "nutela", "chocolate": "xoco", "xocolata": "xoco", "nata": "crema", "flan": "flams", "champu": "xampu", "xampus": "xampu", "desodorante": "desodorant", "cuchillas": "fulles", "compresas": "compresa", "tiritas": "tiretes", "ibuprofeno": "ibuprofen", "servilletas": "tovallons", "panuelos": "mocadors", "aluminio": "alumini", "horno": "forn", "cocina": "cuina", "higienico": "wc", "vater": "wc", "bolsas": "bosses", "basura": "escombraries", "pilas": "piles", "guantes": "guants", "limpiacristales": "vidres", "desengrasante": "desgreixador", "vitro": "vitroclen", "suavizante": "suavitzant", "agulles": "agulles", "pinzas": "agulles", "dutxa": "bany", "ducha": "bany", "dientes": "dentifrici", "dents": "dentifrici", "pasta de dientes": "dentifrici", "papel higienico": "paper wc", "papel de cocina": "paper cuina" };
+const SYN = { "mermelada": "melmelada", "marmelada": "melmelada", "mejillones": "musclos", "calamares": "calamars", "gambas": "gambes", "pollo": "pollastre", "ternera": "vedella", "cerdo": "porc", "carne": "carn", "picada": "picada", "almendras": "ametlles", "cacahuetes": "cacauets", "embutido": "embotit", "embutit": "embotit", "salchichon": "llonganissa", "longaniza": "llonganissa", "butifarra": "botifarra", "pechuga": "pit", "pechugas": "pit", "huevos": "ous", "patatas": "patates", "fritas": "xips", "bocadillo": "entrepa", "mahonesa": "maionesa", "mayonesa": "maionesa", "vinagreta": "vinagre", "especias": "especies", "canela": "canyella", "comino": "comi", "oregano": "orenga", "perejil": "julivert", "albahaca": "alfabrega", "escoba": "escombra", "fregasuelos": "terra", "friegasuelos": "terra", "servilletes": "tovallons", "tovalloletes": "tovalloletes", "toallitas": "tovalloletes", "cepillo": "raspall", "maquinilla": "fulles", "algodon": "coto", "bastoncillos": "bastonets", "colacao": "cacau", "cola cao": "cacau", "magdalenas": "magdalenes", "bizcocho": "pa de pessic", "cruasan": "croissant", "croissants": "croissant", "tostadas": "biscotes", "pan de molde": "pa de motlle", "molde": "motlle", "mantequilla": "mantega", "natillas": "natilles", "requeson": "mato", "nata": "crema", "leche": "llet", "huevo": "ous", "huevos": "ous", "pan": "pa", "agua": "aigua", "aceite": "oli", "azucar": "sucre", "arroz": "arros", "queso": "formatge", "yogur": "iogurt", "yogures": "iogurt", "iogurts": "iogurt", "mantequilla": "mantega", "jamon": "pernil", "york": "dolc", "pavo": "indiot", "salchichas": "frankfurt", "salsitxes": "frankfurt", "bacon": "baco", "chorizo": "xoric", "papel": "paper", "manzana": "poma", "manzanas": "poma", "pomes": "poma", "platano": "platan", "platanos": "platan", "naranja": "taronges", "naranjas": "taronges", "taronja": "taronges", "tomate": "tomaquet", "tomates": "tomaquet", "tomaquets": "tomaquet", "cebolla": "ceba", "cebollas": "ceba", "cebes": "ceba", "patatas": "patates", "ajo": "alls", "ajos": "alls", "all": "alls", "zanahoria": "pastanaga", "zanahorias": "pastanagues", "pimiento": "pebrot", "pimientos": "pebrot", "calabacin": "carbasso", "pepino": "cogombre", "puerro": "porro", "brocoli": "broquil", "apio": "api", "lechuga": "enciams", "enciam": "enciams", "espinacas": "espinacs", "alcachofa": "escarxofa", "alcachofas": "escarxofa", "champinones": "xampinyo", "champinon": "xampinyo", "esparragos": "esparrecs", "guisantes": "pesols", "maiz": "blat", "fresa": "maduixa", "fresas": "maduixa", "maduixes": "maduixa", "melocoton": "pressec", "ciruela": "pruna", "uva": "raim", "uvas": "raim", "sandia": "sindria", "melon": "melo", "pina": "pinya", "aguacate": "alvocat", "arandanos": "nabius", "cerezas": "cirera", "cireres": "cirera", "higos": "figues", "limon": "llimona", "limones": "llimona", "lima": "llima", "cerveza": "cervesa", "vino": "vi", "zumo": "suc", "refresco": "fanta", "detergente": "detergent", "lejia": "llexiu", "lleixiu": "llexiu", "bayeta": "baieta", "estropajo": "fregalls", "fregall": "fregalls", "rentavaixelles": "rentaplats", "lavavajillas": "rentaplats", "rentaplat": "rentaplats", "pastillas": "pastilles", "capsulas": "capsules", "abrillantador": "abrillantador", "jabon": "sabo", "galletas": "galetes", "cereales": "cereals", "harina": "farina", "levadura": "llevat", "rallado": "ratllat", "tostadas": "biscotes", "garbanzos": "cigrons", "lentejas": "llenties", "alubias": "mongetes", "judias": "mongetes", "habas": "favetes", "nueces": "nous", "avellanas": "avellanes", "pasas": "panses", "pinones": "pinyons", "palomitas": "crispetes", "fideos": "fideus", "espaguetis": "espagueti", "macarrones": "macarrons", "canelones": "canelons", "tortilla": "truita", "gazpacho": "gaspatxo", "helado": "gelat", "helados": "gelat", "gelats": "gelat", "merluza": "lluc", "bacalao": "bacalla", "lenguado": "llenguado", "salmon": "salmo", "sardinas": "sardinetes", "atun": "tonyina", "anchoas": "anxoves", "boquerones": "seitons", "berberechos": "escopinyes", "aceitunas": "olives", "mostaza": "mostassa", "ketchup": "quetxup", "miel": "mel", "pimienta": "pebre", "laurel": "llorer", "descafeinado": "descafeinat", "manzanilla": "camamilla", "tila": "til·la", "tomillo": "farigola", "cacao": "cacau", "nocilla": "nutela", "nutella": "nutela", "chocolate": "xocolata", "xoco": "xocolata", "nata": "crema", "flan": "flams", "champu": "xampu", "xampus": "xampu", "desodorante": "desodorant", "cuchillas": "fulles", "compresas": "compresa", "tiritas": "tiretes", "ibuprofeno": "ibuprofen", "servilletas": "tovallons", "panuelos": "mocadors", "aluminio": "alumini", "horno": "forn", "cocina": "cuina", "higienico": "wc", "vater": "wc", "bolsas": "bosses", "basura": "escombraries", "pilas": "piles", "guantes": "guants", "limpiacristales": "vidres", "desengrasante": "desgreixador", "vitro": "vitroclen", "suavizante": "suavitzant", "agulles": "agulles", "pinzas": "agulles", "dutxa": "bany", "ducha": "bany", "dientes": "dentifrici", "dents": "dentifrici", "pasta de dientes": "dentifrici", "papel higienico": "paper wc", "papel de cocina": "paper cuina" };
 const FILLER = /^(ens |em |que |doncs |i |y |tambe |falta |falten |faltan |cal |calen |necessitem |necesitamos |hem de comprar |hay que comprar |compra |comprar |apunta |apuntar |afegeix |anota |posa |un |una |uns |unes |el |la |els |les |l'|del |de |d'|mes |més |algo de |una mica de |un poc de )+/;
 function stem(w) { return w.replace(/(es|s)$/, ""); }
 function splitPhrase(t) {
@@ -877,7 +985,7 @@ function parseQty(p) {
   return rest.length > 1 ? { p: rest, q: q > 1 ? q : null, u: null } : { p, q: null, u: null };
 }
 function fmtQty(it) { return it.qty > 1 ? "×" + it.qty : ""; }
-const CATKW = "Fruita:fruita fruta poma manzan pera platan taronj naranj mandarin maduix fres kiwi mango pinya pina melo melon sindria sandia raim uva cirer cerez pressec melocot prun ciruel figa figue higo nabiu arandan gerd frambues llimon limon llima alvocat aguacat papaia nectarin albercoc albaricoq caqui granad|Verdura:verdur enciam lechug tomaq tomat ceba ceb cebolla all ajo pastanag zanahori pebrot pimient carbass calabac cogombr pepin alberginia berenjen porro puerr api apio bleda acelga espinac col coliflor brocol broquil patat carxof escarxof alcachof rave rabano remolatx xampiny champin bolet seta julivert perejil alfabrega albahac canonges rucula escarola endivi mongeta tendra|Làctics / ous:llet leche iogurt yogur formatg queso mantega mantequ nata kefir quallada mato flam natill postre ou ous huevo burrata mozzarel|Xarcuteria:pernil jamon fuet llonganiss salsitx botifarr butifarr xori choriz salami mortadel baco bacon indiot pavo pollastr pollo carn carne vedell terner porc cerdo xai corder hamburgues frankfurt salchich embotit conill conejo costell|Pasta / arròs:arros arroz basmati quinoa cuscus pasta macarr espaguet fideu fideo tallarin lasany ravioli tortellin gnocchi noodle galet llacos espiral|Conserves / rebost:farina harina llevat levadur arrebossar conserv llaun lata tonyin atun sardin anxov anchoa oliv aceitun melmelad mermelad escopiny berberech musclo mejillon seito boqueron blat maiz piquillo|Begudes:aigua agua suc zumo cervesa cervez vi vino cava refresc cola fanta tonica gin whisky rom ron licor vermut vichy bitter cacaolat batut batido|Higiene personal:xampu champu desodorant dentifric raspall cepill colonia perfum compres tampo maquinet afeitar coto bastonet protector maquillat pinta compeed salvaslip depilat crema|Llegums:llegum cigron garbanz llenti lentej mongete alubia judia fesol favet haba|Fruits secs - snacks:ametll almendr nous nuez nuec avellan cacauet cacahuet pipes pipas xips chips snack crispet palomit panses pasas festuc pistach anacard nacho regaless tortitas|Cafè / infusió / xoco:cafe te infusi xoco chocola xocolat cacau cacao nesquik nutel camamill manzanill til poleo|Condiments / salses:sal sucre azucar oli aceite vinagre pebre pimienta especi salsa maionesa mayones quetxup ketchup mostass mostaz mel miel orenga oregan comin curry pimenton canyell canela llorer laurel soja pesto|Precuinats:pizza precuinat caldo brou sopa croquet canelon gaspatxo gazpach truita tortilla pure sushi empanad risotto|Pa:pa pan barra baguet torrad tostad biscot bastonet crostons motlle|Galetes / cereals:cereal muesli civada avena galete gallet magdalen croissant brioix|Congelats:congelat congelad gelat helad lluc merluz bacall peix pescad calamar gamb langostin llagosti salmo rap sepia pota|Paper:paper papel tovallo servillet mocador panuel film alumini gots vasos|Bosses escombraries:bossa bosses bolsa escombrar basura|Piles:pila piles bateri|Farmàcia:ibuprof paracetam aspirin tiret tirita medicament xarop jarabe gasa termometr vitamin|Neteja:netej limpi detergent suavitzant suavizant lleixiu llexiu lejia fregall estropaj baiet bayet rentaplat rentavaixell lavavajill fregona guant ambientador insecticid amoniac vitro desgreix sabo jabon anticalc abrillant percarbonat llevataq quitamanch agulles";
+const CATKW = "Fruita:fruita fruta poma manzan pera platan taronj naranj mandarin maduix fres kiwi mango pinya pina melo melon sindria sandia raim uva cirer cerez pressec melocot prun ciruel figa figue higo nabiu arandan gerd frambues llimon limon llima alvocat aguacat papaia nectarin albercoc albaricoq caqui granad|Verdura:verdur enciam lechug tomaq tomat ceba ceb cebolla all ajo pastanag zanahori pebrot pimient carbass calabac cogombr pepin alberginia berenjen porro puerr api apio bleda acelga espinac col coliflor brocol broquil patat carxof escarxof alcachof rave rabano remolatx xampiny champin bolet seta julivert perejil alfabrega albahac canonges rucula escarola endivi mongeta tendra|Làctics / ous:llet leche iogurt yogur formatg queso mantega mantequ nata kefir quallada mato flam natill postre ou ous huevo burrata mozzarel|Xarcuteria:pernil jamon fuet llonganiss salsitx botifarr butifarr xori choriz salami mortadel baco bacon indiot pavo pollastr pollo carn carne vedell terner porc cerdo xai corder hamburgues frankfurt salchich embotit conill conejo costell|Pasta / arròs:arros arroz basmati quinoa cuscus pasta macarr espaguet fideu fideo tallarin lasany ravioli tortellin gnocchi noodle galet llacos espiral|Conserves / rebost:farina harina llevat levadur arrebossar conserv llaun lata tonyin atun sardin anxov anchoa oliv aceitun melmelad mermelad escopiny berberech musclo mejillon seito boqueron blat maiz piquillo|Begudes:aigua agua suc zumo cervesa cervez vi vino cava refresc cola fanta tonica gin whisky rom ron licor vermut vichy bitter cacaolat batut batido|Higiene personal:xampu champu desodorant dentifric raspall cepill colonia perfum compres tampo maquinet afeitar coto bastonet protector maquillat pinta compeed salvaslip depilat crema|Llegums:llegum cigron garbanz llenti lentej mongete alubia judia fesol favet haba|Fruits secs - snacks:ametll almendr nous nuez nuec avellan cacauet cacahuet pipes pipas xips chips snack crispet palomit panses pasas festuc pistach anacard nacho regaless tortitas|Cafè / infusió / xocolata:cafe te infusi xoco chocola xocolat cacau cacao nesquik nutel camamill manzanill til poleo|Condiments / salses:sal sucre azucar oli aceite vinagre pebre pimienta especi salsa maionesa mayones quetxup ketchup mostass mostaz mel miel orenga oregan comin curry pimenton canyell canela llorer laurel soja pesto|Precuinats:pizza precuinat caldo brou sopa croquet canelon gaspatxo gazpach truita tortilla pure sushi empanad risotto|Pa:pa pan barra baguet torrad tostad biscot bastonet crostons motlle|Galetes / cereals:cereal muesli civada avena galete gallet magdalen croissant brioix|Congelats:congelat congelad gelat helad lluc merluz bacall peix pescad calamar gamb langostin llagosti salmo rap sepia pota|Paper:paper papel tovallo servillet mocador panuel film alumini gots vasos|Bosses escombraries:bossa bosses bolsa escombrar basura|Piles:pila piles bateri|Farmàcia:ibuprof paracetam aspirin tiret tirita medicament xarop jarabe gasa termometr vitamin|Neteja:netej limpi detergent suavitzant suavizant lleixiu llexiu lejia fregall estropaj baiet bayet rentaplat rentavaixell lavavajill fregona guant ambientador insecticid amoniac vitro desgreix sabo jabon anticalc abrillant percarbonat llevataq quitamanch agulles";
 const CATRULES = CATKW.split("|").map((s) => { const [c, w] = s.split(":"); return [c, w.split(" ")]; });
 function guessCat(said, options) {
   const cats = catOrder();
@@ -1113,7 +1221,7 @@ render();
   db.collection("items").onSnapshot((snap) => {
     state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     state.loaded = true;
-    if (!snap.metadata.fromCache) { clearTimeout(timer); setSync("live", "En directe"); }
+    if (!snap.metadata.fromCache) { clearTimeout(timer); setSync("live", "En directe"); setTimeout(migrateV2, 1500); }
     render();
   }, (e) => { clearTimeout(timer); setSync("off", "Desconnectat"); state.loaded = true; render(); });
   try {
