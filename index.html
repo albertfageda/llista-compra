@@ -860,7 +860,7 @@ function render() {
   const needed = allNeeded;
   const bought = needed.filter((i) => i.bought);
 
-  $("modeHome").textContent = "A casa" + (allNeeded.length ? " · " + allNeeded.length : "");
+  $("modeHome").textContent = "A casa" + (allNeeded.length ? " · " + allNeeded.length + (allNeeded.length === 1 ? " producte" : " productes") : "");
   if (state.mode === "home") {
     $("summary").replaceChildren(); $("summary").hidden = true;
     $("bar").hidden = true;
