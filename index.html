@@ -133,6 +133,8 @@ body.has-footer .mic { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .row2.tools { display: flex; gap: 6px; }
 .row2.tools .ibtn { flex: 1; width: auto; height: 40px; }
 .row2.tools .ibtn[hidden] { display: none; }
+.ibtn.pdfbtn { display: flex; align-items: center; justify-content: center; gap: 1px; font: 800 0.72rem var(--font-body); letter-spacing: 0.02em; }
+.ibtn.pdfbtn svg { width: 16px; height: 16px; }
 .mic svg { width: 34px; height: 34px; }
 .mic:active { transform: translateY(1px); }
 .mic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
@@ -335,7 +337,7 @@ html, body { margin: 0; }
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix l'app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
       <button class="ibtn" id="btnPrint" aria-label="Imprimeix la llista o desa-la en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
-      <button class="ibtn" id="btnPdf" aria-label="Desa la llista en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14l3 3 3-3"/></svg></button>
+      <button class="ibtn pdfbtn" id="btnPdf" aria-label="Descarrega la llista en PDF"><span aria-hidden="true">PDF</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13M6.5 11.5L12 17l5.5-5.5M5 21h14"/></svg></button>
       <button class="ibtn" id="btnMenu" aria-label="Menú: historial i estadístiques"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <button class="mic" id="mic" aria-label="Digues què falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel" class="sr">Digues què falta</span></button>
@@ -669,10 +671,9 @@ async function pdfSheet() {
     pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 7, 7, w, h);
     const d = new Date(), name = "llista-compra-" + d.toISOString().slice(0, 10) + ".pdf";
     const blob = pdf.output("blob"), file = new File([blob], name, { type: "application/pdf" });
-    let shared = false;
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Llista de la compra" }); shared = true; } } catch (e) { if (e && e.name === "AbortError") shared = true; }
-    if (!shared) { const u = URL.createObjectURL(blob), a = el("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
-    showNote("");
+    const u = URL.createObjectURL(file), a = el("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    showNote("PDF desat a Baixades: " + name);
+    setTimeout(() => { if ($("note").textContent.startsWith("PDF desat")) showNote(""); }, 6000);
   } catch (e) { showNote("No s'ha pogut fer el PDF. Prova amb el botó d'imprimir i tria «Desa com a PDF»."); }
   finally { if (pg) pg.remove(); b.disabled = false; }
 }
