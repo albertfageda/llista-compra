@@ -311,6 +311,11 @@ section.cat.hue ul { border-left-width: 6px; }
 li.needed .box .x { display: none !important; }
 .it.on { box-shadow: inset 0 0 0 1px var(--fg) !important; }
 .it.on:not(.bold) { font-weight: 400 !important; }
+/* Punt ple i filet del color (fosc) de la família */
+.blk.hue .it.on .b { background: var(--cd) !important; border-color: var(--cd) !important; }
+.blk.hue .it.on { box-shadow: inset 0 0 0 1px var(--cd) !important; }
+section.cat.hue li.needed .box { background: var(--cd) !important; border-color: var(--cd) !important; }
+section.cat.hue li.needed { box-shadow: inset 4px 0 0 var(--cd); }
 li.needed .name { font-weight: inherit; }
 #print { position: absolute; left: -10000px; top: 0; width: 283mm; font-family: var(--font-body); color: #1b241f; background: #fff; }
 #print header { display: flex; flex-direction: row; align-items: baseline; gap: 10px; border-bottom: 1.2px solid #1f7a55; padding: 0 0 2px; margin-bottom: 3px; position: static; box-shadow: none; background: none; }
