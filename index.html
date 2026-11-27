@@ -92,7 +92,10 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; d
 .search { display: flex; gap: 6px; align-items: center; } .search .clrw { flex: 1; }
 .clrw.hasmic > input { padding-right: 88px !important; }
 .clrw.hasmic .clrx { right: 46px; width: 32px; height: 32px; }
-.clrw.hasmic .qmic { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 38px; border-radius: 9px; }
+.clrw.hasmic .qmic { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 38px; border-radius: 999px; }
+/* Capçalera amb caixes arrodonides a banda i banda (forma de píndola) */
+.row1 .modes, .row1 .modes button, .search input, .search .sbtn { border-radius: 999px !important; }
+.search input { padding-left: 18px !important; }
 .search input { border: 2px solid var(--accent); }
 .qmic { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .qmic svg { width: 22px; height: 22px; } .qmic.on { background: var(--cross); animation: pulse 1.2s infinite; }
