@@ -298,8 +298,8 @@ li.needed .box .x { stroke: var(--surface); }
 #print li.on .bx { background: #1b241f; color: #fff; border-color: #1b241f; }
 #print .dt { flex: none; width: 1.7mm; height: 1.7mm; border-radius: 50%; display: inline-block; }
 #print em { font-style: normal; color: #c8402e; font-weight: 700; }
+@page { size: A4 landscape; margin: 7mm 7mm 6mm; }
 @media print {
-  @page { size: A4 landscape; margin: 7mm 7mm 6mm; }
   body.printing > *:not(#print) { display: none !important; }
   body.printing { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.printing #print { position: static; left: auto; }
