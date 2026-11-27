@@ -66,7 +66,9 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; marg
 .modes button { font: 600 0.9rem var(--font-body); border: 0; border-radius: 8px; padding: 7px 6px; background: transparent; color: var(--muted); cursor: pointer; }
 .modes button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .row1 .modes button { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.88rem; font-weight: 700; white-space: nowrap; padding: 5px 4px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
-.row1 .modes button small { text-transform: none; letter-spacing: 0; font-size: 0.7rem; font-weight: 500; opacity: 0.85; }
+.row1 .modes button { position: relative; overflow: visible; }
+.row1 .modes { overflow: visible; }
+.row1 .modes .badge { position: absolute; top: -9px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--cross); color: #fff; font: 700 0.75rem/22px var(--font-body); letter-spacing: 0; text-transform: none; box-shadow: 0 0 0 2px var(--bg); z-index: 1; }
 .search { display: flex; gap: 8px; }
 .clrw { position: relative; display: block; flex: 1; min-width: 0; }
 .clrw[hidden] { display: none; }
@@ -862,7 +864,7 @@ function render() {
   const needed = allNeeded;
   const bought = needed.filter((i) => i.bought);
 
-  $("modeHome").replaceChildren("A casa", allNeeded.length ? el("small", {}, allNeeded.length + (allNeeded.length === 1 ? " producte" : " productes")) : "");
+  $("modeHome").replaceChildren("A casa", allNeeded.length ? el("span", { class: "badge", "aria-label": allNeeded.length + (allNeeded.length === 1 ? " producte" : " productes") }, String(allNeeded.length)) : "");
   if (state.mode === "home") {
     $("summary").replaceChildren(); $("summary").hidden = true;
     $("bar").hidden = true;
