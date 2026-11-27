@@ -343,7 +343,7 @@ html, body { margin: 0; }
       <span class="sync" id="sync" title="Connectant…"><i></i><span id="syncText" class="sr">Connectant…</span></span>
     </div>
     <div class="row2 tools">
-      <button class="ibtn" id="btnSearch" aria-label="Busca un producte" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      
       <button class="ibtn" id="btnTicket" aria-label="Fes una foto al tiquet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
@@ -355,7 +355,7 @@ html, body { margin: 0; }
     <button class="mic" id="mic" aria-label="Digues què falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel" class="sr">Digues què falta</span></button>
     <input id="say" type="text" placeholder="Ex: llet, ous i paper de cuina" autocomplete="off" enterkeyhint="done" aria-label="Digues o escriu què falta" hidden>
     <p class="vmsg" id="vmsg" role="status" hidden></p>
-    <div class="search" id="searchRow" hidden>
+    <div class="search" id="searchRow">
       <input id="q" type="search" placeholder="Escriu o dicta un producte" autocomplete="off" aria-label="Busca o afegeix un producte">
       <button class="qmic" id="qMic" type="button" aria-label="Dicta el producte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </div>
@@ -1202,7 +1202,7 @@ function setMic(on) { $("mic").classList.toggle("on", on); $("micLabel").textCon
 $("say").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); interpret($("say").value); } });
 $("say").addEventListener("change", () => { if ($("say").value.trim()) interpret($("say").value); });
 /* Micròfon: dicta dins la caixa de cerca (un producte cada cop); el resultat es filtra igual que si l'escrivissis */
-function openSearch() { const r = $("searchRow"); if (r.hidden) { r.hidden = false; $("btnSearch").setAttribute("aria-pressed", "true"); } }
+function openSearch() {}
 function setQ(t) { $("q").value = t; state.q = t; syncClr(); render(); }
 function dictate() {
   openSearch();
@@ -1283,11 +1283,6 @@ $("btnShare").onclick = async () => {
 };
 $("btnMenu").onclick = () => { state.menu = state.menu || "hist"; state.resetAsk = false; renderMenu(); };
 $("btnView").onclick = () => setView(state.view === "sheet" ? "list" : "sheet");
-$("btnSearch").onclick = () => {
-  const r = $("searchRow"), open = r.hidden;
-  r.hidden = !open; $("btnSearch").setAttribute("aria-pressed", String(open));
-  if (open) $("q").focus(); else { $("q").value = ""; state.q = ""; render(); }
-};
 $("say").addEventListener("blur", () => setTimeout(() => { if (!$("say").value.trim() && !(voice.d && voice.d.active())) { $("say").hidden = true; vmsg(""); } }, 200));
 $("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
 
