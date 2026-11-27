@@ -1,0 +1,148 @@
+/* Pont entre l'app i Firebase + micròfon del navegador (substitueix window.claude de l'artifact). */
+(function () {
+  const $g = (id) => document.getElementById(id);
+  let appReady; const ready = new Promise((r) => (appReady = r));
+  let fdb = null;
+
+  function speech() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    const cb = { p: () => {}, f: () => {}, s: () => {} };
+    let rec = null, active = false, text = "";
+    const emit = (s) => cb.s({ state: s });
+    return {
+      active: () => active,
+      onPartial: (f) => { cb.p = f; }, onFinal: (f) => { cb.f = f; }, onState: (f) => { cb.s = f; },
+      stop: async () => { if (rec) rec.stop(); },
+      start: (opts) => new Promise((resolve, reject) => {
+        rec = new SR();
+        rec.lang = opts && opts.language === "ca" ? "ca-ES" : "es-ES";
+        rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+        text = ""; let started = false;
+        active = true; emit("starting");
+        rec.onstart = () => { started = true; emit("listening"); resolve(); };
+        rec.onresult = (e) => { text = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim(); cb.p({ text }); };
+        rec.onerror = (e) => {
+          const code = e.error === "not-allowed" || e.error === "service-not-allowed" ? "not_granted"
+            : e.error === "language-not-supported" ? "unavailable"
+            : e.error === "no-speech" || e.error === "aborted" ? "stopped" : e.error;
+          if (!started) { active = false; emit("idle"); reject({ code }); }
+          else if (code === "not_granted") reject({ code });
+        };
+        rec.onend = () => { if (text) cb.f({ text }); text = ""; active = false; emit("idle"); if (!started) reject({ code: "stopped" }); };
+        try { rec.start(); } catch (err) { active = false; emit("idle"); reject({ code: "unavailable" }); }
+      }),
+    };
+  }
+
+
+  /* Sense cobertura, Firestore desa el canvi al mòbil a l'instant i l'envia quan torna la connexió.
+     Les seves promeses, però, no es resolen fins que el servidor confirma; per no deixar l'app esperant, no les esperem més d'1 s. */
+  const soon = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 1000))]);
+  function wrapDoc(ref) {
+    return { id: ref.id, update: (d) => soon(ref.update(d)), set: (d) => soon(ref.set(d)), delete: () => soon(ref.delete()), onSnapshot: (...a) => ref.onSnapshot(...a), get: (...a) => ref.get(...a) };
+  }
+  function offlineSafe(db) {
+    return {
+      doc: (path) => wrapDoc(db.doc(path)),
+      collection: (name) => {
+        const col = db.collection(name);
+        return { doc: (id) => wrapDoc(id ? col.doc(id) : col.doc()), add: async (d) => { const ref = col.doc(); await soon(ref.set(d)); return wrapDoc(ref); }, onSnapshot: (...a) => col.onSnapshot(...a) };
+      },
+    };
+  }
+
+  window.claude = {
+    use: async (name) => {
+      if (name === "db") { await ready; return offlineSafe(fdb); }
+      if (name === "dictation") return speech();
+      return null;
+    },
+  };
+
+  function gate(html) { const g = $g("gate"); g.hidden = false; $g("gateBody").innerHTML = html; }
+  function closeGate() { $g("gate").hidden = true; }
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  async function importSeed() {
+    const btn = $g("btnSeed"); btn.disabled = true; btn.textContent = "Important…";
+    try {
+      const seed = await (await fetch("seed.json", { cache: "no-store" })).json();
+      await fdb.doc("config/main").set(seed.config);
+      for (let i = 0; i < seed.items.length; i += 400) {
+        const b = fdb.batch();
+        for (const it of seed.items.slice(i, i + 400)) { const { id, ...d } = it; b.set(fdb.collection("items").doc(id), d); }
+        await b.commit();
+      }
+      closeGate(); appReady();
+    } catch (e) { btn.disabled = false; btn.textContent = "Torna-ho a provar"; $g("gateErr").textContent = "No s'ha pogut importar (" + (e.code || e.message) + ")."; }
+  }
+
+  async function checkMember(user) {
+    const email = (user.email || "").toLowerCase();
+    const ref = fdb.doc("config/members");
+    let snap = null;
+    try { snap = await ref.get({ source: "server" }); }
+    catch (e) {
+      if (e.code === "unavailable") { try { snap = await ref.get(); } catch (e2) {} if (snap) return true; }
+      try { await ref.set({ emails: [email] }); return true; } catch (e3) { return false; }
+    }
+    return !!snap;
+  }
+
+  async function onUser(user) {
+    if (!user) {
+      gate('<h2>Llista de la nevera</h2><p>Entra amb el teu compte de Google per veure i editar la llista de casa.</p><button class="btn primary" id="btnIn">Entra amb Google</button><p class="gerr" id="gateErr"></p>');
+      $g("btnIn").onclick = async () => {
+        const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+        try { await firebase.auth().signInWithPopup(p); }
+        catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") firebase.auth().signInWithRedirect(p); else $g("gateErr").textContent = "No s'ha pogut entrar (" + e.code + ")."; }
+      };
+      return;
+    }
+    gate("<p>Comprovant l'accés…</p>");
+    if (!(await checkMember(user))) {
+      gate('<h2>Encara no tens accés</h2><p>Demana a qui porta la llista que afegeixi aquest correu a «Qui hi té accés»:</p><p class="mail">' + esc(user.email) + '</p><button class="btn" id="btnRetry">Ja m\'ha afegit, torna-ho a provar</button> <button class="btn" id="btnOut">Surt</button>');
+      $g("btnRetry").onclick = () => onUser(user); $g("btnOut").onclick = () => firebase.auth().signOut();
+      return;
+    }
+    let empty = false;
+    try { empty = (await fdb.collection("items").limit(1).get()).empty; } catch (e) {}
+    if (empty) {
+      gate('<h2>La llista és buida</h2><p>Vols carregar-hi la llista actual (325 productes, amb les creus i les botigues)?</p><button class="btn primary" id="btnSeed">Importa la llista inicial</button> <button class="btn" id="btnSkip">Comença buida</button><p class="gerr" id="gateErr"></p>');
+      $g("btnSeed").onclick = importSeed; $g("btnSkip").onclick = () => { closeGate(); appReady(); };
+      return;
+    }
+    closeGate(); appReady();
+  }
+
+  /* Qui hi té accés */
+  async function openAccess() {
+    const pnl = $g("access"); pnl.hidden = !pnl.hidden; if (pnl.hidden) return;
+    const u = firebase.auth().currentUser;
+    const draw = (emails) => {
+      pnl.innerHTML = '<h4>Qui hi té accés</h4><ul class="mlist">' + emails.map((m) => '<li><span>' + esc(m) + '</span>' + (m === (u.email || "").toLowerCase() ? '<em>tu</em>' : '<button class="btn danger" data-m="' + esc(m) + '">Treu</button>') + '</li>').join("") +
+        '</ul><div class="madd"><input id="newMail" type="email" placeholder="correu@gmail.com" autocomplete="off" aria-label="Correu de Google que vols afegir"><button class="btn primary" id="btnAddMail">Afegeix</button></div><p class="vhint">Cada persona entra amb el seu compte de Google.</p><button class="btn" id="btnSignOut">Surt d\'aquest compte</button>';
+      pnl.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => fdb.doc("config/members").update({ emails: firebase.firestore.FieldValue.arrayRemove(b.dataset.m) }).then(load)));
+      $g("btnAddMail").onclick = () => { const m = $g("newMail").value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) return; fdb.doc("config/members").update({ emails: firebase.firestore.FieldValue.arrayUnion(m) }).then(load); };
+      $g("btnSignOut").onclick = () => firebase.auth().signOut().then(() => location.reload());
+    };
+    const load = async () => { try { const s = await fdb.doc("config/members").get(); draw((s.data() || {}).emails || []); } catch (e) { pnl.textContent = "No s'ha pogut carregar."; } };
+    load();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $g("btnAccess").onclick = openAccess;
+    if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.apiKey) {
+      gate("<h2>Falta configurar Firebase</h2><p>Enganxa les dades del projecte Firebase a <code>config.js</code>.</p>");
+      return;
+    }
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    fdb = firebase.firestore();
+    fdb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    firebase.auth().getRedirectResult().catch(() => {});
+    firebase.auth().onAuthStateChanged(onUser);
+  });
+
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+})();

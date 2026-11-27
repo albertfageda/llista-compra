@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function members() { return get(/databases/$(database)/documents/config/members).data; }
+    function isMember() { return signedIn() && (request.auth.token.email.lower() in members().emails); }
+
+    // La primera persona que entra queda com a membre; després només els membres poden afegir-ne.
+    match /config/members {
+      allow read, write: if isMember();
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/config/members)
+        && request.resource.data.emails == [request.auth.token.email.lower()];
+    }
+    match /{document=**} {
+      allow read, write: if isMember();
+    }
+  }
+}
