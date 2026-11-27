@@ -829,7 +829,7 @@ async function saveTicket() {
   render();
 }
 /* A casa el botó rodó és el micròfon; al súper, «+» per afegir súpers mentre tries botiga, i la càmera en acabar. */
-function renderAsk() { $("shopFab").hidden = true; const shop = state.mode === "shop"; $("askTicket").hidden = !state.askTicket; $("mic").hidden = shop || !!state.askTicket; $("camFab").hidden = !(sampleFn && state.askTicket); $("camFab").classList.toggle("pulse", !!state.askTicket); }
+function renderAsk() { $("shopFab").hidden = true; const shop = state.mode === "shop"; $("askTicket").hidden = !state.askTicket; $("mic").hidden = true; $("camFab").hidden = !(sampleFn && state.askTicket); $("camFab").classList.toggle("pulse", !!state.askTicket); }
 $("shopFab").onclick = () => { state.shopEdit = true; render(); window.scrollTo({ top: 0 }); };
 $("btnSkipTicket").onclick = () => { state.askTicket = false; renderAsk(); };
 $("camFab").onclick = () => { state.askTicket = false; renderAsk(); $("ticketFile").click(); };
