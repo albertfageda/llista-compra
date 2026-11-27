@@ -977,7 +977,7 @@ function renderFooter(needed, bought) {
   f.hidden = false; document.body.classList.add("has-footer");
   inn.style.paddingRight = "0";
   if (!state.confirmClose) {
-    inn.append(el("span", { class: "hint" }, "Ja ho tens tot? Prem el botó i el que has posat al carro deixarà de sortir a la llista."),
+    inn.append(el("span", { class: "hint" }, "Quan surtis del súper, prem «Acaba la compra»."),
       el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra"));
   } else {
     inn.append(el("span", { class: "hint full" }, "Es trauran " + bought.length + " productes comprats. El que falti es queda a la llista."),
