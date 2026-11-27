@@ -864,9 +864,10 @@ function render() {
   const needed = allNeeded;
   const bought = needed.filter((i) => i.bought);
 
-  $("modeHome").replaceChildren("A casa", allNeeded.length ? el("span", { class: "badge", "aria-label": allNeeded.length + (allNeeded.length === 1 ? " producte" : " productes") }, String(allNeeded.length)) : "");
+  $("modeHome").replaceChildren("A casa");
   if (state.mode === "home") {
-    $("summary").replaceChildren(); $("summary").hidden = true;
+    $("summary").hidden = false;
+    $("summary").replaceChildren(el("b", {}, String(needed.length)), needed.length === 1 ? " producte seleccionat" : " productes seleccionats");
     $("bar").hidden = true;
   } else {
     $("summary").hidden = false;
