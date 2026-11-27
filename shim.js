@@ -92,7 +92,7 @@
 
   async function onUser(user) {
     if (!user) {
-      gate('<h2>Llista de la nevera</h2><p>Entra amb el teu compte de Google per veure i editar la llista de casa.</p><button class="btn primary" id="btnIn">Entra amb Google</button><p class="gerr" id="gateErr"></p>');
+      gate('<h2>Llista de la compra</h2><p>Entra amb el teu compte de Google per veure i editar la llista de casa.</p><button class="btn primary" id="btnIn">Entra amb Google</button><p class="gerr" id="gateErr"></p>');
       $g("btnIn").onclick = async () => {
         const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
         try { await firebase.auth().signInWithPopup(p); }

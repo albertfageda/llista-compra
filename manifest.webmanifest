@@ -1,6 +1,6 @@
 {
-  "name": "Llista de la nevera",
-  "short_name": "Llista",
+  "name": "Llista de la compra",
+  "short_name": "Llista de la compra",
   "lang": "ca",
   "start_url": "./",
   "scope": "./",

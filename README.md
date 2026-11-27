@@ -1,4 +1,4 @@
-# Llista de la nevera (web pròpia)
+# Llista de la compra (web pròpia)
 
 La mateixa app de la llista, però com a web pròpia: s'instal·la al mòbil com una app (pantalla completa, sense barra del navegador) i el micròfon verd funciona amb un sol toc.
 
