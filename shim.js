@@ -47,7 +47,7 @@
       doc: (path) => wrapDoc(db.doc(path)),
       collection: (name) => {
         const col = db.collection(name);
-        return { doc: (id) => wrapDoc(id ? col.doc(id) : col.doc()), add: async (d) => { const ref = col.doc(); await soon(ref.set(d)); return wrapDoc(ref); }, onSnapshot: (...a) => col.onSnapshot(...a) };
+        return { doc: (id) => wrapDoc(id ? col.doc(id) : col.doc()), add: async (d) => { const ref = col.doc(); await soon(ref.set(d)); return wrapDoc(ref); }, onSnapshot: (...a) => col.onSnapshot({ includeMetadataChanges: true }, ...a) };
       },
     };
   }
@@ -109,7 +109,7 @@
     let empty = false;
     try { empty = (await fdb.collection("items").limit(1).get()).empty; } catch (e) {}
     if (empty) {
-      gate('<h2>La llista és buida</h2><p>Vols carregar-hi la llista actual (325 productes, amb les creus i les botigues)?</p><button class="btn primary" id="btnSeed">Importa la llista inicial</button> <button class="btn" id="btnSkip">Comença buida</button><p class="gerr" id="gateErr"></p>');
+      gate('<h2>La llista és buida</h2><p>Vols carregar-hi la llista actual (323 productes, amb les creus i les botigues)?</p><button class="btn primary" id="btnSeed">Importa la llista inicial</button> <button class="btn" id="btnSkip">Comença buida</button><p class="gerr" id="gateErr"></p>');
       $g("btnSeed").onclick = importSeed; $g("btnSkip").onclick = () => { closeGate(); appReady(); };
       return;
     }
