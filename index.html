@@ -745,8 +745,19 @@ function printSheet() {
 }
 /* Canvis de dades del 27/11/2026: sense família Arià, dentifrici unificat, «Xoco» → «Xocolata», famílies en l'ordre dels grups. Es fa un sol cop. */
 let migBusy = false;
+/* 28/11/2026: punt lila per a la xocolata Milka (com l'envoltori) */
+async function migrateV3() {
+  migBusy = true;
+  try {
+    const jobs = state.items.filter((i) => /milka/i.test(i.name) && i.dotColor !== "#8a6fbf").map((i) => db.collection("items").doc(i.id).update({ dotColor: "#8a6fbf" }));
+    jobs.push(db.doc("config/main").update({ mig: 3 }));
+    await Promise.all(jobs);
+  } catch (e) {}
+  migBusy = false;
+}
 async function migrateV2() {
-  if (migBusy || state.readOnly || !state.cfg || state.cfg.mig >= 2 || !state.items.length) return;
+  if (migBusy || state.readOnly || !state.cfg || !state.items.length) return;
+  if (state.cfg.mig >= 2) { if (state.cfg.mig < 3) return migrateV3(); return; }
   migBusy = true;
   try {
     const OLDX = "Cafè / infusió / xoco", NEWX = "Cafè / infusió / xocolata";
@@ -769,7 +780,8 @@ async function migrateV2() {
     const rest = (state.cats || []).map((c) => (c === OLDX ? NEWX : c)).filter((c) => c !== "Arià" && !order.includes(c));
     jobs.push(db.doc("config/main").update({ categories: order.concat(rest), mig: 2 }));
     await Promise.all(jobs);
-  } catch (e) { migBusy = false; }
+  } catch (e) {}
+  migBusy = false;
 }
 async function resetTestData() {
   state.resetAsk = false;
