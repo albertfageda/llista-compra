@@ -323,6 +323,7 @@ section.cat.hue ul { border-left-width: 6px; }
 li.needed .box .x { display: none !important; }
 .it.on, .blk.hue .it.on { background: none !important; box-shadow: none !important; }
 .it .n, .it.bold .n { font-weight: 400; }
+.it .n .nt { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); line-height: 1.2; margin-top: 1px; }
 .it.on .n { font-weight: 700 !important; }
 /* Punt ple i filet del color (fosc) de la família */
 .blk.hue .it.on .b { background: var(--cd) !important; border-color: var(--cd) !important; }
@@ -511,7 +512,7 @@ function renderSheet(pool, list) {
     for (const it of items) {
       blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
         onclick: () => toggleNeed(it) },
-        el("span", { class: "b", "aria-hidden": "true" }, it.needed ? "✕" : ""), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null)));
+        el("span", { class: "b", "aria-hidden": "true" }, it.needed ? "✕" : ""), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null)));
     }
     grid.append(blk);
   }
