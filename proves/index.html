@@ -449,7 +449,8 @@ html, body { margin: 0; }
       
       
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
-      <input type="file" id="prodFile" accept="image/*" multiple hidden>
+      <input type="file" id="prodFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="prodGal" accept="image/*" multiple hidden>
       <button class="qcam" id="qCam" type="button" aria-label="Fes una foto al producte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix el que falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
@@ -1059,7 +1060,7 @@ $("camFab").hidden = true;
 $("btnTicket").onclick = () => $("ticketFile").click();
 /* Afegir un producte fent-li una foto (la IA el reconeix i proposa nom i família; cal confirmar). */
 $("qCam").onclick = () => { if (sampleFn) { state.shots = []; $("prodFile").click(); } };
-$("prodFile").onchange = (e) => { const fs = Array.from((e.target.files) || []); e.target.value = ""; if (!fs.length || !sampleFn) return; state.shots = (state.shots || []).concat(fs).slice(0, 3); renderShots(); };
+$("prodGal").onchange = $("prodFile").onchange = (e) => { const fs = Array.from((e.target.files) || []); e.target.value = ""; if (!fs.length || !sampleFn) return; state.shots = (state.shots || []).concat(fs).slice(0, 3); renderShots(); };
 /* Fins a 3 fotos del mateix producte (davant, darrere, pes...) abans de reconèixer-lo. */
 function renderShots() {
   closeQty(); state.lp = null; state.photo = null;
@@ -1067,6 +1068,7 @@ function renderShots() {
   const thumbs = el("div", { class: "lpthumbs" }, ...state.shots.map((f) => { const im = el("img", { alt: "" }); im.src = URL.createObjectURL(f); return im; }));
   bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, n === 1 ? "1 foto" : n + " fotos"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: () => { state.shots = []; closeLp(); } }, "✕")), thumbs,
     el("p", { class: "lpmsg" }, n < 3 ? "Si cal, fes-ne una altra (per exemple, on posa el pes o la mida)." : "Màxim 3 fotos."),
+    n < 3 ? el("button", { class: "linkbtn", style: "align-self:flex-start", onclick: () => $("prodGal").click() }, "o tria-la de la galeria") : null,
     el("div", { class: "lpbtns" }, n < 3 ? el("button", { class: "btn", onclick: () => $("prodFile").click() }, "+ Una altra foto") : null, el("button", { class: "btn primary", onclick: () => readProduct(state.shots) }, "Reconeix-lo")));
   bar.hidden = false;
 }
