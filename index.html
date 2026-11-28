@@ -339,6 +339,13 @@ li.needed .name { font-weight: inherit; }
 .summary .sico, .summary .xic { width: 36px !important; height: 36px !important; }
 .summary .sico svg { width: 18px !important; height: 18px !important; }
 .summary .xic { font-size: 16px !important; }
+/* Selector de quantitat: cinta fixa a baix; nom a l'esquerra, − n + i ✓ a la dreta */
+.qtybar { left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: 0 -4px 14px hsl(150 30% 10% / .10) !important; flex-direction: row !important; align-items: center; gap: 10px !important; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) !important; z-index: 12 !important; }
+.qtybar .qn { flex: 1; min-width: 0; font-size: .95rem; }
+.qtybar .qc { flex: none; height: 44px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; gap: 4px; flex-wrap: nowrap; }
+.qtybar .qb { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent-soft); color: var(--fg); font: 600 1.25rem/1 var(--font-body); cursor: pointer; display: grid; place-items: center; }
+.qtybar .qc b { min-width: 26px; }
+.qtybar .qok { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font: 800 1.25rem/1 var(--font-body); cursor: pointer; display: grid; place-items: center; }
 #print { position: absolute; left: -10000px; top: 0; width: 283mm; font-family: var(--font-body); color: #1b241f; background: #fff; }
 #print header { display: flex; flex-direction: row; align-items: baseline; gap: 10px; border-bottom: 1.2px solid #14532d; padding: 0 0 2px; margin-bottom: 3px; position: static; box-shadow: none; background: none; }
 #print h1 { font: 700 11pt var(--font-body); margin: 0; color: #14532d; }
@@ -618,13 +625,13 @@ function closeQty() { state.qtyFor = null; state.qd = null; clearTimeout(qtyTime
 function renderQty() {
   const bar = $("qtybar"); const it = state.items.find((x) => x.id === state.qtyFor);
   if (!it || state.readOnly || state.mode !== "home") { bar.hidden = true; return; }
-  clearTimeout(qtyTimer); qtyTimer = setTimeout(closeQty, 8000);
+  clearTimeout(qtyTimer); qtyTimer = setTimeout(closeQty, 4000);
   const d = state.qd, q = d.q;
   const set = (nq) => { nq = Math.max(1, nq); d.q = nq; renderQty(); clearTimeout(qtyWrite); const id = it.id; qtyWrite = setTimeout(() => write(id, { qty: nq }), 350); };
   bar.replaceChildren(el("span", { class: "qn" }, it.name), el("div", { class: "qc" },
-    el("button", { class: "ibtn", "aria-label": "Menys", onclick: () => set(q - 1) }, "−"), el("b", {}, String(q)),
-    el("button", { class: "ibtn", "aria-label": "Més", onclick: () => set(q + 1) }, "+"),
-    el("button", { class: "btn primary", onclick: closeQty }, "Fet")));
+    el("button", { class: "qb", "aria-label": "Menys", onclick: () => set(q - 1) }, "−"), el("b", {}, String(q)),
+    el("button", { class: "qb", "aria-label": "Més", onclick: () => set(q + 1) }, "+")),
+    el("button", { class: "qok", "aria-label": "Fet", onclick: closeQty }, "✓"));
   bar.hidden = false;
 }
 function pinIcon() { const sp = el("span", { class: "pin", "aria-hidden": "true" }); sp.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>'; return sp; }
