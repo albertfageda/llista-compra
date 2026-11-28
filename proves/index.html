@@ -240,7 +240,7 @@ body.fs3 .it .shp { font-size: .75rem; padding: 4px 8px; }
 body.fs3 .it .n .nt { font-size: .85rem; }
 .summary .cnt .ct { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary .cnt .fsbtn { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--accent); cursor: pointer; font-family: var(--font-body); font-weight: 700; line-height: 36px; }
-.summary .cnt .fsbtn .fsa { font-size: 1rem; } .summary .cnt .fsbtn .fsa.b { font-size: .72rem; }
+.summary .cnt .fsbtn .fsa { font-size: .95rem; } .summary .cnt .fsbtn .fsa.b { font-size: .62rem; margin-left: 1px; }
 body.fs1 .it .shp { font-size: 0; width: 7px; height: 7px; padding: 0; background: var(--accent); }
 .summary .cnt .fsbtn + .clrall { margin-left: 4px !important; }
 .blk { break-inside: avoid; margin: 0 0 12px; }
@@ -1298,7 +1298,7 @@ function render() {
     } else {
       sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte a la llista" : " productes a la llista"),
         state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
-          el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "a")) : null,
+          el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
         ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "Buida", el("span", { class: "xic", "aria-hidden": "true" }, "✕"))] : [])));
     }
     $("bar").hidden = true;
