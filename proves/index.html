@@ -1140,7 +1140,7 @@ function renderPhoto() {
   /* opcions sense repetits; 0 = deixar la línia que ja té (si no coincideix amb cap altra) */
   const cur = (it && it.note) || "";
   const lvls = [];
-  for (const l of [0, 1].concat(ph.size ? [2] : [], ph.brand ? [3] : [])) {
+  for (const l of [1].concat(ph.size ? [2] : [], ph.brand ? [3] : [], [0])) { /* de menys a més informació; la nota actual (si és diferent) al final */
     const t = l === 0 ? cur : fmtOf(l);
     if (l === 0 && !cur) continue;
     if (lvls.some((k) => nf(k === 0 ? cur : fmtOf(k)) === nf(t))) continue;
