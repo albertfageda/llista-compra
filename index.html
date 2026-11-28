@@ -495,7 +495,7 @@ function renderSheet(pool, list) {
 const GROUPS = [
   { n: "Fruita i verdura", h: 84, s: 60, c: ["Fruita", "Verdura"] },
   { n: "Làctics i ous", h: 172, s: 45, c: ["Làctics / ous"] },
-  { n: "Xarcuteria", h: 6, s: 70, c: ["Xarcuteria"] },
+  { n: "Carn i xarcuteria", h: 6, s: 70, c: ["Carn", "Xarcuteria"] },
   { n: "Farinacis", h: 46, s: 85, c: ["Pa", "Galetes / cereals", "Pasta / arròs"] },
   { n: "Rebost", h: 24, s: 75, c: ["Llegums", "Conserves / rebost", "Condiments / salses", "Precuinats"] },
   { n: "Esmorzar i picar", h: 25, s: 30, c: ["Cafè / infusió / xocolata", "Fruits secs - snacks"] },
@@ -505,7 +505,7 @@ const GROUPS = [
   { n: "Cura personal", h: 322, s: 55, c: ["Higiene personal", "Farmàcia"] }
 ];
 const GROUP_OF = {}; for (const g of GROUPS) for (const c of g.c) GROUP_OF[c] = g;
-const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
+const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Carn": "🥩", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
 function hueOf(cat) { const g = GROUP_OF[cat]; if (g) return g.h; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 function hueStyle(cat) { const g = GROUP_OF[cat]; return "--h:" + hueOf(cat) + ";--cs:" + (g ? g.s : 25) + "%"; }
 function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" }, CAT_ICONS[cat] || "🛒"); }
@@ -839,10 +839,26 @@ async function migrateV3() {
     await Promise.all(jobs);
   } catch (e) {}
   migBusy = false;
+  if (state.cfg) { state.cfg.mig = Math.max(state.cfg.mig || 0, 3); migrateV4(); }
+}
+/* V4: família «Carn» amb els productes més típics (sense duplicar els que ja existeixin). */
+const MEAT = ["Pit de pollastre", "Cuixes de pollastre", "Ales de pollastre", "Pollastre sencer", "Carn picada", "Hamburgueses", "Mandonguilles", "Bistecs de vedella", "Filets de vedella", "Llom de porc", "Costelles de porc", "Botifarra", "Salsitxes", "Gall dindi (filets)", "Conill", "Costelles de xai"];
+async function migrateV4() {
+  if (migBusy || state.readOnly) return;
+  migBusy = true;
+  try {
+    const have = new Set(state.items.map((i) => norm(i.name)));
+    const jobs = MEAT.filter((n) => !have.has(norm(n))).map((n) => db.collection("items").add({ name: n, cat: "Carn", needed: false, bought: false, order: 999 }));
+    const cats = (state.cfg.categories || state.cats || []).slice();
+    if (!cats.includes("Carn")) { const k = cats.indexOf("Xarcuteria"); cats.splice(k < 0 ? cats.length : k, 0, "Carn"); }
+    jobs.push(db.doc("config/main").update({ categories: cats, mig: 4 }));
+    await Promise.all(jobs);
+  } catch (e) {}
+  migBusy = false;
 }
 async function migrateV2() {
   if (migBusy || state.readOnly || !state.cfg || !state.items.length) return;
-  if (state.cfg.mig >= 2) { if (state.cfg.mig < 3) return migrateV3(); return; }
+  if (state.cfg.mig >= 2) { if (state.cfg.mig < 3) return migrateV3(); if (state.cfg.mig < 4) return migrateV4(); return; }
   migBusy = true;
   try {
     const OLDX = "Cafè / infusió / xoco", NEWX = "Cafè / infusió / xocolata";
