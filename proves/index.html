@@ -572,7 +572,7 @@ function renderSheet(pool, list) {
     for (const it of items) {
       blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
         onclick: () => toggleNeed(it) },
-        el("span", { class: "b", "aria-hidden": "true" }, it.needed ? "✕" : ""), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null),
+        (() => { const b = el("span", { class: "b", "aria-hidden": "true" }); if (it.needed) b.innerHTML = '<svg viewBox="0 0 10 10" width="62%" height="62%"><path d="M2 2l6 6M8 2l-6 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>'; return b; })(), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null),
         Array.isArray(it.shops) && it.shops.length ? el("span", { class: "shp", role: "button", tabindex: "0", "aria-label": "Súper: " + it.shops.map((k) => state.shops[k] || k).join(", ") + ". Toca per canviar-lo",
           onclick: (e) => { e.stopPropagation(); state.lp = { id: it.id, step: "shop" }; renderLp(); },
           onpointerdown: (e) => e.stopPropagation() }, shopShort(it.shops[0]) + (it.shops.length > 1 ? " +" + (it.shops.length - 1) : "")) : null));
