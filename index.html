@@ -150,7 +150,7 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .footer .hint.full { flex: 1 1 100%; }
 .footer .in .btn + .btn { margin-left: 0; }
 .footer .in .btn { flex: none; margin-left: auto; padding: 14px 18px; font-size: 1rem; }
-.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; font: 500 0.82rem var(--font-body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
 .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
