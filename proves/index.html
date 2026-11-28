@@ -364,6 +364,13 @@ li.needed .name { font-weight: inherit; }
 .clrw .qcam { position: absolute; right: 46px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
 .clrw .qcam[hidden] { display: none; }
 .qcam svg { width: 20px; height: 20px; }
+.mcard.plan h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; }
+.mcard.plan .pn { font: 400 .85rem var(--font-body); color: var(--muted); }
+.mcard.plan .pr { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.mcard.plan .pt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mcard.plan .pnm { font-weight: 600; }
+.mcard.plan .pw { font-size: .78rem; color: var(--muted); }
+.mcard.plan select { flex: none; max-width: 130px; height: 36px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 400 .85rem var(--font-body); }
 /* Selector de quantitat: cinta fixa a baix; nom a l'esquerra, − n + i ✓ a la dreta */
 .qtybar { left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: 0 -4px 14px hsl(150 30% 10% / .10) !important; flex-direction: row !important; align-items: center; gap: 10px !important; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) !important; z-index: 12 !important; }
 .qtybar .qn { flex: 1; min-width: 0; font-size: .95rem; }
@@ -716,6 +723,62 @@ function addShopBtn() {
 /* ---------- Menú: historial i estadístiques ---------- */
 const MES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 const MESC = ["gen", "febr", "març", "abr", "maig", "juny", "jul", "ag", "set", "oct", "nov", "des"];
+/* Pla per súpers: on comprar cada producte de la llista.
+   1) Triat per tu (planShop) o un sol súper (marca pròpia / només allà) → aquell súper.
+   2) La resta: millor en un súper on ja has d'anar (menys viatges); entre aquests, el més barat si hi ha preus de tiquets.
+   3) Si no, el més barat conegut; si no hi ha preus, on compres més sovint. */
+function planList() {
+  const need = state.items.filter((i) => i.needed);
+  const all = Object.keys(state.shops || {});
+  const P = state.prices || {};
+  const price = (k, id) => (P[k] && P[k][id] ? P[k][id].eur : null);
+  const habit = {}; for (const t of state.trips || []) if (t.shop) habit[t.shop] = (habit[t.shop] || 0) + 1;
+  for (const it of state.items) for (const k of it.shops || []) habit[k] = (habit[k] || 0) + 0.01;
+  const res = {}, load = {};
+  const put = (it, k, why) => { res[it.id] = { shop: k, why }; if (k) load[k] = (load[k] || 0) + 1; };
+  const flex = [];
+  for (const it of need) {
+    if (it.planShop && all.includes(it.planShop)) put(it, it.planShop, "triat per tu");
+    else if (Array.isArray(it.shops) && it.shops.length === 1 && all.includes(it.shops[0])) put(it, it.shops[0], "només el tens apuntat en aquest súper");
+    else flex.push(it);
+  }
+  const fixed = Object.assign({}, load);
+  for (const it of flex) {
+    const cands = (Array.isArray(it.shops) && it.shops.length ? it.shops : all).filter((k) => all.includes(k));
+    if (!cands.length) { put(it, "", "no hi ha cap súper configurat"); continue; }
+    const cheapest = (ks) => ks.filter((k) => price(k, it.id) != null).sort((a, b) => price(a, it.id) - price(b, it.id))[0];
+    const visit = cands.filter((k) => load[k]);
+    const pnote = (k) => { const v = price(k, it.id); if (v == null) return ""; const c = cheapest(cands); return " · aquí val " + eur(v) + (c && c !== k && price(c, it.id) < v ? " (" + shopName(c) + ": " + eur(price(c, it.id)) + ")" : ""); };
+    if (visit.length) {
+      const c = cheapest(visit); const k = c || visit.sort((a, b) => (fixed[b] || 0) - (fixed[a] || 0) || load[b] - load[a])[0];
+      put(it, k, (fixed[k] ? "ja hi has d'anar per " + fixed[k] + (fixed[k] === 1 ? " producte" : " productes") : "hi aniràs igualment") + pnote(k));
+    } else {
+      const c = cheapest(cands);
+      if (c) put(it, c, "és on surt més barat" + pnote(c));
+      else { const k = cands.slice().sort((a, b) => (habit[b] || 0) - (habit[a] || 0))[0]; put(it, k, "és on compres més sovint"); }
+    }
+  }
+  return { need, res, price };
+}
+function renderPlan(w) {
+  const { need, res, price } = planList();
+  if (!need.length) { w.append(el("p", { class: "mempty" }, "La llista és buida. Quan hi posis productes, aquí veuràs a quin súper et recomano comprar cada cosa.")); return; }
+  w.append(el("p", { class: "vhint" }, "Recomanació per fer menys viatges i pagar menys. Pots canviar el súper de qualsevol producte."));
+  const groups = {}; for (const it of need) { const k = res[it.id].shop; (groups[k] = groups[k] || []).push(it); }
+  const order = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  for (const k of order) {
+    const list = groups[k].sort((a, b) => a.name.localeCompare(b.name, "ca"));
+    let sum = 0, n = 0; for (const it of list) { const v = price(k, it.id); if (v != null) { sum += v * (it.qty || 1); n++; } }
+    const card = el("section", { class: "mcard plan" }, el("h3", {}, shopName(k), el("span", { class: "pn" }, list.length + (list.length === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : ""))));
+    for (const it of list) {
+      const sel = el("select", { "aria-label": "Súper per a " + it.name, onchange: (e) => write(it.id, { planShop: e.target.value || null }) });
+      sel.append(el("option", { value: "" }, "Automàtic"));
+      for (const s of Object.keys(state.shops)) { const o = el("option", { value: s }, state.shops[s]); if (it.planShop === s) o.selected = true; sel.append(o); }
+      card.append(el("div", { class: "pr" }, el("div", { class: "pt" }, el("span", { class: "pnm" }, it.name + (it.qty > 1 ? " ×" + it.qty : "")), el("span", { class: "pw" }, res[it.id].why)), sel));
+    }
+    w.append(card);
+  }
+}
 function shopName(k) { return (state.shops && state.shops[k]) || k || "Sense botiga"; }
 function itemName(id) { const it = state.items.find((i) => i.id === id); return it ? it.name : "(producte esborrat)"; }
 function fmtDate(iso) { const d = new Date(iso); return d.getDate() + " " + MESC[d.getMonth()] + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
@@ -730,7 +793,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   if (state.menu === "acc" && window.__llistaAccess) {
@@ -738,6 +801,7 @@ function renderMenu() {
     const inner = el("div", { class: "accin" }); box.append(inner); w.append(box);
     const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; window.__llistaAccess(inner); return;
   }
+  if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
     if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
     for (const t of trips) {
@@ -1521,6 +1585,7 @@ const DDI = {
   share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
   print: '<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/>',
   pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14l3 3 3-3"/>',
+  plan: '<path d="M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
   hist: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   stats: '<path d="M4 20h16"/><path d="M7 20v-6M12 20V6M17 20v-9"/>',
   users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.5.7 2.6 2.3 3 4.7"/>'
@@ -1541,6 +1606,7 @@ $("btnMenu").onclick = (e) => {
     ddItem("print", "Imprimeix", () => printSheet()),
     ddItem("pdf", "Descarrega en PDF", () => pdfSheet()),
     el("hr"),
+    ddItem("plan", "Pla per súpers", () => openPanel("plan")),
     ddItem("hist", "Historial", () => openPanel("hist")),
     ddItem("stats", "Estadístiques", () => openPanel("stats")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));
