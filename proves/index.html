@@ -355,8 +355,15 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .lpbtns .btn { flex: 1; justify-content: center; min-height: 44px; }
 .lpsheet .lpbtns .btn:last-child:not(:first-child) { margin-left: auto; }
 .lpsheet input, .lpsheet select { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
+.lpsheet .lpshop { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--fg); }
+.lpsheet .lpshop input { width: 20px; height: 20px; accent-color: var(--accent); }
 .lpsheet .lpmsg { margin: 0; font-size: .88rem; color: var(--muted); }
 .it, .row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.clrw.hascam > input { padding-right: 128px !important; }
+.clrw.hascam .clrx { right: 86px; }
+.clrw .qcam { position: absolute; right: 46px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+.clrw .qcam[hidden] { display: none; }
+.qcam svg { width: 20px; height: 20px; }
 /* Selector de quantitat: cinta fixa a baix; nom a l'esquerra, − n + i ✓ a la dreta */
 .qtybar { left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: 0 -4px 14px hsl(150 30% 10% / .10) !important; flex-direction: row !important; align-items: center; gap: 10px !important; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) !important; z-index: 12 !important; }
 .qtybar .qn { flex: 1; min-width: 0; font-size: .95rem; }
@@ -433,6 +440,8 @@ html, body { margin: 0; }
       
       
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="prodFile" accept="image/*" capture="environment" hidden>
+      <button class="qcam" id="qCam" type="button" aria-label="Fes una foto al producte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix el que falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
       <button class="ibtn" id="btnPrint" aria-label="Imprimeix la llista o desa-la en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
@@ -515,6 +524,7 @@ function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" 
 function pdot(it) { return it.dotColor ? el("span", { class: "pdot", style: "background:" + it.dotColor, "aria-hidden": "true" }) : null; }
 function forShop(i) { return !state.shop || !Array.isArray(i.shops) || !i.shops.length || i.shops.includes(state.shop); }
 function renderChips() {
+  { const cam = $("qCam"); let sf = null; try { sf = sampleFn; } catch (e) {} cam.hidden = !sf || state.mode !== "home" || !!state.readOnly; cam.parentNode.classList.toggle("hascam", !cam.hidden); }
   const c = $("chips"); c.replaceChildren();
   if (state.mode === "shop") {
     /* La botiga es tria a «On compres avui?»; aquí només es mostra la triada, i en tocar-la es pot canviar. */
@@ -674,7 +684,7 @@ for (const ev of ["pointerup", "pointercancel", "pointerleave"]) $("list").addEv
 $("list").addEventListener("click", (e) => { if (lp.fired) { lp.fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-id]")) e.preventDefault(); });
 function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
-function closeLp() { state.lp = null; $("lpsheet").hidden = true; }
+function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; }
 function renderLp() {
   const bar = $("lpsheet"); const L = state.lp; const it = L && state.items.find((x) => x.id === L.id);
   if (!it) { bar.hidden = true; return; }
@@ -981,6 +991,67 @@ $("btnSkipTicket").onclick = () => { state.askTicket = false; renderAsk(); };
 $("camFab").onclick = () => { state.askTicket = false; renderAsk(); $("ticketFile").click(); };
 $("camFab").hidden = true;
 $("btnTicket").onclick = () => $("ticketFile").click();
+/* Afegir un producte fent-li una foto (la IA el reconeix i proposa nom i família; cal confirmar). */
+$("qCam").onclick = () => { if (sampleFn) $("prodFile").click(); };
+$("prodFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readProduct(f); };
+async function readProduct(file) {
+  closeQty(); closeLp();
+  const bar = $("lpsheet");
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Mirant la foto…"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")), el("p", { class: "lpmsg" }, "Un moment, estic reconeixent el producte."));
+  bar.hidden = false;
+  let blob = file;
+  try {
+    const bmp = await createImageBitmap(file); const sc = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+    blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || file;
+  } catch (er) {}
+  const cats = catOrder().filter((c) => c !== "Altres");
+  const names = state.items.map((it, i) => i + ": " + it.name + " (" + (it.cat || "Altres") + ")").join("\n");
+  const prompt = "A la foto hi ha un producte de supermercat (o el seu envàs). Identifica'l per afegir-lo a una llista de la compra d'una família de Catalunya.\n" +
+    "1) name: nom curt en català, com s'escriuria en una llista de la compra (p. ex. «Llet semidesnatada», «Galetes Maria», «Detergent rentaplats»). Hi pots afegir la marca només si és rellevant.\n" +
+    "2) cat: la família més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
+    "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null.\n" +
+    "4) brand: la marca que es veu a l'envàs (o \"\").\n" +
+    "5) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
+    '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","store":""}.';
+  try {
+    const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
+    const it = r && Number.isInteger(r.match) ? state.items[r.match] : null;
+    const name = cap(String((r && r.name) || "").trim());
+    if (!it && !name) throw { code: "nothing" };
+    const st = norm((r && r.store) || "");
+    const shop = st ? Object.keys(state.shops).find((k) => norm(state.shops[k]).includes(st) || st.includes(norm(state.shops[k]))) || "" : "";
+    state.photo = { id: it ? it.id : "", name, cat: cats.includes(r && r.cat) ? r.cat : (it ? it.cat : "Altres"), store: (r && r.store) || "", brand: (r && r.brand) || "", shop, useShop: !!shop };
+    renderPhoto();
+  } catch (er) {
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "No l'he pogut reconèixer"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")),
+      el("p", { class: "lpmsg" }, er && er.code === "not_enabled" ? "La lectura amb IA encara no està activada (Firebase → AI Logic)." : er && er.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : "Prova una altra foto, amb el producte ben centrat i l'etiqueta visible."),
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: () => $("prodFile").click() }, "Torna-hi"), el("button", { class: "btn", onclick: closeLp }, "Tanca")));
+  }
+}
+function renderPhoto() {
+  const bar = $("lpsheet"); const ph = state.photo; if (!ph) return;
+  const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
+  const it = ph.id && state.items.find((i) => i.id === ph.id);
+  const hasShop = it && ph.shop && Array.isArray(it.shops) && it.shops.includes(ph.shop);
+  const shopRow = ph.store ? el("label", { class: "lpshop" }, ...(ph.shop && !hasShop ? [el("input", { type: "checkbox", checked: ph.useShop ? "" : null, onchange: (e) => { ph.useShop = e.target.checked; } })] : []),
+    el("span", {}, "Marca " + (ph.brand ? "«" + ph.brand + "» " : "") + "pròpia de " + ph.store + (ph.shop ? (hasShop ? " (ja hi consta)" : ": apunta que es compra allà") : " (aquest súper no és a les teves botigues)"))) : null;
+  const withShop = (shops) => { const a = Array.isArray(shops) ? shops.slice() : []; if (ph.shop && ph.useShop && !a.includes(ph.shop)) a.push(ph.shop); return a; };
+  if (it) {
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.needed ? "«" + it.name + "» ja és a la llista" : "És «" + it.name + "»?"), x),
+      el("p", { class: "lpmsg" }, "L'he trobat entre els teus productes (" + (it.cat || "Altres") + ")."), shopRow,
+      el("div", { class: "lpbtns" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); closeLp(); openQty(it.id); } }, "Canvia la quantitat") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); closeLp(); toggleNeed(it); } }, "Afegeix a la llista"),
+        el("button", { class: "btn", onclick: () => { ph.id = ""; ph.name = ph.name || it.name; renderPhoto(); } }, "És un altre")));
+  } else {
+    const name = el("input", { type: "text", value: ph.name, "aria-label": "Nom del producte" });
+    const sel = el("select", { "aria-label": "Família" });
+    for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === ph.cat) o.selected = true; sel.append(o); }
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x), name, sel, shopRow,
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); try { const cat = await ensureCat(sel.value); const sh = withShop([]); await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: true, bought: false, order: 999 }, sh.length ? { shops: sh } : {})); showNote("Afegit «" + cap(n) + "» a la llista."); } catch (e) { showNote("No s'ha pogut afegir el producte."); } } }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+  }
+  bar.hidden = false;
+}
 $("ticketFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readTicket(f); };
 (async () => { try { const s = window.claude ? await window.claude.use("sample") : null; if (!s) return; const lim = await s.limits().catch(() => null); if (!lim || !lim.images) return; sampleFn = s; render(); } catch (e) {} })();
 function routeBox() {
@@ -1423,7 +1494,7 @@ for (const id of ["say", "q"]) {
   new MutationObserver(syncClr).observe(i, { attributes: true, attributeFilter: ["hidden"] });
 }
 setInterval(syncClr, 500);
-{ const w = $("q").parentNode; if (w.classList.contains("clrw")) { w.classList.add("hasmic"); w.append($("qMic")); } }
+{ const w = $("q").parentNode; if (w.classList.contains("clrw")) { w.classList.add("hasmic"); w.append($("qCam"), $("qMic")); } }
 /* A la web, l'administrador és qui va crear la llista; a l'artifact (privat) sempre ho és el propietari */
 function isAdmin() { return window.__llistaAdmin !== false; }
 $("btnPrint").onclick = () => printSheet();
