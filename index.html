@@ -460,7 +460,7 @@ const GROUPS = [
   { n: "Cura personal", h: 322, s: 55, c: ["Higiene personal", "Farmàcia"] }
 ];
 const GROUP_OF = {}; for (const g of GROUPS) for (const c of g.c) GROUP_OF[c] = g;
-const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧽", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
+const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
 function hueOf(cat) { const g = GROUP_OF[cat]; if (g) return g.h; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 function hueStyle(cat) { const g = GROUP_OF[cat]; return "--h:" + hueOf(cat) + ";--cs:" + (g ? g.s : 25) + "%"; }
 function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" }, CAT_ICONS[cat] || "🛒"); }
