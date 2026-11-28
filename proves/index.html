@@ -284,6 +284,10 @@ body:not(.has-footer) #list { padding-bottom: 76px; }
 .lpsheet .famr .fc { color: var(--muted); font-size: .8rem; }
 .lpsheet .famr .fk { width: 20px; color: var(--accent); font-weight: 800; text-align: center; }
 .lpsheet .famr.on { font-weight: 700; }
+.lpsheet .ftabs { display: flex; gap: 6px; padding: 4px; margin: 2px 0 8px; background: var(--line); border-radius: 999px; }
+.lpsheet .ftab { flex: 1; height: 36px; border: 0; border-radius: 999px; background: none; font: 600 .95rem var(--font-body); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.lpsheet .ftab.on { background: var(--bg, #fff); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.lpsheet .ftab .fdot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .summary .cnt .ct { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary .cnt .fsbtn { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer; font-family: var(--font-body); font-weight: 700; line-height: 36px; }
 .summary .cnt .fsbtn .fsa { font-size: .95rem; } .summary .cnt .fsbtn .fsa.b { font-size: .62rem; margin-left: 1px; }
@@ -799,12 +803,24 @@ function shopShort(k) { const n = String(state.shops[k] || k).replace(/^(La|El|E
 function renderFam() {
   const bar = $("lpsheet");
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
-  const cats = catOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
-  const pick = (c) => { state.famFilter = c; closeLp(); render(); window.scrollTo(0, 0); };
-  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Filtra per família"), x),
-    el("div", { class: "famf" }, el("button", { type: "button", class: "famr" + (!state.famFilter ? " on" : ""), onclick: () => pick("") }, el("span", { class: "cic" }, "☰"), el("span", { class: "fn" }, "Totes les famílies"), el("span", { class: "fk" }, !state.famFilter ? "✓" : "")),
-      ...cats.map((c) => el("button", { type: "button", class: "famr" + (state.famFilter === c ? " on" : ""), onclick: () => pick(c) }, catIcon(c), el("span", { class: "fn" }, c),
-        el("span", { class: "fc" }, String(state.items.filter((i) => (i.cat || "Altres") === c).length)), el("span", { class: "fk" }, state.famFilter === c ? "✓" : "")))));
+  const tab = state.lp.tab || "fam";
+  const tabs = el("div", { class: "ftabs" }, ...[["fam", "Família"], ["shop", "Súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
+    (k === "fam" ? state.famFilter : state.shopFilter) ? el("span", { class: "fdot" }) : null)));
+  const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)), el("span", { class: "fk" }, on ? "✓" : ""));
+  const done = () => { closeLp(); render(); window.scrollTo(0, 0); };
+  let list;
+  if (tab === "fam") {
+    const cats = catOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
+    list = [row(!state.famFilter, el("span", { class: "cic" }, "☰"), "Totes les famílies", null, () => { state.famFilter = ""; done(); }),
+      ...cats.map((c) => row(state.famFilter === c, catIcon(c), c, state.items.filter((i) => (i.cat || "Altres") === c).length, () => { state.famFilter = c; done(); }))];
+  } else {
+    const ks = Object.keys(state.shops || {}).filter((k) => state.items.some((i) => (i.shops || []).includes(k))).sort((a, b) => shopName(a).localeCompare(shopName(b), "ca"));
+    const none = state.items.filter((i) => !(i.shops || []).length).length;
+    list = [row(!state.shopFilter, el("span", { class: "cic" }, "☰"), "Tots els súpers", null, () => { state.shopFilter = ""; done(); }),
+      ...ks.map((k) => row(state.shopFilter === k, el("span", { class: "cic" }, "🛒"), shopName(k), state.items.filter((i) => (i.shops || []).includes(k)).length, () => { state.shopFilter = k; done(); })),
+      row(state.shopFilter === "-", el("span", { class: "cic" }, "∅"), "Sense súper", none, () => { state.shopFilter = "-"; done(); })];
+  }
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Filtra"), x), tabs, el("div", { class: "famf" }, ...list));
   bar.hidden = false;
 }
 function renderLp() {
@@ -1466,7 +1482,7 @@ function render() {
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
       sm.replaceChildren(el("div", { class: "cnt" }, el("span", { class: "sico num", "aria-hidden": "true" }, String(needed.length)), el("span", { class: "ct" }, el("span", { class: "sr" }, String(needed.length) + " "), needed.length === 1 ? "producte" : "productes", el("span", { class: "ctl" }, " a la llista")),
-        state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter ? " on" : ""), "aria-label": state.famFilter ? "Filtrat per " + state.famFilter + ". Toca per canviar-ho" : "Filtra per família", onclick: () => { state.lp = { step: "fam" }; renderLp(); } }, sumIco("filter")) : null,
+        state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter || state.shopFilter ? " on" : ""), "aria-label": state.famFilter || state.shopFilter ? "Filtrat. Toca per canviar-ho" : "Filtra per família o súper", onclick: () => { state.lp = { step: "fam", tab: !state.famFilter && state.shopFilter ? "shop" : "fam" }; renderLp(); } }, sumIco("filter")) : null,
         state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
           el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
         ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return i; })())] : [])));
@@ -1484,6 +1500,7 @@ function render() {
   let pool = state.mode === "shop" ? needed.filter(forShop) : state.items;
   const others = state.mode === "shop" && state.shop ? needed.filter((i) => !forShop(i)) : [];
   if (state.mode === "home" && state.famFilter) pool = pool.filter((i) => (i.cat || "Altres") === state.famFilter);
+  if (state.mode === "home" && state.shopFilter) pool = pool.filter((i) => state.shopFilter === "-" ? !(i.shops || []).length : (i.shops || []).includes(state.shopFilter));
   if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); pool = pool.filter((i) => norm(i.name).includes(q) || fz.has(i.id)); }
 
   if (!pool.length && !others.length && !q) {
