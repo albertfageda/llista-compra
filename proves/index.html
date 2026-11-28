@@ -356,7 +356,7 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .lpbtns .btn:last-child:not(:first-child) { margin-left: auto; }
 .lpsheet input, .lpsheet select { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 .lpsheet .lpshop { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--fg); }
-.lpsheet .lpshop input { width: 20px; height: 20px; accent-color: var(--accent); }
+.lpsheet .lpshop input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .lpsheet .lpthumbs { display: flex; gap: 8px; }
 .lpsheet .lpthumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
 .lpsheet .lpmsg { margin: 0; font-size: .88rem; color: var(--muted); }
@@ -1096,7 +1096,7 @@ async function readProduct(files) {
     "1) name: el nom GENÈRIC del producte en català, curt, com s'escriuria en una llista de la compra, SENSE marca i SENSE pes ni mida (p. ex. «Llet semidesnatada», «Cafè soluble», «Llaços», «Detergent rentaplats»).\n" +
     "2) cat: la família més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
     "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null. Sigues estricte amb el tipus: només és el mateix si es fa servir igual (p. ex. cafè soluble ≠ cafè molt/en pols ≠ càpsules; llet sencera ≠ semidesnatada; descafeïnat ≠ normal). Si el tipus no coincideix, null.\n" +
-    "4) brand: la marca que es veu a l'envàs (o \"\").\n" +
+    "4) brand: la marca que es veu a l'envàs, també si és marca blanca (p. ex. «Hacendado», «Deliplus», «Milbona»). Si és d'un súper però no hi veus el nom de la marca, posa-hi la marca blanca habitual d'aquell súper (Mercadona → Hacendado). Només \"\" si no hi ha cap pista.\n" +
     "5) size: el tipus d'envàs i la mida, en minúscules i SENSE «de» (p. ex. «pot 200 g», «paquet 500 g», «brik 1 l», «pack 6 × 1,5 l», «bossa 1 kg»); si no es veu, \"\".\n" +
     "6) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
     '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","size":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","size":"","store":""}.';
