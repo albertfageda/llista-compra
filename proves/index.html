@@ -967,6 +967,40 @@ function renderPlan(w) {
     w.append(card);
   }
 }
+// Canvis decidits per l'Albert el 28/11 (treure súper, o passar-lo a un altre). Només toca "shops".
+const REAL_SHOP_FIX = [
+  ["Favetes", ["A"]], ["Formatge Cottage", ["A", "E"]], ["Pit d'indiot", ["A"]], ["Agulles estendre", ["B"]],
+  ["Detergent Càpsules", ["B"]], ["Flocs arrebossar", ["B"]], ["Formatge Tranxetes", ["B"]], ["Pa vidre", ["B"]],
+  ["Pernil Daus", ["B"]], ["Vinagre Mòdena crema", ["B"]], ["Vi blanc", ["L"]], ["Vi negre", ["L"]], ["Deliplus cream", ["M"]],
+  ["Gelat Cappuccino", ["M"], ["L"]], ["Gelat Llimona", ["M"], ["L"]], ["Gelat Torró", ["M"], ["L"]]];
+function renderApplyReal(w) {
+  const A = state.applyReal;
+  if (!A) {
+    state.applyReal = { loading: true };
+    window.__realShops().then((r) => {
+      const nn = (x) => norm(String(x || "")).trim(); const ch = [];
+      for (const [name, rm, add] of REAL_SHOP_FIX) for (const it of r.items.filter((i) => nn(i.name) === nn(name))) {
+        const cur = it.shops || []; const nx = cur.filter((k) => !rm.includes(k)); for (const k of add || []) if (!nx.includes(k)) nx.push(k);
+        if (nx.join() !== cur.join()) ch.push({ id: it.id, name: it.name, cur, nx });
+      }
+      state.applyReal = { ch }; renderMenu();
+    }).catch(() => { state.applyReal = { err: true }; renderMenu(); });
+    w.append(el("p", { class: "vhint" }, "Llegint la llista real…")); return;
+  }
+  if (A.loading) { w.append(el("p", { class: "vhint" }, "Llegint la llista real…")); return; }
+  if (A.err) { w.append(el("p", { class: "vhint" }, "No s'ha pogut llegir la llista real. Torna-ho a provar amb connexió.")); return; }
+  const lab = (a) => a.length ? a.map(shopName).join(", ") : "cap súper";
+  if (A.done) { w.append(el("p", { class: "vhint" }, "Fet. S'han canviat " + A.done + " productes a la llista real. No s'ha tocat res més.")); return; }
+  if (!A.ch.length) { w.append(el("p", { class: "vhint" }, "La llista real ja està al dia. No cal canviar res.")); return; }
+  w.append(el("p", { class: "vhint" }, "Això canviarà només el súper d'aquests " + A.ch.length + " productes de la llista real. No s'esborra cap producte, ni creus, quantitats, historial ni preus."),
+    ...A.ch.map((c) => el("div", { class: "pchg" }, el("span", {}, c.name), el("span", {}, lab(c.cur) + " → " + lab(c.nx)))),
+    el("button", { class: "btn primary", disabled: A.busy ? "" : null, onclick: async () => {
+      if (A.busy) return; A.busy = true; renderMenu(); let n = 0;
+      try { for (const c of A.ch) { await window.__realSetShops(c.id, c.nx); n++; } state.applyReal = { done: n }; }
+      catch (e) { state.applyReal = { err: true }; }
+      renderMenu();
+    } }, A.busy ? "Aplicant…" : "Aplica " + A.ch.length + " canvis a la llista real"));
+}
 async function exportRealShops() {
   try {
     showNote("Llegint la llista real…");
@@ -999,7 +1033,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { review: "Revisa els súpers", byshop: "Productes per súper", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Productes per súper", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   if (state.menu === "acc" && window.__llistaAccess) {
@@ -1007,6 +1041,7 @@ function renderMenu() {
     const inner = el("div", { class: "accin" }); box.append(inner); w.append(box);
     const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; window.__llistaAccess(inner); return;
   }
+  if (state.menu === "applyreal") { renderApplyReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "review") { renderReview(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
@@ -1873,6 +1908,7 @@ $("btnMenu").onclick = (e) => {
     ddItem("plan", "Pla per súpers", () => openPanel("plan")),
     ddItem("plan", "Productes per súper", () => openPanel("byshop")),
     window.__realShops ? ddItem("plan", "Envia a Claude els súpers de la llista real", () => exportRealShops()) : null,
+    window.__realSetShops ? ddItem("plan", "Aplica a la llista real els súpers revisats", () => { state.applyReal = null; openPanel("applyreal"); }) : null,
     ddItem("hist", "Historial", () => openPanel("hist")),
     ddItem("stats", "Estadístiques", () => openPanel("stats")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));

@@ -85,6 +85,8 @@
   }
 
   // Només a proves: lectura (sense escriure res) dels súpers associats a la llista real.
+  // Només a proves: canvia ÚNICAMENT el camp "shops" d'un producte de la llista real (ho fa l'Albert amb un botó, confirmat).
+  if (NS) window.__realSetShops = async (id, shops) => { await ready; await fdb.collection("items").doc(id).update({ shops }); };
   if (NS) window.__realShops = async () => { await ready; const cfg = await fdb.doc("config/main").get(); const its = await fdb.collection("items").get(); return { config: cfg.data() || {}, items: its.docs.map((d) => Object.assign({ id: d.id }, d.data())) }; };
   window.claude = {
     use: async (name) => {
