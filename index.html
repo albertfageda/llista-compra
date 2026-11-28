@@ -327,6 +327,17 @@ li.needed .box .x { display: none !important; }
 section.cat.hue li.needed .box { background: var(--cd) !important; border-color: var(--cd) !important; }
 section.cat.hue li.needed { box-shadow: inset 4px 0 0 var(--cd); }
 li.needed .name { font-weight: inherit; }
+/* Capçalera unificada: totes les peces 44px, filet gris d'1px, cercles interiors de 36px concèntrics */
+.modes { height: 44px !important; padding: 3px !important; border: 1px solid var(--line) !important; box-sizing: border-box; }
+.modes button { height: 36px !important; min-height: 0 !important; padding: 0 4px !important; }
+#q { height: 44px !important; border: 1px solid var(--line) !important; box-sizing: border-box; }
+#q:focus { border-color: var(--accent) !important; outline: none; }
+#qMic { width: 36px !important; height: 36px !important; border-radius: 50% !important; padding: 0 !important; }
+#btnMenu { width: 44px !important; height: 44px !important; border: 1px solid var(--line) !important; box-sizing: border-box; }
+.summary .cnt { min-height: 44px !important; border: 1px solid var(--line) !important; padding: 3px !important; box-sizing: border-box; }
+.summary .sico, .summary .xic { width: 36px !important; height: 36px !important; }
+.summary .sico svg { width: 18px !important; height: 18px !important; }
+.summary .xic { font-size: 16px !important; }
 #print { position: absolute; left: -10000px; top: 0; width: 283mm; font-family: var(--font-body); color: #1b241f; background: #fff; }
 #print header { display: flex; flex-direction: row; align-items: baseline; gap: 10px; border-bottom: 1.2px solid #14532d; padding: 0 0 2px; margin-bottom: 3px; position: static; box-shadow: none; background: none; }
 #print h1 { font: 700 11pt var(--font-body); margin: 0; color: #14532d; }
