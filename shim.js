@@ -77,7 +77,7 @@
           catch (e) { last = e; if (/429|quota|exhausted/i.test(String(e && e.message))) break; }
         }
         console.warn("IA tiquet:", last);
-        const err = new Error("No s'ha pogut llegir"); err.code = /429|quota|exhausted/i.test(String(last && last.message)) ? "rate_limited" : /403|permission|not enabled|disabled|api-not-enabled/i.test(String(last && last.message)) ? "not_enabled" : "failed"; throw err;
+        const err = new Error("No s'ha pogut llegir"); err.detail = String((last && (last.message || last.code)) || "").slice(0, 300); err.code = /429|quota|exhausted/i.test(String(last && last.message)) ? "rate_limited" : /app.?check/i.test(String(last && last.message)) ? "app_check" : /403|permission|not enabled|disabled|api-not-enabled/i.test(String(last && last.message)) ? "not_enabled" : "failed"; throw err;
       },
     };
   }

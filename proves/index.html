@@ -447,7 +447,7 @@ html, body { margin: 0; }
       
       
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
-      <input type="file" id="prodFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="prodFile" accept="image/*" hidden>
       <button class="qcam" id="qCam" type="button" aria-label="Fes una foto al producte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix el que falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
@@ -1090,7 +1090,8 @@ async function readProduct(file) {
     renderPhoto();
   } catch (er) {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "No l'he pogut reconèixer"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")),
-      el("p", { class: "lpmsg" }, er && er.code === "not_enabled" ? "La lectura amb IA encara no està activada (Firebase → AI Logic)." : er && er.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : "Prova una altra foto, amb el producte ben centrat i l'etiqueta visible."),
+      el("p", { class: "lpmsg" }, er && er.code === "not_enabled" ? "La lectura amb IA encara no està activada (Firebase → AI Logic)." : er && er.code === "app_check" ? "Firebase bloqueja la IA per la Verificació d'aplicacions (App Check). Cal posar Firebase AI Logic en mode no aplicat." : er && er.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : er && er.code === "nothing" ? "No hi he vist cap producte. Prova amb l'etiqueta ben visible." : "Prova una altra foto, amb el producte ben centrat i l'etiqueta visible."),
+      er && er.detail ? el("p", { class: "lpmsg", style: "font-size:.72rem;word-break:break-word" }, "Detall: " + er.detail) : null,
       el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: () => $("prodFile").click() }, "Torna-hi"), el("button", { class: "btn", onclick: closeLp }, "Tanca")));
   }
 }
