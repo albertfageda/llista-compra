@@ -255,6 +255,13 @@ body:not(.has-footer) #list { padding-bottom: 76px; }
   header > .sr, header > [hidden] { flex: none; }
   header > .provesbar { flex: 0 0 calc(100% + 32px); }
 }
+.summary .cnt .fbtn .sico { width: 36px; height: 36px; margin: 0; background: none; }
+.summary .cnt .fbtn.on { box-shadow: 0 0 0 3px var(--accent-soft); }
+.summary .cnt .fsbtn + .fsbtn { margin-left: 0; }
+@media (max-width: 420px) { .summary .cnt .ctl { display: none; } }
+.lpsheet .famf { max-height: 50vh; overflow-y: auto; }
+.lpsheet .famf .chip { display: inline-flex; align-items: center; gap: 6px; }
+.lpsheet .famf .chip.on { outline: 2px solid var(--fg); outline-offset: 1px; }
 .summary .cnt .ct { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary .cnt .fsbtn { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer; font-family: var(--font-body); font-weight: 700; line-height: 36px; }
 .summary .cnt .fsbtn .fsa { font-size: .95rem; } .summary .cnt .fsbtn .fsa.b { font-size: .62rem; margin-left: 1px; }
@@ -751,7 +758,18 @@ $("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-i
 function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
 function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; $("lpsheet").classList.remove("over"); }
 function shopShort(k) { const n = String(state.shops[k] || k).replace(/^(La|El|Els|Les)\s+/i, ""); return n.length <= 7 ? n : n.slice(0, 5) + "."; }
+function renderFam() {
+  const bar = $("lpsheet");
+  const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
+  const cats = catOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
+  const pick = (c) => { state.famFilter = c; closeLp(); render(); window.scrollTo(0, 0); };
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Filtra per família"), x),
+    el("div", { class: "lpshopchips famf" }, el("button", { type: "button", class: "chip" + (!state.famFilter ? " on" : ""), onclick: () => pick("") }, "Totes"),
+      ...cats.map((c) => el("button", { type: "button", class: "chip hue" + (state.famFilter === c ? " on" : ""), style: hueStyle(c), onclick: () => pick(c) }, catIcon(c), c))));
+  bar.hidden = false;
+}
 function renderLp() {
+  if (state.lp && state.lp.step === "fam") return renderFam();
   const bar = $("lpsheet"); const L = state.lp; const it = L && state.items.find((x) => x.id === L.id);
   if (!it) { bar.hidden = true; return; }
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
@@ -1313,7 +1331,8 @@ function render() {
         el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
-      sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte a la llista" : " productes a la llista"),
+      sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte" : " productes", el("span", { class: "ctl" }, " a la llista")),
+        state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter ? " on" : ""), "aria-label": state.famFilter ? "Filtrat per " + state.famFilter + ". Toca per canviar-ho" : "Filtra per família", onclick: () => { state.lp = { step: "fam" }; renderLp(); } }, sumIco("filter")) : null,
         state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
           el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
         ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "Buida", el("span", { class: "xic", "aria-hidden": "true" }, "✕"))] : [])));
@@ -1330,6 +1349,7 @@ function render() {
 
   let pool = state.mode === "shop" ? needed.filter(forShop) : state.items;
   const others = state.mode === "shop" && state.shop ? needed.filter((i) => !forShop(i)) : [];
+  if (state.mode === "home" && state.famFilter) pool = pool.filter((i) => (i.cat || "Altres") === state.famFilter);
   if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); pool = pool.filter((i) => norm(i.name).includes(q) || fz.has(i.id)); }
 
   if (!pool.length && !others.length && !q) {
@@ -1729,6 +1749,7 @@ const DDI = {
 };
 const SUMI = {
   write: '<path d="M15 4.5l4.5 4.5L9.5 19H5v-4.5z"/><path d="M13 6.5l4.5 4.5"/>',
+  filter: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
   cart: '<path d="M3 4h2.5l2.2 10.5h10l1.8-7.5H6.3"/><circle cx="9" cy="19.2" r="1.3"/><circle cx="16.5" cy="19.2" r="1.3"/>'
 };
 function sumIco(k) { const i = el("span", { class: "sico", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + SUMI[k] + "</svg>"; return i; }
