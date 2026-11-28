@@ -1404,7 +1404,7 @@ function render() {
   }
   if (others.length) {
     const ul = el("ul"); for (const it of others.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) ul.append(itemRow(it));
-    list.append(el("section", { class: "cat others" }, el("h2", {}, "Normalment d'una altra botiga"), ul));
+    list.append(el("section", { class: "cat others" }, el("h2", {}, "Es compren en un altre súper"), ul));
   }
 
   if (q && !state.items.some((i) => norm(i.name) === q)) {
