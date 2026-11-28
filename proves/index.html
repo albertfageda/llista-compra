@@ -238,6 +238,15 @@ body.fs3 .it .b { width: 24px; height: 24px; font-size: 13px; }
 body.fs3 .blk h3 { font-size: .8rem; }
 body.fs3 .it .shp { font-size: .75rem; padding: 4px 8px; }
 body.fs3 .it .n .nt { font-size: .85rem; }
+/* mòbil apaïsat: capçalera compacta en dues files (modes+cerca / comptador) per deixar lloc a la llista */
+@media (orientation: landscape) and (max-height: 560px) {
+  header { flex-direction: row !important; flex-wrap: wrap; align-items: center; column-gap: 10px !important; row-gap: 6px !important; padding-block: 6px !important; }
+  header > * { flex: 0 0 100%; }
+  header > .row1 { flex: 0 0 40%; min-width: 0; }
+  header > .search { flex: 1 1 0; min-width: 0; }
+  header > .sr, header > [hidden] { flex: none; }
+  header > .provesbar { flex: 0 0 calc(100% + 32px); }
+}
 .summary .cnt .ct { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary .cnt .fsbtn { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--accent); cursor: pointer; font-family: var(--font-body); font-weight: 700; line-height: 36px; }
 .summary .cnt .fsbtn .fsa { font-size: .95rem; } .summary .cnt .fsbtn .fsa.b { font-size: .62rem; margin-left: 1px; }
