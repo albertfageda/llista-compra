@@ -228,6 +228,21 @@ body.sheet .vmsg { max-width: 560px; }
 body.sheet .wrap { max-width: 1500px; }
 body.sheet .row1, body.sheet .row2, body.sheet #say, body.sheet .search, body.sheet .vpanel { max-width: 560px; width: 100%; }
 .grid { columns: 165px; column-gap: 16px; margin-top: 6px; }
+body.fs1 .grid { columns: 105px; column-gap: 10px; }
+body.fs1 .it { font-size: .7rem; gap: 4px; }
+body.fs1 .it .b { width: 14px; height: 14px; font-size: 8px; }
+body.fs1 .blk h3 { font-size: .58rem; }
+body.fs3 .grid { columns: 300px; }
+body.fs3 .it { font-size: 1.05rem; min-height: 38px; gap: 10px; }
+body.fs3 .it .b { width: 24px; height: 24px; font-size: 13px; }
+body.fs3 .blk h3 { font-size: .8rem; }
+body.fs3 .it .shp { font-size: .75rem; padding: 4px 8px; }
+body.fs3 .it .n .nt { font-size: .85rem; }
+.summary .cnt .ct { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.summary .cnt .fsbtn { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--accent); cursor: pointer; font-family: var(--font-body); font-weight: 700; line-height: 36px; }
+.summary .cnt .fsbtn .fsa { font-size: 1rem; } .summary .cnt .fsbtn .fsa.b { font-size: .72rem; }
+body.fs1 .it .shp { font-size: 0; width: 7px; height: 7px; padding: 0; background: var(--accent); }
+.summary .cnt .fsbtn + .clrall { margin-left: 4px !important; }
 .blk { break-inside: avoid; margin: 0 0 12px; }
 .blk h3 { font: 700 0.66rem var(--font-body); letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); border-bottom: 1.5px solid var(--accent); padding: 2px 0 3px; margin: 0 0 2px; }
 .it { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 26px; border: 0; background: none; padding: 3px 3px; font: 400 0.8rem/1.2 var(--font-body); color: var(--fg); text-align: left; cursor: pointer; border-radius: 4px; }
@@ -515,6 +530,9 @@ const state = { qtyFor: null, shopEdit: false, askTicket: false, prices: {}, tic
 let db = null;
 const $ = (id) => document.getElementById(id);
 try { const m = localStorage.getItem("mode"); if (m === "shop" || m === "home") state.mode = m; state.shop = Date.now() - (+localStorage.getItem("shopAt") || 0) < 3 * 3600e3 ? (localStorage.getItem("shop") || "") : ""; /* la «llista gran» a casa s'ha retirat (28/11): a casa sempre full sencer */ } catch (e) {}
+/* mida de lletra a casa: 1 petita (3 columnes) · 2 normal (2) · 3 gran (1); es recorda en aquest mòbil */
+state.fs = 2; try { const f = +localStorage.getItem("fs"); if (f >= 1 && f <= 3) state.fs = f; } catch (e) {}
+function setFs(f) { state.fs = f; try { localStorage.setItem("fs", String(f)); } catch (e) {} render(); }
 function setView(v) { state.view = v; state.editing = null; try { localStorage.setItem("view", v); } catch (e) {} render(); }
 function renderSheet(pool, list) {
   const grid = el("div", { class: "grid" });
@@ -1259,6 +1277,7 @@ function render() {
   const q = norm(state.q);
   const sheet = state.mode === "home" && state.view === "sheet";
   document.body.classList.toggle("sheet", sheet);
+  for (const f of [1, 2, 3]) document.body.classList.toggle("fs" + f, state.fs === f);
   $("btnView").hidden = true; state.view = "sheet";
   $("btnTicket").hidden = true; renderAsk();
   $("btnView").setAttribute("aria-label", state.view === "sheet" ? "Canvia a llista gran" : "Canvia a full sencer");
@@ -1278,6 +1297,8 @@ function render() {
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
       sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte a la llista" : " productes a la llista"),
+        state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
+          el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "a")) : null,
         ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "Buida", el("span", { class: "xic", "aria-hidden": "true" }, "✕"))] : [])));
     }
     $("bar").hidden = true;
