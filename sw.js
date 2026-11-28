@@ -11,6 +11,6 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin && !cdn) return;
   if (cdn) { e.respondWith(caches.match(req).then((r) => r || fetch(req).then((res) => { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); return res; }))); return; }
   /* proves: sempre revalida amb el servidor (sense esperar els 10 min de memòria cau del navegador) */
-  const fresh = url.pathname.includes("/proves/") ? fetch(req, { cache: "no-cache" }) : fetch(req);
+  const fresh = url.pathname.includes("/proves/") ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(req);
   e.respondWith(fresh.then((res) => { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); return res; }).catch(() => caches.match(req).then((r) => r || caches.match("index.html"))));
 });
