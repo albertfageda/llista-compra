@@ -851,7 +851,7 @@ function renderLp() {
       el("div", { class: "lpbtns" }, el("button", { class: "btn danger solid", onclick: async () => { closeLp(); try { await db.collection("items").doc(it.id).delete(); } catch (e) { showNote("No s'ha pogut esborrar."); } } }, "Sí, esborra"), el("button", { class: "btn", onclick: closeLp }, "No")));
   } else {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.name), x),
-      el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: () => { L.step = "edit"; renderLp(); } }, "✎ Edita"), el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "🗑 Esborra del tot")));
+      el("div", { class: "lpbtns" }, el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "🗑 Esborra del tot"), el("button", { class: "btn", onclick: () => { L.step = "edit"; renderLp(); } }, "✎ Edita")));
   }
   bar.hidden = false;
 }
