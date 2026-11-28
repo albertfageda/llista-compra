@@ -967,6 +967,24 @@ function renderPlan(w) {
     w.append(card);
   }
 }
+async function exportRealShops() {
+  try {
+    showNote("Llegint la llista real…");
+    const r = await window.__realShops();
+    const names = (r.config && r.config.shops) || state.shops || {};
+    const nm = (k) => (Array.isArray(names) ? ((names.find((x) => x && (x.k === k || x.id === k)) || {}).name) : names[k]) || k;
+    const by = {};
+    for (const it of r.items) for (const k of it.shops || []) (by[k] = by[k] || []).push(it);
+    const lines = ["SÚPERS DE LA LLISTA REAL (" + r.items.length + " productes)"];
+    for (const k of Object.keys(by).sort((a, b) => String(nm(a)).localeCompare(String(nm(b))))) {
+      lines.push("", "## " + nm(k) + " [" + k + "]");
+      for (const it of by[k].sort((a, b) => String(a.name).localeCompare(String(b.name), "ca"))) lines.push("- " + it.name + (it.note ? " (" + it.note + ")" : "") + " · id " + it.id);
+    }
+    const text = lines.join("\n");
+    try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    await navigator.clipboard.writeText(text); showNote("Copiat. Enganxa-ho al xat amb Claude.");
+  } catch (e) { showNote("No s'ha pogut llegir la llista real."); }
+}
 function shopName(k) { return (state.shops && state.shops[k]) || k || "Sense botiga"; }
 function itemName(id) { const it = state.items.find((i) => i.id === id); return it ? it.name : "(producte esborrat)"; }
 function fmtDate(iso) { const d = new Date(iso); return d.getDate() + " " + MESC[d.getMonth()] + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
@@ -1854,7 +1872,7 @@ $("btnMenu").onclick = (e) => {
     el("hr"),
     ddItem("plan", "Pla per súpers", () => openPanel("plan")),
     ddItem("plan", "Productes per súper", () => openPanel("byshop")),
-    ddItem("plan", "Revisa els súpers un a un", () => { startReview(); openPanel("review"); }),
+    window.__realShops ? ddItem("plan", "Envia a Claude els súpers de la llista real", () => exportRealShops()) : null,
     ddItem("hist", "Historial", () => openPanel("hist")),
     ddItem("stats", "Estadístiques", () => openPanel("stats")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));

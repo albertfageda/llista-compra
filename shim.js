@@ -84,6 +84,8 @@
     };
   }
 
+  // Només a proves: lectura (sense escriure res) dels súpers associats a la llista real.
+  if (NS) window.__realShops = async () => { await ready; const cfg = await fdb.doc("config/main").get(); const its = await fdb.collection("items").get(); return { config: cfg.data() || {}, items: its.docs.map((d) => Object.assign({ id: d.id }, d.data())) }; };
   window.claude = {
     use: async (name) => {
       if (name === "db") { await ready; return offlineSafe(fdb); }
