@@ -264,9 +264,14 @@ body:not(.has-footer) #list { padding-bottom: 76px; }
 .summary .cnt > .sico { background: #fff !important; color: var(--accent) !important; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .summary .cnt .clrall { padding: 0 !important; }
 .summary .cnt .clrall .xic { width: 36px !important; height: 36px !important; }
-.lpsheet .famf { max-height: 50vh; overflow-y: auto; }
-.lpsheet .famf .chip { display: inline-flex; align-items: center; gap: 6px; }
-.lpsheet .famf .chip.on { outline: 2px solid var(--fg); outline-offset: 1px; }
+.lpsheet .famf { max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; margin: 0 -4px; }
+.lpsheet .famr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px; border: 0; border-bottom: 1px solid var(--line); background: none; font: 400 .95rem var(--font-body); color: var(--fg); text-align: left; cursor: pointer; }
+.lpsheet .famr:last-child { border-bottom: 0; }
+.lpsheet .famr .cic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.05rem; }
+.lpsheet .famr .fn { flex: 1; }
+.lpsheet .famr .fc { color: var(--muted); font-size: .8rem; }
+.lpsheet .famr .fk { width: 20px; color: var(--accent); font-weight: 800; text-align: center; }
+.lpsheet .famr.on { font-weight: 700; }
 .summary .cnt .ct { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary .cnt .fsbtn { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer; font-family: var(--font-body); font-weight: 700; line-height: 36px; }
 .summary .cnt .fsbtn .fsa { font-size: .95rem; } .summary .cnt .fsbtn .fsa.b { font-size: .62rem; margin-left: 1px; }
@@ -769,8 +774,9 @@ function renderFam() {
   const cats = catOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
   const pick = (c) => { state.famFilter = c; closeLp(); render(); window.scrollTo(0, 0); };
   bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Filtra per família"), x),
-    el("div", { class: "lpshopchips famf" }, el("button", { type: "button", class: "chip" + (!state.famFilter ? " on" : ""), onclick: () => pick("") }, "Totes"),
-      ...cats.map((c) => el("button", { type: "button", class: "chip hue" + (state.famFilter === c ? " on" : ""), style: hueStyle(c), onclick: () => pick(c) }, catIcon(c), c))));
+    el("div", { class: "famf" }, el("button", { type: "button", class: "famr" + (!state.famFilter ? " on" : ""), onclick: () => pick("") }, el("span", { class: "cic" }, "☰"), el("span", { class: "fn" }, "Totes les famílies"), el("span", { class: "fk" }, !state.famFilter ? "✓" : "")),
+      ...cats.map((c) => el("button", { type: "button", class: "famr" + (state.famFilter === c ? " on" : ""), onclick: () => pick(c) }, catIcon(c), el("span", { class: "fn" }, c),
+        el("span", { class: "fc" }, String(state.items.filter((i) => (i.cat || "Altres") === c).length)), el("span", { class: "fk" }, state.famFilter === c ? "✓" : "")))));
   bar.hidden = false;
 }
 function renderLp() {
