@@ -340,6 +340,11 @@ li.needed .name { font-weight: inherit; }
 .summary .sico svg { width: 18px !important; height: 18px !important; }
 .summary .xic { font-size: 16px !important; }
 .menu .mttl { flex: 1; margin: 0; font: 700 1.25rem var(--font-body); color: var(--fg); }
+.chips:has(.famtog) { flex-direction: column; align-items: stretch; }
+.famtog { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font: 400 0.95rem var(--font-body); cursor: pointer; }
+.famtog[aria-expanded="true"] { border-color: var(--accent); color: var(--fg); }
+.famtog .fchev { font-size: .9rem; }
+.famchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 2px; }
 /* Selector de quantitat: cinta fixa a baix; nom a l'esquerra, − n + i ✓ a la dreta */
 .qtybar { left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: 0 -4px 14px hsl(150 30% 10% / .10) !important; flex-direction: row !important; align-items: center; gap: 10px !important; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) !important; z-index: 12 !important; }
 .qtybar .qn { flex: 1; min-width: 0; font-size: .95rem; }
@@ -502,7 +507,12 @@ function renderChips() {
   } else {
     const cats = catOrder().filter((ct) => state.items.some((i) => (i.cat || "Altres") === ct));
     c.hidden = !cats.length || !!state.q || state.view === "sheet"; c.setAttribute("aria-label", "Ves a la categoria");
-    for (const ct of cats) c.append(el("button", { class: "chip hue", style: hueStyle(ct), onclick: () => { const s = document.querySelector('[data-cat="' + CSS.escape(ct) + '"]'); if (s) { const y = s.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8; window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } } }, ct));
+    /* Desplegable: plegat per defecte; en triar una família es torna a plegar i hi salta. */
+    c.append(el("button", { class: "famtog", "aria-expanded": String(!!state.catsOpen), onclick: () => { state.catsOpen = !state.catsOpen; renderChips(); } }, el("span", {}, "Ves a una família"), el("span", { class: "fchev", "aria-hidden": "true" }, state.catsOpen ? "▴" : "▾")));
+    if (state.catsOpen) {
+      const box = el("div", { class: "famchips" }); c.append(box);
+      for (const ct of cats) box.append(el("button", { class: "chip hue", style: hueStyle(ct), onclick: () => { state.catsOpen = false; renderChips(); const s = document.querySelector('[data-cat="' + CSS.escape(ct) + '"]'); if (s) { const y = s.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8; window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } } }, ct));
+    }
   }
 }
 
