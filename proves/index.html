@@ -1124,8 +1124,10 @@ function renderPhoto() {
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
   const it = ph.id && state.items.find((i) => i.id === ph.id);
   const hasShop = it && ph.shop && Array.isArray(it.shops) && it.shops.includes(ph.shop);
-  const shopRow = ph.store ? el("label", { class: "lpshop" }, ...(ph.shop && !hasShop ? [el("input", { type: "checkbox", checked: ph.useShop ? "" : null, onchange: (e) => { ph.useShop = e.target.checked; } })] : []),
-    el("span", {}, "Marca " + (ph.brand ? "«" + ph.brand + "» " : "") + "pròpia de " + ph.store + (ph.shop ? (hasShop ? " (ja hi consta)" : ": apunta que es compra allà") : " (aquest súper no és a les teves botigues)"))) : null;
+  /* marca pròpia d'un súper: s'apunta directament, sense preguntar (es pot canviar després amb Edita) */
+  ph.useShop = !!ph.shop;
+  const shopRow = ph.store ? el("p", { class: "lpmsg" }, ph.shop ? "🏷 Es compra a " + ph.store + (ph.brand ? " (marca pròpia «" + ph.brand + "»)" : " (marca pròpia)") + "."
+    : "Marca pròpia de " + ph.store + ", però aquest súper no és a les teves botigues.") : null;
   const withShop = (shops) => { const a = Array.isArray(shops) ? shops.slice() : []; if (ph.shop && ph.useShop && !a.includes(ph.shop)) a.push(ph.shop); return a; };
   /* la línia de sota és «Marca · envàs mida»: si ja n'hi ha una, se substitueix (no s'hi afegeix al darrere) */
   /* nivell de detall triat per l'usuari: 1 genèric · 2 + envàs i mida · 3 + marca */
