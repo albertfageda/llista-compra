@@ -419,9 +419,15 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .lphead { display: flex; align-items: center; gap: 10px; }
 .lpsheet .qn { flex: 1; white-space: normal !important; }
 .lpsheet .lpx { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 700 1rem/1 var(--font-body); cursor: pointer; }
-.lpsheet .lpbtns { display: flex; gap: 28px; }
-.lpsheet .lpbtns .btn { flex: 1; justify-content: center; min-height: 44px; }
-.lpsheet .lpbtns .btn:last-child:not(:first-child) { margin-left: auto; }
+/* Criteri únic dels diàlegs: botons píndola de 44px, mateixa amplada, 12px entre ells.
+   L'acció secundària (Cancel·la, No, Tanca…) a l'esquerra i la principal (verda o vermella plena) a la dreta. */
+.lpsheet .lpbtns, .vbtns, .summary .clrask { display: flex; gap: 12px; flex-wrap: wrap; }
+.lpsheet .lpbtns .btn, .vbtns .btn, .summary .clrask .btn { flex: 1 1 0; min-width: 0; justify-content: center; align-items: center; display: inline-flex; min-height: 44px; margin: 0 !important; }
+.lpsheet .lpbtns .btn:not(.primary):not(.danger), .vbtns .btn:not(.primary):not(.danger), .summary .clrask .btn:not(.primary):not(.danger) { order: -1; }
+.vbtns .vhint, .summary .clrask span, .summary .clrask .cqt { flex: 1 1 100%; order: -2; }
+.summary .clrask { background: var(--surface) !important; border: 1px solid var(--line) !important; box-shadow: 0 -4px 18px rgba(0,0,0,.10); padding: 14px 16px !important; gap: 8px 12px !important; }
+.summary .clrask .cqt { order: -3; font: 700 1rem var(--font-body); color: var(--fg); }
+.summary .clrask span { color: var(--muted); font-size: .9rem !important; margin-bottom: 4px; }
 .lpsheet input, .lpsheet select { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 .lpsheet .lpshop { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--fg); }
 .lpsheet .lplvl { display: flex; flex-direction: column; gap: 8px; }
@@ -851,7 +857,7 @@ function renderLp() {
       el("div", { class: "lpbtns" }, el("button", { class: "btn danger solid", onclick: async () => { closeLp(); try { await db.collection("items").doc(it.id).delete(); } catch (e) { showNote("No s'ha pogut esborrar."); } } }, "Sí, esborra"), el("button", { class: "btn", onclick: closeLp }, "No")));
   } else {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.name), x),
-      el("div", { class: "lpbtns" }, el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "🗑 Esborra del tot"), el("button", { class: "btn", onclick: () => { L.step = "edit"; renderLp(); } }, "✎ Edita")));
+      el("div", { class: "lpbtns" }, el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "Esborra del tot"), el("button", { class: "btn primary", onclick: () => { L.step = "edit"; renderLp(); } }, "Edita")));
   }
   bar.hidden = false;
 }
@@ -1477,7 +1483,7 @@ function render() {
     $("summary").hidden = false;
     const sm = $("summary");
     if (state.clearAsk && needed.length) {
-      sm.replaceChildren(el("div", { class: "clrask" }, el("span", {}, "Segur que vols treure les " + needed.length + " creus? Els productes no s'esborren, només es desmarquen."),
+      sm.replaceChildren(el("div", { class: "clrask" }, el("b", { class: "cqt" }, "Buidar la llista?"), el("span", {}, "Es treuen les " + needed.length + " creus. Els productes no s'esborren, només es desmarquen."),
         el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
