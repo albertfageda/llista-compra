@@ -30,6 +30,10 @@ service cloud.firestore {
       allow read, create, update: if isMember();
       allow delete: if isAdmin();
     }
+    // Versió de proves (v2): dades separades de la llista real; tots els membres hi poden fer proves.
+    match /proves/{document=**} {
+      allow read, write: if isMember();
+    }
     // L'historial de compres només el pot esborrar l'administrador.
     match /trips/{id} {
       allow read, create, update: if isMember();

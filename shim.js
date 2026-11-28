@@ -3,6 +3,9 @@
   const $g = (id) => document.getElementById(id);
   let appReady; const ready = new Promise((r) => (appReady = r));
   let fdb = null;
+  /* Versió de proves: totes les dades van a proves/v2/... (la llista real no es toca). Els membres són els mateixos. */
+  const NS = window.LLISTA_NS || "";
+  const P = (path) => (NS && path !== "config/members" ? NS + "/" + path : path);
 
   function speech() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -44,9 +47,9 @@
   }
   function offlineSafe(db) {
     return {
-      doc: (path) => wrapDoc(db.doc(path)),
+      doc: (path) => wrapDoc(db.doc(P(path))),
       collection: (name) => {
-        const col = db.collection(name);
+        const col = db.collection(P(name));
         return { doc: (id) => wrapDoc(id ? col.doc(id) : col.doc()), add: async (d) => { const ref = col.doc(); await soon(ref.set(d)); return wrapDoc(ref); }, onSnapshot: (...a) => col.onSnapshot({ includeMetadataChanges: true }, ...a) };
       },
     };
@@ -95,15 +98,27 @@
   async function importSeed() {
     const btn = $g("btnSeed"); btn.disabled = true; btn.textContent = "Important…";
     try {
-      const seed = await (await fetch("seed.json", { cache: "no-store" })).json();
-      await fdb.doc("config/main").set(seed.config);
+      const seed = await (await fetch((NS ? "../" : "") + "seed.json", { cache: "no-store" })).json();
+      await fdb.doc(P("config/main")).set(seed.config);
       for (let i = 0; i < seed.items.length; i += 400) {
         const b = fdb.batch();
-        for (const it of seed.items.slice(i, i + 400)) { const { id, ...d } = it; b.set(fdb.collection("items").doc(id), d); }
+        for (const it of seed.items.slice(i, i + 400)) { const { id, ...d } = it; b.set(fdb.collection(P("items")).doc(id), d); }
         await b.commit();
       }
       closeGate(); appReady();
     } catch (e) { btn.disabled = false; btn.textContent = "Torna-ho a provar"; $g("gateErr").textContent = "No s'ha pogut importar (" + (e.code || e.message) + ")."; }
+  }
+
+  /* Només a proves: llegeix la llista real (sense modificar-la) i en fa una còpia a proves. */
+  async function copyReal() {
+    const btn = $g("btnSeed"); btn.disabled = true; btn.textContent = "Copiant…";
+    try {
+      const cfg = await fdb.doc("config/main").get(); const its = await fdb.collection("items").get();
+      await fdb.doc(P("config/main")).set(cfg.data() || {});
+      const docs = its.docs;
+      for (let i = 0; i < docs.length; i += 400) { const b = fdb.batch(); for (const d of docs.slice(i, i + 400)) b.set(fdb.collection(P("items")).doc(d.id), d.data()); await b.commit(); }
+      closeGate(); appReady();
+    } catch (e) { btn.disabled = false; btn.textContent = "Torna-ho a provar"; $g("gateErr").textContent = "No s'ha pogut copiar (" + (e.code || e.message) + ")."; }
   }
 
   async function checkMember(user) {
@@ -137,10 +152,11 @@
       return;
     }
     let empty = false;
-    try { empty = (await fdb.collection("items").limit(1).get()).empty; } catch (e) {}
+    try { empty = (await fdb.collection(P("items")).limit(1).get()).empty; } catch (e) {}
     if (empty) {
       gate('<h2>La llista és buida</h2><p>Vols carregar-hi la llista actual (323 productes, amb les creus i les botigues)?</p><button class="btn primary" id="btnSeed">Importa la llista inicial</button> <button class="btn" id="btnSkip">Comença buida</button><p class="gerr" id="gateErr"></p>');
       $g("btnSeed").onclick = importSeed; $g("btnSkip").onclick = () => { closeGate(); appReady(); };
+      if (NS) { $g("gateBody").querySelector("h2").textContent = "Versió de proves"; $g("gateBody").querySelector("p").textContent = "Aquí pots fer totes les proves que vulguis. Per començar, copio la llista real tal com està ara (la real no es toca)."; $g("btnSeed").textContent = "Copia la llista real"; $g("btnSeed").onclick = copyReal; }
       return;
     }
     closeGate(); appReady();
@@ -175,5 +191,5 @@
     firebase.auth().onAuthStateChanged(onUser);
   });
 
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register((NS ? "../" : "") + "sw.js").catch(() => {}));
 })();
