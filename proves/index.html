@@ -357,6 +357,8 @@ li.needed .name { font-weight: inherit; }
 .lpsheet input, .lpsheet select { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 .lpsheet .lpshop { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--fg); }
 .lpsheet .lpshop input { width: 20px; height: 20px; accent-color: var(--accent); }
+.lpsheet .lpthumbs { display: flex; gap: 8px; }
+.lpsheet .lpthumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
 .lpsheet .lpmsg { margin: 0; font-size: .88rem; color: var(--muted); }
 .it, .row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .clrw.hascam > input { padding-right: 128px !important; }
@@ -447,7 +449,7 @@ html, body { margin: 0; }
       
       
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
-      <input type="file" id="prodFile" accept="image/*" hidden>
+      <input type="file" id="prodFile" accept="image/*" multiple hidden>
       <button class="qcam" id="qCam" type="button" aria-label="Fes una foto al producte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix el que falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
@@ -1056,31 +1058,46 @@ $("camFab").onclick = () => { state.askTicket = false; renderAsk(); $("ticketFil
 $("camFab").hidden = true;
 $("btnTicket").onclick = () => $("ticketFile").click();
 /* Afegir un producte fent-li una foto (la IA el reconeix i proposa nom i família; cal confirmar). */
-$("qCam").onclick = () => { if (sampleFn) $("prodFile").click(); };
-$("prodFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readProduct(f); };
-async function readProduct(file) {
+$("qCam").onclick = () => { if (sampleFn) { state.shots = []; $("prodFile").click(); } };
+$("prodFile").onchange = (e) => { const fs = Array.from((e.target.files) || []); e.target.value = ""; if (!fs.length || !sampleFn) return; state.shots = (state.shots || []).concat(fs).slice(0, 3); renderShots(); };
+/* Fins a 3 fotos del mateix producte (davant, darrere, pes...) abans de reconèixer-lo. */
+function renderShots() {
+  closeQty(); state.lp = null; state.photo = null;
+  const bar = $("lpsheet"), n = (state.shots || []).length;
+  const thumbs = el("div", { class: "lpthumbs" }, ...state.shots.map((f) => { const im = el("img", { alt: "" }); im.src = URL.createObjectURL(f); return im; }));
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, n === 1 ? "1 foto" : n + " fotos"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: () => { state.shots = []; closeLp(); } }, "✕")), thumbs,
+    el("p", { class: "lpmsg" }, n < 3 ? "Si cal, fes-ne una altra (per exemple, on posa el pes o la mida)." : "Màxim 3 fotos."),
+    el("div", { class: "lpbtns" }, n < 3 ? el("button", { class: "btn", onclick: () => $("prodFile").click() }, "+ Una altra foto") : null, el("button", { class: "btn primary", onclick: () => readProduct(state.shots) }, "Reconeix-lo")));
+  bar.hidden = false;
+}
+async function readProduct(files) {
   closeQty(); closeLp();
+  files = Array.isArray(files) ? files : [files];
   const bar = $("lpsheet");
   bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Mirant la foto…"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")), el("p", { class: "lpmsg" }, "Un moment, estic reconeixent el producte."));
   bar.hidden = false;
-  let blob = file;
-  try {
-    const bmp = await createImageBitmap(file); const sc = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
-    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
-    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-    blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || file;
-  } catch (er) {}
+  const blobs = [];
+  for (const file of files) {
+    let blob = file;
+    try {
+      const bmp = await createImageBitmap(file); const sc = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || file;
+    } catch (er) {}
+    blobs.push(blob);
+  }
   const cats = catOrder().filter((c) => c !== "Altres");
   const names = state.items.map((it, i) => i + ": " + it.name + " (" + (it.cat || "Altres") + ")").join("\n");
-  const prompt = "A la foto hi ha un producte de supermercat (o el seu envàs). Identifica'l per afegir-lo a una llista de la compra d'una família de Catalunya.\n" +
-    "1) name: nom curt en català, com s'escriuria en una llista de la compra (p. ex. «Llet semidesnatada», «Galetes Maria», «Detergent rentaplats»). Hi pots afegir la marca només si és rellevant.\n" +
+  const prompt = (blobs.length > 1 ? "Les " + blobs.length + " fotos són del MATEIX producte (cares diferents de l'envàs). " : "") + "A la foto hi ha un producte de supermercat (o el seu envàs). Identifica'l per afegir-lo a una llista de la compra d'una família de Catalunya.\n" +
+    "1) name: nom curt en català, com s'escriuria en una llista de la compra (p. ex. «Llet semidesnatada», «Cafè molt natural 250 g», «Detergent rentaplats»). Si es veu el pes o la mida (g, kg, ml, l, unitats), afegeix-lo al final. Hi pots afegir la marca només si és rellevant.\n" +
     "2) cat: la família més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
     "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null.\n" +
     "4) brand: la marca que es veu a l'envàs (o \"\").\n" +
     "5) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
     '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","store":""}.';
   try {
-    const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
+    const r = await sampleFn.json(prompt, { images: blobs, modelTier: "default" });
     const it = r && Number.isInteger(r.match) ? state.items[r.match] : null;
     const name = cap(String((r && r.name) || "").trim());
     if (!it && !name) throw { code: "nothing" };
@@ -1092,7 +1109,7 @@ async function readProduct(file) {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "No l'he pogut reconèixer"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")),
       el("p", { class: "lpmsg" }, er && er.code === "not_enabled" ? "La lectura amb IA encara no està activada (Firebase → AI Logic)." : er && er.code === "app_check" ? "Firebase bloqueja la IA per la Verificació d'aplicacions (App Check). Cal posar Firebase AI Logic en mode no aplicat." : er && er.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : er && er.code === "nothing" ? "No hi he vist cap producte. Prova amb l'etiqueta ben visible." : "Prova una altra foto, amb el producte ben centrat i l'etiqueta visible."),
       er && er.detail ? el("p", { class: "lpmsg", style: "font-size:.72rem;word-break:break-word" }, "Detall: " + er.detail) : null,
-      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: () => $("prodFile").click() }, "Torna-hi"), el("button", { class: "btn", onclick: closeLp }, "Tanca")));
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: () => { state.shots = []; $("prodFile").click(); } }, "Torna-hi"), el("button", { class: "btn", onclick: closeLp }, "Tanca")));
   }
 }
 function renderPhoto() {
