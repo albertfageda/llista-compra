@@ -258,7 +258,9 @@ body:not(.has-footer) #list { padding-bottom: 76px; }
 .summary .cnt .fbtn .sico { width: 36px; height: 36px; margin: 0; background: none; }
 .summary .cnt .fbtn.on { box-shadow: 0 0 0 3px var(--accent-soft); }
 .summary .cnt .fsbtn + .fsbtn { margin-left: 0; }
-@media (max-width: 420px) { .summary .cnt .ctl { display: none; } }
+@media (max-width: 360px) { .summary .cnt .ctl { display: none; } }
+.summary .cnt .clrall { padding: 0 !important; }
+.summary .cnt .clrall .xic { width: 36px !important; height: 36px !important; }
 .lpsheet .famf { max-height: 50vh; overflow-y: auto; }
 .lpsheet .famf .chip { display: inline-flex; align-items: center; gap: 6px; }
 .lpsheet .famf .chip.on { outline: 2px solid var(--fg); outline-offset: 1px; }
@@ -1335,7 +1337,7 @@ function render() {
         state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter ? " on" : ""), "aria-label": state.famFilter ? "Filtrat per " + state.famFilter + ". Toca per canviar-ho" : "Filtra per família", onclick: () => { state.lp = { step: "fam" }; renderLp(); } }, sumIco("filter")) : null,
         state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
           el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
-        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "Buida", el("span", { class: "xic", "aria-hidden": "true" }, "✕"))] : [])));
+        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return i; })())] : [])));
     }
     $("bar").hidden = true;
   } else {
