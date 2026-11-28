@@ -347,6 +347,16 @@ li.needed .name { font-weight: inherit; }
 .famtog[aria-expanded="true"] { border-color: var(--accent); color: var(--fg); }
 .famtog .fchev { font-size: .9rem; }
 .famchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 2px; }
+.qtybar.lpsheet { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; padding-top: 12px !important; z-index: 13 !important; }
+.lpsheet .lphead { display: flex; align-items: center; gap: 10px; }
+.lpsheet .qn { flex: 1; white-space: normal !important; }
+.lpsheet .lpx { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 700 1rem/1 var(--font-body); cursor: pointer; }
+.lpsheet .lpbtns { display: flex; gap: 28px; }
+.lpsheet .lpbtns .btn { flex: 1; justify-content: center; min-height: 44px; }
+.lpsheet .lpbtns .btn:last-child:not(:first-child) { margin-left: auto; }
+.lpsheet input, .lpsheet select { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
+.lpsheet .lpmsg { margin: 0; font-size: .88rem; color: var(--muted); }
+.it, .row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* Selector de quantitat: cinta fixa a baix; nom a l'esquerra, − n + i ✓ a la dreta */
 .qtybar { left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: 0 -4px 14px hsl(150 30% 10% / .10) !important; flex-direction: row !important; align-items: center; gap: 10px !important; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) !important; z-index: 12 !important; }
 .qtybar .qn { flex: 1; min-width: 0; font-size: .95rem; }
@@ -448,6 +458,7 @@ html, body { margin: 0; }
   <p class="note" id="note" hidden></p>
 </div>
 <div class="qtybar" id="qtybar" hidden></div>
+<div class="qtybar lpsheet" id="lpsheet" hidden></div>
 <div class="menu" id="menu" role="dialog" aria-label="Menú" hidden></div>
 <button class="mic addfab" id="shopFab" aria-label="Afegir súper" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="askticket" id="askTicket" hidden>
@@ -473,7 +484,7 @@ function renderSheet(pool, list) {
     if (!items.length) continue;
     const blk = el("div", { class: "blk hue", style: hueStyle(cat), "data-cat": cat }, el("h3", {}, catIcon(cat), cat));
     for (const it of items) {
-      blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null,
+      blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
         onclick: () => toggleNeed(it) },
         el("span", { class: "b", "aria-hidden": "true" }, it.needed ? "✕" : ""), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null)));
     }
@@ -645,6 +656,41 @@ function renderQty() {
     el("button", { class: "qb", "aria-label": "Menys", onclick: () => set(q - 1) }, "−"), el("b", {}, String(q)),
     el("button", { class: "qb", "aria-label": "Més", onclick: () => set(q + 1) }, "+")),
     el("button", { class: "qok", "aria-label": "Fet", onclick: closeQty }, "✓"));
+  bar.hidden = false;
+}
+/* Pulsació llarga sobre un producte (a les dues vistes): menú amb «Edita» i «Esborra del tot». */
+const lp = { t: null, x: 0, y: 0, fired: false };
+function lpCancel() { clearTimeout(lp.t); lp.t = null; }
+$("list").addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("[data-id]"); if (!b || state.readOnly || state.mode !== "home") return;
+  lp.x = e.clientX; lp.y = e.clientY; lp.fired = false; lpCancel();
+  lp.t = setTimeout(() => { lp.fired = true; lp.t = null; if (navigator.vibrate) try { navigator.vibrate(25); } catch (er) {} openLp(b.getAttribute("data-id")); }, 550);
+});
+$("list").addEventListener("pointermove", (e) => { if (lp.t && (Math.abs(e.clientX - lp.x) > 10 || Math.abs(e.clientY - lp.y) > 10)) lpCancel(); });
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) $("list").addEventListener(ev, lpCancel);
+$("list").addEventListener("click", (e) => { if (lp.fired) { lp.fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
+$("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-id]")) e.preventDefault(); });
+function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
+function closeLp() { state.lp = null; $("lpsheet").hidden = true; }
+function renderLp() {
+  const bar = $("lpsheet"); const L = state.lp; const it = L && state.items.find((x) => x.id === L.id);
+  if (!it) { bar.hidden = true; return; }
+  const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
+  if (L.step === "edit") {
+    const name = el("input", { type: "text", value: it.name, "aria-label": "Nom del producte" });
+    const sel = el("select", { "aria-label": "Família" });
+    for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === (it.cat || "Altres")) o.selected = true; sel.append(o); }
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Edita el producte"), x), name, sel,
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); await write(it.id, { name: n, cat: sel.value }); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+    setTimeout(() => name.focus(), 50);
+  } else if (L.step === "del") {
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Esborrar «" + it.name + "»?"), x),
+      el("p", { class: "lpmsg" }, "S'esborra del tot de la llista, no només es desmarca. No es podrà recuperar."),
+      el("div", { class: "lpbtns" }, el("button", { class: "btn danger solid", onclick: async () => { closeLp(); try { await db.collection("items").doc(it.id).delete(); } catch (e) { showNote("No s'ha pogut esborrar."); } } }, "Sí, esborra"), el("button", { class: "btn", onclick: closeLp }, "No")));
+  } else {
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.name), x),
+      el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: () => { L.step = "edit"; renderLp(); } }, "✎ Edita"), el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "🗑 Esborra del tot")));
+  }
   bar.hidden = false;
 }
 function pinIcon() { const sp = el("span", { class: "pin", "aria-hidden": "true" }); sp.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>'; return sp; }
@@ -1032,7 +1078,7 @@ function itemRow(it) {
   const cls = (shop ? (it.bought ? "bought" : "") : (it.needed ? "needed" : "")) + (it.bold ? " bold" : "");
   const box = el("span", { class: "box", "aria-hidden": "true" }); box.innerHTML = ICONS;
   const label = shop ? (it.bought ? "Desmarca " : "Marca com a comprat ") : (it.needed ? "Treu la creu de " : "Posa la creu a ");
-  const row = el("button", { class: "row", "aria-label": label + it.name, onclick: () => {
+  const row = el("button", { class: "row", "aria-label": label + it.name, "data-id": it.id, onclick: () => {
     if (shop && !state.shop) { showNote("Tria primer a quina botiga ets (a dalt)."); window.scrollTo({ top: 0 }); return; }
     if (shop) { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); }
     else toggleNeed(it);
