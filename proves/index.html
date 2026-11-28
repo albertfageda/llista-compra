@@ -1095,7 +1095,7 @@ async function readProduct(files) {
   const prompt = (blobs.length > 1 ? "Les " + blobs.length + " fotos són del MATEIX producte (cares diferents de l'envàs). " : "") + "A la foto hi ha un producte de supermercat (o el seu envàs). Identifica'l per afegir-lo a una llista de la compra d'una família de Catalunya.\n" +
     "1) name: nom curt en català, com s'escriuria en una llista de la compra (p. ex. «Llet semidesnatada», «Cafè molt natural 250 g», «Detergent rentaplats»). Si es veu el pes o la mida (g, kg, ml, l, unitats), afegeix-lo al final. Hi pots afegir la marca només si és rellevant.\n" +
     "2) cat: la família més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
-    "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null.\n" +
+    "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null. Sigues estricte amb el tipus: només és el mateix si es fa servir igual (p. ex. cafè soluble ≠ cafè molt/en pols ≠ càpsules; llet sencera ≠ semidesnatada; descafeïnat ≠ normal). Si el tipus no coincideix, null.\n" +
     "4) brand: la marca que es veu a l'envàs (o \"\").\n" +
     "5) size: el format i la mida que es veuen a l'envàs, curt i en català (p. ex. «pot de vidre 200 g», «brik 1 l», «paquet de 6 × 1,5 l», «bossa 500 g»); si no es veu, \"\".\n" +
     "6) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
