@@ -63,7 +63,7 @@
       const { initializeApp } = await import(V + "firebase-app.js");
       const { getAI, getGenerativeModel, GoogleAIBackend } = await import(V + "firebase-ai.js");
       const ai = getAI(initializeApp(window.FIREBASE_CONFIG, "ia"), { backend: new GoogleAIBackend() });
-      return (name) => getGenerativeModel(ai, { model: name, generationConfig: Object.assign({ responseMimeType: "application/json", temperature: 0 }, NS && name === "gemini-flash-latest" ? { thinkingConfig: { thinkingBudget: 0 } } : {}) });
+      return (name) => getGenerativeModel(ai, { model: name, generationConfig: Object.assign({ responseMimeType: "application/json", temperature: 0 }, NS && name === "gemini-flash-latest" ? { thinkingConfig: { thinkingBudget: 0 } } : {}) }, NS ? { timeout: name.includes("lite") ? 20000 : 30000 } : undefined);
     })().catch((e) => { mk = null; throw e; }));
     const b64 = (blob) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(blob); });
     return {
@@ -75,7 +75,7 @@
         /* proves: «fast» (foto de producte) = flash-lite, molt més ràpid; si falla o s'esgota la quota, l'altre model (quotes separades) */
         const names = !NS ? ["gemini-flash-latest", "gemini-2.5-flash"] : opts && opts.modelTier === "fast" ? ["gemini-flash-lite-latest", "gemini-flash-latest"] : ["gemini-flash-latest", "gemini-flash-lite-latest"];
         for (const name of names) {
-          try { const r = await get(name).generateContent(parts); return JSON.parse(r.response.text().trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); }
+          try { const call = get(name).generateContent(parts); const r = NS ? await Promise.race([call, new Promise((_, ko) => setTimeout(() => ko(new Error("timeout " + name)), name.includes("lite") ? 20000 : 30000))]) : await call; return JSON.parse(r.response.text().trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); }
           catch (e) { last = e; if (!NS && /429|quota|exhausted/i.test(String(e && e.message))) break; }
         }
         console.warn("IA tiquet:", last);

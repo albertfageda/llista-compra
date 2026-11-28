@@ -1076,8 +1076,9 @@ async function readProduct(files) {
   closeQty(); closeLp();
   files = Array.isArray(files) ? files : [files];
   const bar = $("lpsheet");
-  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Mirant la foto…"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")), el("p", { class: "lpmsg" }, "Un moment, estic reconeixent el producte."));
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Mirant la foto…"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")), el("p", { class: "lpmsg", id: "lpwait" }, "Un moment, estic reconeixent el producte."));
   bar.hidden = false;
+  setTimeout(() => { const w = $("lpwait"); if (w) w.textContent = "Està trigant més del normal (el servei de Google va lent). Espera uns segons més o tanca i torna-hi."; }, 10000);
   const blobs = [];
   for (const file of files) {
     let blob = file;
