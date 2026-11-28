@@ -260,6 +260,7 @@ body:not(.has-footer) #list { padding-bottom: 76px; }
 .summary .cnt .fsbtn + .fsbtn { margin-left: 0; }
 @media (max-width: 360px) { .summary .cnt .ctl { display: none; } }
 /* només les icones que fan alguna cosa van en color massís; la del comptador és informativa → només contorn */
+.summary .cnt > .sico.num { width: 36px; height: 36px; font: 700 .95rem var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .summary .cnt > .sico { background: #fff !important; color: var(--accent) !important; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .summary .cnt .clrall { padding: 0 !important; }
 .summary .cnt .clrall .xic { width: 36px !important; height: 36px !important; }
@@ -1335,7 +1336,7 @@ function render() {
         el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
-      sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte" : " productes", el("span", { class: "ctl" }, " a la llista")),
+      sm.replaceChildren(el("div", { class: "cnt" }, el("span", { class: "sico num", "aria-hidden": "true" }, String(needed.length)), el("span", { class: "ct" }, el("span", { class: "sr" }, String(needed.length) + " "), needed.length === 1 ? "producte" : "productes", el("span", { class: "ctl" }, " a la llista")),
         state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter ? " on" : ""), "aria-label": state.famFilter ? "Filtrat per " + state.famFilter + ". Toca per canviar-ho" : "Filtra per família", onclick: () => { state.lp = { step: "fam" }; renderLp(); } }, sumIco("filter")) : null,
         state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
           el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
