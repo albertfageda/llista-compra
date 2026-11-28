@@ -422,6 +422,17 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .lpshop { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--fg); }
 .lpsheet .lplvl { display: flex; flex-direction: column; gap: 8px; }
 .lpsheet .lpshops .lpmsg { margin: 0 0 6px; }
+.revbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 0 0 12px; }
+.revbar span { display: block; height: 100%; background: var(--accent); }
+.revcard { border: 2px solid var(--c) !important; text-align: center; padding: 18px 16px !important; }
+.revcard .revfam { display: inline-flex; width: auto; align-items: center; gap: 6px; background: var(--c); border-radius: 999px; padding: 3px 12px 3px 3px; font: 700 .72rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 12px; }
+.revcard .revname { font: 700 1.35rem var(--font-body); margin: 0 0 2px; }
+.revcard .revnote { color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
+.revcard .revq { font-size: 1.05rem; margin: 14px 0 6px; }
+.revcard .revbtns { display: flex; gap: 10px; margin-top: 16px; }
+.revcard .revbtns .btn { flex: 1; min-height: 52px; font-size: 1rem; }
+.revcard .revno { border-color: var(--cross) !important; color: var(--cross) !important; }
+.revdone { text-align: center; } .revdone .big { font: 700 1.2rem var(--font-body); }
 .qtybar.lpsheet.over { z-index: 40 !important; }
 .bssel { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; font: inherit; background: #fff; color: var(--fg); margin-bottom: 6px; }
 .byshop h3 { margin: 0 0 4px; font-size: 1rem; }
@@ -875,6 +886,47 @@ function planList() {
   }
   return { need, res, price };
 }
+/* Revisió guiada: producte a producte, «Es compra a X?» → Sí, mantén / No, treu-ho */
+function startReview() {
+  const co = catOrder(); const list = [];
+  for (const it of state.items.slice().sort((a, b) => co.indexOf(a.cat || "Altres") - co.indexOf(b.cat || "Altres") || a.name.localeCompare(b.name, "ca")))
+    for (const k of (Array.isArray(it.shops) ? it.shops : [])) list.push({ id: it.id, k });
+  state.rev = { list, i: 0, log: [] };
+}
+function renderReview(w) {
+  const R = state.rev; if (!R) { startReview(); return renderReview(w); }
+  const n = R.list.length;
+  if (!n) { w.append(el("p", { class: "mempty" }, "Cap producte té cap súper apuntat.")); return; }
+  if (R.i >= n) {
+    const kept = R.log.filter((x) => x.keep).length, gone = R.log.length - kept;
+    w.append(el("section", { class: "mcard revdone" }, el("p", { class: "big" }, "✓ Revisió acabada"), el("p", { class: "vhint" }, kept + " mantinguts · " + gone + " trets."),
+      el("div", { class: "lpbtns" }, R.log.length ? el("button", { class: "btn", onclick: () => undoRev() }, "↶ Desfés l'últim") : null, el("button", { class: "btn primary", onclick: () => { state.rev = null; state.menu = null; renderMenu(); } }, "Tanca"))));
+    return;
+  }
+  const a = R.list[R.i]; const it = state.items.find((x) => x.id === a.id);
+  if (!it || !(it.shops || []).includes(a.k)) { R.i++; return renderReview(w); }
+  const decide = async (keep) => {
+    R.log.push({ id: a.id, k: a.k, keep }); R.i++;
+    if (!keep) { const sh = (it.shops || []).filter((x) => x !== a.k); it.shops = sh; await write(it.id, { shops: sh }); }
+    renderMenu();
+  };
+  const others = (it.shops || []).filter((x) => x !== a.k).map((x) => state.shops[x] || x);
+  w.append(el("p", { class: "vhint" }, (R.i + 1) + " de " + n),
+    el("div", { class: "revbar" }, el("span", { style: "width:" + Math.round(R.i / n * 100) + "%" })),
+    el("section", { class: "mcard revcard hue", style: hueStyle(it.cat || "Altres") },
+      el("p", { class: "revfam" }, catIcon(it.cat || "Altres"), it.cat || "Altres"),
+      el("p", { class: "revname" }, it.name), it.note ? el("p", { class: "revnote" }, it.note) : null,
+      el("p", { class: "revq" }, "Es compra a ", el("b", {}, state.shops[a.k] || a.k), "?"),
+      others.length ? el("p", { class: "vhint" }, "També apuntat a: " + others.join(", ")) : null,
+      el("div", { class: "revbtns" }, el("button", { class: "btn revno", onclick: () => decide(false) }, "✕ No, treu-ho"), el("button", { class: "btn primary revyes", onclick: () => decide(true) }, "✓ Sí, mantén"))),
+    ...(R.log.length ? [el("button", { class: "linkbtn", onclick: () => undoRev() }, "↶ Desfés l'últim")] : []));
+}
+async function undoRev() {
+  const R = state.rev; const last = R && R.log.pop(); if (!last) return;
+  R.i = Math.max(0, R.i - 1);
+  if (!last.keep) { const it = state.items.find((x) => x.id === last.id); if (it) { const sh = (it.shops || []).slice(); if (!sh.includes(last.k)) sh.push(last.k); it.shops = sh; await write(it.id, { shops: sh }); } }
+  renderMenu();
+}
 /* Productes per súper: veure i editar què es compra a cada botiga */
 function renderByShop(w) {
   const co = catOrder();
@@ -929,7 +981,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { byshop: "Productes per súper", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { review: "Revisa els súpers", byshop: "Productes per súper", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   if (state.menu === "acc" && window.__llistaAccess) {
@@ -937,6 +989,7 @@ function renderMenu() {
     const inner = el("div", { class: "accin" }); box.append(inner); w.append(box);
     const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; window.__llistaAccess(inner); return;
   }
+  if (state.menu === "review") { renderReview(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
@@ -1801,6 +1854,7 @@ $("btnMenu").onclick = (e) => {
     el("hr"),
     ddItem("plan", "Pla per súpers", () => openPanel("plan")),
     ddItem("plan", "Productes per súper", () => openPanel("byshop")),
+    ddItem("plan", "Revisa els súpers un a un", () => { startReview(); openPanel("review"); }),
     ddItem("hist", "Historial", () => openPanel("hist")),
     ddItem("stats", "Estadístiques", () => openPanel("stats")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));
