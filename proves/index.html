@@ -248,10 +248,11 @@ section.cat.donecart { margin-top: 22px; opacity: .75; }
 section.cat.donecart h2 { color: var(--muted); }
 section.cat.donecart ul { background: #f4f5f4; }
 /* Al súper: cada família amb el seu color, com a casa (fons suau, capçalera de color, cercles del color) */
-section.cat.hue { background: var(--cb); border-radius: 18px; padding: 0 0 6px; overflow: hidden; margin-top: 14px; }
-section.cat.hue h2 { background: var(--c); color: var(--fg) !important; border-radius: 999px; margin: 0 0 2px !important; padding: 4px 12px 4px 4px; min-height: 36px; font-weight: 700; }
+section.cat.hue { background: var(--surface); border: 1.5px solid var(--c); border-radius: 18px; padding: 0 0 2px; overflow: hidden; margin-top: 14px; }
+section.cat.hue h2 { background: var(--c); color: var(--fg) !important; border-radius: 0; margin: 0 !important; padding: 4px 12px 4px 4px; min-height: 36px; font-weight: 700; }
 section.cat.hue ul { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
-section.cat.hue li { background: transparent !important; border-color: hsl(var(--h) var(--cs) 80%) !important; }
+section.cat.hue li { background: transparent !important; border-color: var(--line) !important; }
+section.cat.hue li:first-child { border-top: 0 !important; }
 section.cat.hue li:not(.needed):not(.bought) .box, section.cat.hue .row:not(.on) .box { border-color: var(--cd) !important; }
 section.cat.hue li.needed { box-shadow: none !important; }
 /* barra del comptador (recompte + AA + Buida) fixada a baix de tot; si surt el peu «Acaba la compra», torna a dalt */
@@ -1386,7 +1387,7 @@ function render() {
     mixBox(needed), addShopBtn()));
   else if (state.mode === "shop" && !state.readOnly && !q && pool.length) list.append(routeBox());
   /* al súper: el que ja és al carro surt a part, al final («Ja al carro»), perquè les famílies només mostrin el que falta */
-  const doneCart = state.mode === "shop" && !state.reorder ? pool.filter((i) => i.bought) : [];
+  const doneCart = []; /* opció «Ja al carro» retirada (28/11): els comprats es queden a la seva família */
   if (doneCart.length) pool = pool.filter((i) => !i.bought);
   if (sheet) renderSheet(pool, list);
   else if (learnedOn()) routeList(pool, list);
