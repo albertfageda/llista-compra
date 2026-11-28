@@ -500,7 +500,7 @@ const ICONS = '<svg class="x" viewBox="0 0 16 16" fill="none" stroke-width="2.6"
 const state = { qtyFor: null, shopEdit: false, askTicket: false, prices: {}, ticket: null, items: [], cats: [], shops: {}, routes: {}, routeDraft: null, learn: {}, seqMem: {}, reorder: false, shop: "", mode: "home", view: "sheet", q: "", editing: null, confirmClose: false, readOnly: false, loaded: false };
 let db = null;
 const $ = (id) => document.getElementById(id);
-try { const m = localStorage.getItem("mode"); if (m === "shop" || m === "home") state.mode = m; state.shop = Date.now() - (+localStorage.getItem("shopAt") || 0) < 3 * 3600e3 ? (localStorage.getItem("shop") || "") : ""; const v = localStorage.getItem("view"); if (v === "list" || v === "sheet") state.view = v; } catch (e) {}
+try { const m = localStorage.getItem("mode"); if (m === "shop" || m === "home") state.mode = m; state.shop = Date.now() - (+localStorage.getItem("shopAt") || 0) < 3 * 3600e3 ? (localStorage.getItem("shop") || "") : ""; /* la «llista gran» a casa s'ha retirat (28/11): a casa sempre full sencer */ } catch (e) {}
 function setView(v) { state.view = v; state.editing = null; try { localStorage.setItem("view", v); } catch (e) {} render(); }
 function renderSheet(pool, list) {
   const grid = el("div", { class: "grid" });
@@ -1209,7 +1209,7 @@ function render() {
   const q = norm(state.q);
   const sheet = state.mode === "home" && state.view === "sheet";
   document.body.classList.toggle("sheet", sheet);
-  $("btnView").hidden = state.mode !== "home";
+  $("btnView").hidden = true; state.view = "sheet";
   $("btnTicket").hidden = true; renderAsk();
   $("btnView").setAttribute("aria-label", state.view === "sheet" ? "Canvia a llista gran" : "Canvia a full sencer");
   $("icoView").innerHTML = state.view === "sheet" ? '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' : '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>';
@@ -1650,7 +1650,7 @@ $("btnMenu").onclick = (e) => {
   const dd = $("dd"); if (!dd.hidden) { closeDd(); return; }
   const home = state.mode === "home";
   dd.replaceChildren(...[
-    home ? ddItem(state.view === "sheet" ? "list" : "grid", state.view === "sheet" ? "Vista en llista gran" : "Vista de full sencer", () => setView(state.view === "sheet" ? "list" : "sheet")) : null,
+    null,
     ddItem("share", "Comparteix la llista", () => $("btnShare").click()),
     ddItem("print", "Imprimeix", () => printSheet()),
     ddItem("pdf", "Descarrega en PDF", () => pdfSheet()),
