@@ -100,6 +100,9 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; d
 .qmic { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .qmic svg { width: 22px; height: 22px; } .qmic.on { background: var(--cross); animation: pulse 1.2s infinite; }
 .summary { display: flex; align-items: center; gap: 10px; }
+.summary .cnt { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 3px; border: 1.5px solid var(--accent); border-radius: 999px; background: var(--surface); }
+.summary .cnt .ct { flex: 1; }
+.summary .cnt .clrall { margin: 0; align-self: stretch; border: 0; border-left: 1.5px solid var(--accent); border-radius: 0 999px 999px 0; padding: 0 14px 0 12px; background: none; color: var(--cross); font: 600 0.8rem var(--font-body); }
 .summary .sico { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; margin-right: -2px; }
 .summary .sico svg { width: 16px; height: 16px; }
 .summary .clrall { margin-left: auto; border: 1px solid var(--cross); color: var(--cross); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: 600 0.8rem var(--font-body); cursor: pointer; }
@@ -942,13 +945,13 @@ function render() {
         el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
-      sm.replaceChildren(sumIco("write"), el("span", {}, el("b", {}, String(needed.length)), needed.length === 1 ? " producte seleccionat" : " productes seleccionats"),
-        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "✕ Buida la llista")] : []));
+      sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte seleccionat" : " productes seleccionats"),
+        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "✕ Buida")] : [])));
     }
     $("bar").hidden = true;
   } else {
     $("summary").hidden = false;
-    $("summary").replaceChildren(sumIco("cart"), el("span", {}, el("b", {}, bought.length + " de " + needed.length), " al carro"));
+    $("summary").replaceChildren(el("div", { class: "cnt" }, sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), " al carro")));
     $("bar").hidden = needed.length === 0;
     $("barFill").style.width = needed.length ? (100 * bought.length / needed.length) + "%" : "0";
   }
