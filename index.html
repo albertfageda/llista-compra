@@ -957,7 +957,7 @@ function render() {
         el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
-      sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte seleccionat" : " productes seleccionats"),
+      sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte a la llista" : " productes a la llista"),
         ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "Buida", el("span", { class: "xic", "aria-hidden": "true" }, "✕"))] : [])));
     }
     $("bar").hidden = true;
