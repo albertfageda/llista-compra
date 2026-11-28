@@ -238,6 +238,9 @@ body.fs3 .it .b { width: 24px; height: 24px; font-size: 13px; }
 body.fs3 .blk h3 { font-size: .8rem; }
 body.fs3 .it .shp { font-size: .75rem; padding: 4px 8px; }
 body.fs3 .it .n .nt { font-size: .85rem; }
+/* barra del comptador (recompte + AA + Buida) fixada a baix de tot; si surt el peu «Acaba la compra», torna a dalt */
+body:not(.has-footer) header > .summary:not(:empty) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; background: var(--bg); border-top: 1px solid var(--line); padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); box-shadow: 0 -4px 14px hsl(150 30% 10% / .06); }
+body:not(.has-footer) #list { padding-bottom: 76px; }
 /* mòbil apaïsat: capçalera compacta en dues files (modes+cerca / comptador) per deixar lloc a la llista */
 @media (orientation: landscape) and (max-height: 560px) {
   header { flex-direction: row !important; flex-wrap: wrap; align-items: center; column-gap: 10px !important; row-gap: 6px !important; padding-block: 6px !important; }
