@@ -339,6 +339,7 @@ li.needed .name { font-weight: inherit; }
 .summary .sico, .summary .xic { width: 36px !important; height: 36px !important; }
 .summary .sico svg { width: 18px !important; height: 18px !important; }
 .summary .xic { font-size: 16px !important; }
+.menu .mttl { flex: 1; margin: 0; font: 700 1.25rem var(--font-body); color: var(--fg); }
 /* Selector de quantitat: cinta fixa a baix; nom a l'esquerra, − n + i ✓ a la dreta */
 .qtybar { left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: 0 -4px 14px hsl(150 30% 10% / .10) !important; flex-direction: row !important; align-items: center; gap: 10px !important; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) !important; z-index: 12 !important; }
 .qtybar .qn { flex: 1; min-width: 0; font-size: .95rem; }
@@ -658,11 +659,11 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const tab = (k, t) => el("button", { "aria-pressed": String(state.menu === k), onclick: () => { state.menu = k; renderMenu(); m.scrollTop = 0; } }, t);
-  const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("div", { class: "modes", role: "group" }, tab("hist", "Historial"), tab("stats", "Estadístiques"), window.__llistaAccess ? tab("acc", "Accés") : null),
+  const ttl = { hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   if (state.menu === "acc" && window.__llistaAccess) {
-    const box = el("section", { class: "mcard access" }, el("h3", {}, "Qui hi té accés"));
+    const box = el("section", { class: "mcard access" });
     const inner = el("div", { class: "accin" }); box.append(inner); w.append(box);
     const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; window.__llistaAccess(inner); return;
   }
