@@ -359,6 +359,12 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .lpshop { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--fg); }
 .lpsheet .lplvl { display: flex; flex-direction: column; gap: 8px; }
 .lpsheet .lpshops .lpmsg { margin: 0 0 6px; }
+.qtybar.lpsheet.over { z-index: 40 !important; }
+.byshop h3 { margin: 0 0 4px; font-size: 1rem; }
+.byshop h3 .cnt { font-weight: 400; color: var(--muted); }
+.byshop .bsrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 9px 0; font: inherit; color: var(--fg); cursor: pointer; }
+.byshop .bsn .nt { display: block; font-size: .78rem; color: var(--muted); }
+.byshop .bsx { font-size: .72rem; color: var(--muted); white-space: nowrap; }
 .lpsheet .lpshopchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .lpsheet .lpshopchips .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: .85rem; color: var(--fg); }
 .lpsheet .lpshopchips .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -702,7 +708,7 @@ for (const ev of ["pointerup", "pointercancel", "pointerleave"]) $("list").addEv
 $("list").addEventListener("click", (e) => { if (lp.fired) { lp.fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-id]")) e.preventDefault(); });
 function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
-function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; }
+function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; $("lpsheet").classList.remove("over"); }
 function renderLp() {
   const bar = $("lpsheet"); const L = state.lp; const it = L && state.items.find((x) => x.id === L.id);
   if (!it) { bar.hidden = true; return; }
@@ -775,6 +781,22 @@ function planList() {
   }
   return { need, res, price };
 }
+/* Productes per súper: veure i editar què es compra a cada botiga */
+function renderByShop(w) {
+  const co = catOrder();
+  const by = (a, b) => co.indexOf(a.cat || "Altres") - co.indexOf(b.cat || "Altres") || a.name.localeCompare(b.name, "ca");
+  const keys = Object.keys(state.shops).filter((k) => state.items.some((i) => Array.isArray(i.shops) && i.shops.includes(k)));
+  if (!keys.length) { w.append(el("p", { class: "mempty" }, "Encara no hi ha cap producte amb súper apuntat.")); return; }
+  w.append(el("p", { class: "vhint" }, "Toca un producte per canviar-ne el súper, el nom o la línia de sota."));
+  for (const k of keys) {
+    const list = state.items.filter((i) => Array.isArray(i.shops) && i.shops.includes(k)).sort(by);
+    const card = el("section", { class: "mcard byshop" }, el("h3", {}, state.shops[k], el("span", { class: "cnt" }, " · " + list.length)));
+    for (const it of list) card.append(el("button", { class: "bsrow", onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } },
+      el("span", { class: "bsn" }, it.name, it.note ? el("span", { class: "nt" }, it.note) : null),
+      it.shops.length > 1 ? el("span", { class: "bsx" }, "+ " + it.shops.filter((x) => x !== k).map((x) => state.shops[x] || x).join(", ")) : null));
+    w.append(card);
+  }
+}
 function renderPlan(w) {
   const { need, res, price } = planList();
   if (!need.length) { w.append(el("p", { class: "mempty" }, "La llista és buida. Quan hi posis productes, aquí veuràs a quin súper et recomano comprar cada cosa.")); return; }
@@ -808,7 +830,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { byshop: "Productes per súper", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   if (state.menu === "acc" && window.__llistaAccess) {
@@ -816,6 +838,7 @@ function renderMenu() {
     const inner = el("div", { class: "accin" }); box.append(inner); w.append(box);
     const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; window.__llistaAccess(inner); return;
   }
+  if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
     if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
@@ -1665,6 +1688,7 @@ $("btnMenu").onclick = (e) => {
     ddItem("pdf", "Descarrega en PDF", () => pdfSheet()),
     el("hr"),
     ddItem("plan", "Pla per súpers", () => openPanel("plan")),
+    ddItem("plan", "Productes per súper", () => openPanel("byshop")),
     ddItem("hist", "Historial", () => openPanel("hist")),
     ddItem("stats", "Estadístiques", () => openPanel("stats")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));
