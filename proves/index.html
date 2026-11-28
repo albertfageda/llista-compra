@@ -233,6 +233,8 @@ body.sheet .row1, body.sheet .row2, body.sheet #say, body.sheet .search, body.sh
 .it { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 26px; border: 0; background: none; padding: 3px 3px; font: 400 0.8rem/1.2 var(--font-body); color: var(--fg); text-align: left; cursor: pointer; border-radius: 4px; }
 .it .b { flex: none; width: 15px; height: 15px; border: 1.5px solid var(--muted); border-radius: 3px; display: grid; place-items: center; font: 800 11px/1 var(--font-body); color: var(--cross); }
 .it .n { min-width: 0; overflow-wrap: anywhere; }
+.it .n { flex: 1; }
+.it .shp { flex: none; margin-left: auto; font-size: .62rem; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .it .s { flex: none; margin-left: auto; font: 700 0.62rem var(--font-body); color: var(--accent); }
 .it.on { background: var(--cross-soft); font-weight: 600; }
 .it.on .b { border-color: var(--cross); }
@@ -523,7 +525,10 @@ function renderSheet(pool, list) {
     for (const it of items) {
       blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
         onclick: () => toggleNeed(it) },
-        el("span", { class: "b", "aria-hidden": "true" }, it.needed ? "✕" : ""), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null)));
+        el("span", { class: "b", "aria-hidden": "true" }, it.needed ? "✕" : ""), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null),
+        Array.isArray(it.shops) && it.shops.length ? el("span", { class: "shp", role: "button", tabindex: "0", "aria-label": "Súper: " + it.shops.map((k) => state.shops[k] || k).join(", ") + ". Toca per canviar-lo",
+          onclick: (e) => { e.stopPropagation(); state.lp = { id: it.id, step: "shop" }; renderLp(); },
+          onpointerdown: (e) => e.stopPropagation() }, shopShort(it.shops[0]) + (it.shops.length > 1 ? " +" + (it.shops.length - 1) : "")) : null));
     }
     grid.append(blk);
   }
@@ -710,6 +715,7 @@ $("list").addEventListener("click", (e) => { if (lp.fired) { lp.fired = false; e
 $("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-id]")) e.preventDefault(); });
 function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
 function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; $("lpsheet").classList.remove("over"); }
+function shopShort(k) { const n = String(state.shops[k] || k).replace(/^(La|El|Els|Les)\s+/i, ""); return n.length <= 7 ? n : n.slice(0, 5) + "."; }
 function renderLp() {
   const bar = $("lpsheet"); const L = state.lp; const it = L && state.items.find((x) => x.id === L.id);
   if (!it) { bar.hidden = true; return; }
@@ -725,6 +731,12 @@ function renderLp() {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Edita el producte"), x), name, note, sel, shopBox,
       el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); const patch = { name: n, cat: sel.value }; const nt = note.value.trim(); if (nt !== (it.note || "")) patch.note = nt; const old = Array.isArray(it.shops) ? it.shops : []; if (cur.length !== old.length || cur.some((k) => !old.includes(k))) patch.shops = cur; await write(it.id, patch); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
     setTimeout(() => name.focus(), 50);
+  } else if (L.step === "shop") {
+    const cur = Array.isArray(it.shops) ? it.shops.slice() : [];
+    const chips = el("div", { class: "lpshopchips" }, ...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : "") }, state.shops[k]);
+      b.onclick = () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); }; return b; }));
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "On es compra «" + it.name + "»?"), x), chips,
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { closeLp(); await write(it.id, { shops: cur }); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   } else if (L.step === "del") {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Esborrar «" + it.name + "»?"), x),
       el("p", { class: "lpmsg" }, "S'esborra del tot de la llista, no només es desmarca. No es podrà recuperar."),
