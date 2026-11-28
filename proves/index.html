@@ -360,6 +360,7 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .lplvl { display: flex; flex-direction: column; gap: 8px; }
 .lpsheet .lpshops .lpmsg { margin: 0 0 6px; }
 .qtybar.lpsheet.over { z-index: 40 !important; }
+.bssel { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; font: inherit; background: #fff; color: var(--fg); margin-bottom: 6px; }
 .byshop h3 { margin: 0 0 4px; font-size: 1rem; }
 .byshop h3 .cnt { font-weight: 400; color: var(--muted); }
 .byshop .bsrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 9px 0; font: inherit; color: var(--fg); cursor: pointer; }
@@ -787,8 +788,13 @@ function renderByShop(w) {
   const by = (a, b) => co.indexOf(a.cat || "Altres") - co.indexOf(b.cat || "Altres") || a.name.localeCompare(b.name, "ca");
   const keys = Object.keys(state.shops).filter((k) => state.items.some((i) => Array.isArray(i.shops) && i.shops.includes(k)));
   if (!keys.length) { w.append(el("p", { class: "mempty" }, "Encara no hi ha cap producte amb súper apuntat.")); return; }
-  w.append(el("p", { class: "vhint" }, "Toca un producte per canviar-ne el súper, el nom o la línia de sota."));
-  for (const k of keys) {
+  /* desplegable per triar un súper; la tria queda fixada (es recorda) */
+  let pick = ""; try { pick = localStorage.getItem("byshopPick") || ""; } catch (e) {}
+  if (pick && !keys.includes(pick)) pick = "";
+  const sel = el("select", { class: "bssel", "aria-label": "Súper", onchange: (e) => { try { localStorage.setItem("byshopPick", e.target.value); } catch (er) {} renderMenu(); } },
+    el("option", { value: "" }, "Tots els súpers"), ...keys.map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === pick) o.selected = true; return o; }));
+  w.append(sel, el("p", { class: "vhint" }, "Toca un producte per canviar-ne el súper, el nom o la línia de sota."));
+  for (const k of keys.filter((k) => !pick || k === pick)) {
     const list = state.items.filter((i) => Array.isArray(i.shops) && i.shops.includes(k)).sort(by);
     const card = el("section", { class: "mcard byshop" }, el("h3", {}, state.shops[k], el("span", { class: "cnt" }, " · " + list.length)));
     for (const it of list) card.append(el("button", { class: "bsrow", onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } },
