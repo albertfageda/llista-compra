@@ -1355,7 +1355,7 @@ $("btnMenu").onclick = (e) => {
   e.stopPropagation();
   const dd = $("dd"); if (!dd.hidden) { closeDd(); return; }
   const home = state.mode === "home";
-  dd.replaceChildren(
+  dd.replaceChildren(...[
     home ? ddItem(state.view === "sheet" ? "list" : "grid", state.view === "sheet" ? "Vista en llista gran" : "Vista de full sencer", () => setView(state.view === "sheet" ? "list" : "sheet")) : null,
     ddItem("share", "Comparteix la llista", () => $("btnShare").click()),
     ddItem("print", "Imprimeix", () => printSheet()),
@@ -1363,7 +1363,7 @@ $("btnMenu").onclick = (e) => {
     el("hr"),
     ddItem("hist", "Historial", () => openPanel("hist")),
     ddItem("stats", "Estadístiques", () => openPanel("stats")),
-    window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null);
+    window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));
   dd.hidden = false; $("btnMenu").setAttribute("aria-expanded", "true");
 };
 document.addEventListener("click", (e) => { if (!$("dd").hidden && !$("dd").contains(e.target)) closeDd(); });
