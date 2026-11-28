@@ -243,6 +243,10 @@ body.fs3 .it .n .nt { font-size: .85rem; }
 #q, .famtog, .summary .cnt .ct, .summary .cnt .clrall, .summary .cnt .ct b { font-size: .95rem !important; }
 .summary .cnt { gap: 6px !important; }
 .summary .cnt .clrall { padding-left: 4px !important; }
+/* Ja al carro: gris, discret, al final */
+section.cat.donecart { margin-top: 22px; opacity: .75; }
+section.cat.donecart h2 { color: var(--muted); }
+section.cat.donecart ul { background: #f4f5f4; }
 /* Al súper: cada família amb el seu color, com a casa (fons suau, capçalera de color, cercles del color) */
 section.cat.hue { background: var(--cb); border-radius: 18px; padding: 0 0 6px; overflow: hidden; margin-top: 14px; }
 section.cat.hue h2 { background: var(--c); color: var(--fg) !important; border-radius: 999px; margin: 0 0 2px !important; padding: 4px 12px 4px 4px; min-height: 36px; font-weight: 700; }
@@ -1381,6 +1385,9 @@ function render() {
     el("div", { class: "shoplist" }, ...Object.keys(state.shops).sort((x, y) => state.shops[x].localeCompare(state.shops[y], "ca")).map((k) => { const e = estimate(needed)[k]; return el("button", { class: "btn", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} showNote(""); render(); } }, state.shops[k], e ? el("span", { class: "est" }, eur(e.sum) + (e.n < needed.length ? " · " + e.n + "/" + needed.length : "")) : null); })),
     mixBox(needed), addShopBtn()));
   else if (state.mode === "shop" && !state.readOnly && !q && pool.length) list.append(routeBox());
+  /* al súper: el que ja és al carro surt a part, al final («Ja al carro»), perquè les famílies només mostrin el que falta */
+  const doneCart = state.mode === "shop" && !state.reorder ? pool.filter((i) => i.bought) : [];
+  if (doneCart.length) pool = pool.filter((i) => !i.bought);
   if (sheet) renderSheet(pool, list);
   else if (learnedOn()) routeList(pool, list);
   else for (const cat of catOrder()) {
@@ -1389,6 +1396,10 @@ function render() {
     const ul = el("ul");
     for (const it of items) ul.append(itemRow(it));
     list.append(el("section", { class: "cat hue", style: hueStyle(cat), "data-cat": cat }, el("h2", {}, catIcon(cat), cat), ul));
+  }
+  if (doneCart.length) {
+    const dl = el("ul"); for (const it of doneCart.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) dl.append(itemRow(it));
+    list.append(el("section", { class: "cat donecart" }, el("h2", {}, "✓ Ja al carro · " + doneCart.length), dl));
   }
   if (others.length) {
     const ul = el("ul"); for (const it of others.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) ul.append(itemRow(it));
