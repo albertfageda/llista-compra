@@ -1094,16 +1094,18 @@ async function readProduct(files) {
     "2) cat: la família més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
     "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null.\n" +
     "4) brand: la marca que es veu a l'envàs (o \"\").\n" +
-    "5) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
-    '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","store":""}.';
+    "5) size: el format i la mida que es veuen a l'envàs, curt i en català (p. ex. «pot de vidre 200 g», «brik 1 l», «paquet de 6 × 1,5 l», «bossa 500 g»); si no es veu, \"\".\n" +
+    "6) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
+    '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","size":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","size":"","store":""}.';
   try {
-    const r = await sampleFn.json(prompt, { images: blobs, modelTier: "default" });
+    const r = await sampleFn.json(prompt, { images: blobs, modelTier: "fast" });
     const it = r && Number.isInteger(r.match) ? state.items[r.match] : null;
     const name = cap(String((r && r.name) || "").trim());
     if (!it && !name) throw { code: "nothing" };
     const st = norm((r && r.store) || "");
     const shop = st ? Object.keys(state.shops).find((k) => norm(state.shops[k]).includes(st) || st.includes(norm(state.shops[k]))) || "" : "";
-    state.photo = { id: it ? it.id : "", name, cat: cats.includes(r && r.cat) ? r.cat : (it ? it.cat : "Altres"), store: (r && r.store) || "", brand: (r && r.brand) || "", shop, useShop: !!shop };
+    state.photo = { id: it ? it.id : "", name, cat: cats.includes(r && r.cat) ? r.cat : (it ? it.cat : "Altres"), store: (r && r.store) || "", brand: (r && r.brand) || "", size: String((r && r.size) || "").trim(), shop, useShop: !!shop };
+    state.photo.fmt = [state.photo.brand, state.photo.size].filter(Boolean).join(" · "); state.photo.useFmt = !!state.photo.fmt && !(it && it.note);
     renderPhoto();
   } catch (er) {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "No l'he pogut reconèixer"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")),
@@ -1120,10 +1122,14 @@ function renderPhoto() {
   const shopRow = ph.store ? el("label", { class: "lpshop" }, ...(ph.shop && !hasShop ? [el("input", { type: "checkbox", checked: ph.useShop ? "" : null, onchange: (e) => { ph.useShop = e.target.checked; } })] : []),
     el("span", {}, "Marca " + (ph.brand ? "«" + ph.brand + "» " : "") + "pròpia de " + ph.store + (ph.shop ? (hasShop ? " (ja hi consta)" : ": apunta que es compra allà") : " (aquest súper no és a les teves botigues)"))) : null;
   const withShop = (shops) => { const a = Array.isArray(shops) ? shops.slice() : []; if (ph.shop && ph.useShop && !a.includes(ph.shop)) a.push(ph.shop); return a; };
+  const noteHas = it && it.note && ph.fmt && norm(it.note).includes(norm(ph.fmt));
+  const fmtRow = it && ph.fmt && !noteHas ? el("label", { class: "lpshop" }, el("input", { type: "checkbox", checked: ph.useFmt ? "" : null, onchange: (e) => { ph.useFmt = e.target.checked; } }),
+    el("span", {}, (it.note ? "Afegeix a la nota" : "Apunta a la nota") + ": «" + ph.fmt + "»")) : null;
+  const saveFmt = () => { if (fmtRow && ph.useFmt) write(it.id, { note: it.note ? it.note + " · " + ph.fmt : ph.fmt }); };
   if (it) {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.needed ? "«" + it.name + "» ja és a la llista" : "És «" + it.name + "»?"), x),
-      el("p", { class: "lpmsg" }, "L'he trobat entre els teus productes (" + (it.cat || "Altres") + ")."), shopRow,
-      el("div", { class: "lpbtns" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); closeLp(); openQty(it.id); } }, "Canvia la quantitat") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); closeLp(); toggleNeed(it); } }, "Afegeix a la llista"),
+      el("p", { class: "lpmsg" }, "He vist: " + (ph.name || it.name) + ". L'he trobat entre els teus productes (" + (it.cat || "Altres") + ")." + (noteHas ? " Format: " + it.note + "." : "")), fmtRow, shopRow,
+      el("div", { class: "lpbtns" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "Canvia la quantitat") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); } }, "Afegeix a la llista"),
         el("button", { class: "btn", onclick: () => { ph.id = ""; ph.name = ph.name || it.name; renderPhoto(); } }, "És un altre")));
   } else {
     const name = el("input", { type: "text", value: ph.name, "aria-label": "Nom del producte" });

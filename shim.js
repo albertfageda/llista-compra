@@ -63,7 +63,7 @@
       const { initializeApp } = await import(V + "firebase-app.js");
       const { getAI, getGenerativeModel, GoogleAIBackend } = await import(V + "firebase-ai.js");
       const ai = getAI(initializeApp(window.FIREBASE_CONFIG, "ia"), { backend: new GoogleAIBackend() });
-      return (name) => getGenerativeModel(ai, { model: name, generationConfig: { responseMimeType: "application/json", temperature: 0 } });
+      return (name) => getGenerativeModel(ai, { model: name, generationConfig: Object.assign({ responseMimeType: "application/json", temperature: 0 }, NS && name === "gemini-flash-latest" ? { thinkingConfig: { thinkingBudget: 0 } } : {}) });
     })().catch((e) => { mk = null; throw e; }));
     const b64 = (blob) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(blob); });
     return {
@@ -72,9 +72,11 @@
         const get = await model(), parts = [prompt];
         for (const im of (opts && opts.images) || []) parts.push({ inlineData: { data: await b64(im), mimeType: im.type || "image/jpeg" } });
         let last = null;
-        for (const name of ["gemini-flash-latest", "gemini-2.5-flash"]) {
+        /* proves: «fast» (foto de producte) = flash-lite, molt més ràpid; si falla o s'esgota la quota, l'altre model (quotes separades) */
+        const names = !NS ? ["gemini-flash-latest", "gemini-2.5-flash"] : opts && opts.modelTier === "fast" ? ["gemini-flash-lite-latest", "gemini-flash-latest"] : ["gemini-flash-latest", "gemini-flash-lite-latest"];
+        for (const name of names) {
           try { const r = await get(name).generateContent(parts); return JSON.parse(r.response.text().trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); }
-          catch (e) { last = e; if (/429|quota|exhausted/i.test(String(e && e.message))) break; }
+          catch (e) { last = e; if (!NS && /429|quota|exhausted/i.test(String(e && e.message))) break; }
         }
         console.warn("IA tiquet:", last);
         const err = new Error("No s'ha pogut llegir"); err.detail = String((last && (last.message || last.code)) || "").slice(0, 300); err.code = /429|quota|exhausted/i.test(String(last && last.message)) ? "rate_limited" : /app.?check/i.test(String(last && last.message)) ? "app_check" : /403|permission|not enabled|disabled|api-not-enabled/i.test(String(last && last.message)) ? "not_enabled" : "failed"; throw err;
