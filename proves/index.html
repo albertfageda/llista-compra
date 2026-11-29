@@ -586,6 +586,8 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .sjp .sjn { min-width: 24px; height: 24px; padding: 0 5px; font-size: .72rem; }
 .lpcol { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 4px; }
 .lpcol .btn { width: min(62%, 240px); min-height: 44px; border-radius: 999px; justify-content: center; text-align: center; }
+.lplvl .lpq { margin: 0 0 4px; font: 600 .9rem var(--font-body); }
+.lppv .lpk { display: block; font: 600 .72rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1513,6 +1515,8 @@ function renderPhoto() {
   const fmtOf = (l) => l === 2 ? ph.size : l === 3 ? [ph.brand, ph.size].filter(Boolean).join(" · ") : "";
   ph.fmt = fmtOf(ph.lvl);
   const gen = (it && it.name) || ph.name || "";
+  /* 29/11: si la marca ja forma part del nom (p. ex. «Dentifrici Licor del Polo»), no cal oferir-la a la línia de sota */
+  if (ph.brand && nf(gen).includes(nf(ph.brand))) ph.brand = "";
   /* cada opció mostra NOMÉS el que quedarà escrit (nom + línia de sota) */
   /* opcions sense repetits; 0 = deixar la línia que ja té (si no coincideix amb cap altra) */
   const cur = (it && it.note) || "";
@@ -1524,15 +1528,16 @@ function renderPhoto() {
     lvls.push(l);
   }
   if (!ph.lvlSet) { ph.lvlSet = true; const same = cur && lvls.find((l) => l > 0 && nf(fmtOf(l)) === nf(cur)); ph.lvl = same || (cur && lvls.includes(0) ? 0 : ph.lvl); if (!lvls.includes(ph.lvl)) ph.lvl = lvls[lvls.length - 1]; ph.fmt = fmtOf(ph.lvl); }
-  const fmtRow = lvls.length > 1 ? el("div", { class: "lplvl" },
+  const LVLTXT = { 0: "Deixa-ho com està", 1: "Només el nom", 2: "Nom + envàs i mida", 3: "Nom + marca i mida" };
+  const fmtRow = lvls.length > 1 ? el("div", { class: "lplvl" }, el("p", { class: "lpq" }, "Com l'apunto a la llista?"),
     ...lvls.map((l) => el("label", { class: "lpshop" }, el("input", { type: "radio", name: "lplvl", checked: ph.lvl === l ? "" : null, onchange: () => { ph.lvl = l; ph.fmt = fmtOf(l); } }),
-      el("span", { class: "lppv" }, el("span", { class: "lpn" }, gen), (l === 0 ? cur : fmtOf(l)) ? el("span", { class: "lpsub" }, l === 0 ? cur : fmtOf(l)) : null)))) : null;
+      el("span", { class: "lppv" }, el("span", { class: "lpk" }, LVLTXT[l]), el("span", { class: "lpn" }, gen), (l === 0 ? cur : fmtOf(l)) ? el("span", { class: "lpsub" }, l === 0 ? cur : fmtOf(l)) : null)))) : null;
   const saveFmt = () => { if (ph.lvl === 0 || !fmtRow) return; const v = fmtOf(ph.lvl); if (nf(v) !== nf(it.note)) write(it.id, { note: v }); };
   if (it) {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.needed ? "«" + it.name + "» ja és a la llista" : "És «" + it.name + "»?"), x),
-      el("p", { class: "lpmsg" }, "He vist: " + (ph.name || it.name) + ". L'he trobat entre els teus productes (" + (it.cat || "Altres") + ")."), fmtRow, shopRow,
-      el("div", { class: "lpbtns" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "Canvia la quantitat") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); afterPhotoAdd(it.id); } }, "Afegeix a la llista"),
-        el("button", { class: "btn", onclick: () => { ph.id = ""; ph.lvlSet = false; ph.lvl = ph.brand ? 3 : ph.size ? 2 : 1; ph.name = ph.name || it.name; renderPhoto(); } }, "És un altre")));
+      el("p", { class: "lpmsg" }, it.needed ? "Ja el tens a la llista, a " + (it.cat || "Altres") + "." : "L'he trobat entre els teus productes, a " + (it.cat || "Altres") + "."), fmtRow, shopRow,
+      el("div", { class: "lpbtns" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "D'acord") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); afterPhotoAdd(it.id); } }, "Afegeix a la llista"),
+        el("button", { class: "btn", onclick: () => { ph.id = ""; ph.lvlSet = false; ph.lvl = ph.brand ? 3 : ph.size ? 2 : 1; ph.name = ph.name || it.name; renderPhoto(); } }, "No és aquest")));
   } else {
     const name = el("input", { type: "text", value: ph.name, "aria-label": "Nom del producte", oninput: (e) => { ph.name = e.target.value; bar.querySelectorAll(".lpn").forEach((n) => { n.textContent = ph.name; }); } });
     const sel = el("select", { "aria-label": "Família" });
