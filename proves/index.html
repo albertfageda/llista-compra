@@ -624,7 +624,7 @@ const ICONS = '<svg class="x" viewBox="0 0 16 16" fill="none" stroke-width="2.6"
 const state = { qtyFor: null, shopEdit: false, askTicket: false, prices: {}, ticket: null, items: [], cats: [], shops: {}, routes: {}, routeDraft: null, learn: {}, seqMem: {}, reorder: false, shop: "", mode: "home", view: "sheet", q: "", editing: null, confirmClose: false, readOnly: false, loaded: false };
 let db = null;
 const $ = (id) => document.getElementById(id);
-try { const m = localStorage.getItem("mode"); if (m === "shop" || m === "home") state.mode = m; state.shop = Date.now() - (+localStorage.getItem("shopAt") || 0) < 3 * 3600e3 ? (localStorage.getItem("shop") || "") : ""; /* la «llista gran» a casa s'ha retirat (28/11): a casa sempre full sencer */ } catch (e) {}
+try { const m = localStorage.getItem("mode"); if (m === "shop" || m === "home") state.mode = m; state.shop = ""; /* 29/11: en obrir l'app «Al súper» sempre mostra el pla sencer (no es recorda cap súper fixat) */ /* la «llista gran» a casa s'ha retirat (28/11): a casa sempre full sencer */ } catch (e) {}
 /* mida de lletra a casa: 1 petita (3 columnes) · 2 normal (2) · 3 gran (1); es recorda en aquest mòbil */
 state.fs = 2; try { const f = +localStorage.getItem("fs"); if (f >= 1 && f <= 3) state.fs = f; } catch (e) {}
 function setFs(f) { state.fs = f; try { localStorage.setItem("fs", String(f)); } catch (e) {} render(); }
@@ -915,6 +915,8 @@ function planList() {
     else flex.push(it);
   }
   const fixed = Object.assign({}, load);
+  /* primer els que tenen súpers apuntats (menys opcions), després els genèrics: així els genèrics van on ja has d'anar */
+  flex.sort((a, b) => ((Array.isArray(a.shops) && a.shops.length) || 99) - ((Array.isArray(b.shops) && b.shops.length) || 99));
   for (const it of flex) {
     const cands = (Array.isArray(it.shops) && it.shops.length ? it.shops : all).filter((k) => all.includes(k));
     if (!cands.length) { put(it, "", "no hi ha cap súper configurat"); continue; }
