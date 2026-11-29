@@ -658,7 +658,9 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .sjp .sjn.sjk svg { width: 14px; height: 14px; display: block; }
 /* 29/11: sense caixa de cerca a «Al súper» */
 .row1.hasmenu { position: relative; }
-.row1 #btnMenu { flex: none; height: 46px; width: 46px; border-radius: 999px; }
+.row1 #btnMenu { flex: none; height: 46px; width: 46px; border-radius: 999px; position: relative; }
+.row1 #btnMenu .sync { position: absolute; top: 7px; right: 7px; pointer-events: none; }
+.row1 #btnMenu .sync i { width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--surface); }
 .search[hidden] { display: none !important; }
 /* 29/11: comptador del carro sempre a baix a «Al súper» */
 .footer .ccount { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -1700,8 +1702,9 @@ function render() {
   $("modeHome").setAttribute("aria-pressed", state.mode === "home");
   $("modeShop").setAttribute("aria-pressed", state.mode === "shop");
   /* 29/11 (Albert): a «Al súper» no hi ha caixa de cerca; només queda el menú ☰ */
-  { const sr = $("searchRow"), shopM = state.mode === "shop", home = shopM ? document.querySelector(".row1") : sr;
-    sr.hidden = shopM; if ($("btnMenu").parentNode !== home) { home.append($("btnMenu"), $("dd")); home.classList.toggle("hasmenu", shopM); } }
+  /* 29/11 (Albert): el menú ☰ sempre a la fila de les pestanyes, amb el puntet de connexió dins la icona */
+  { const r1 = document.querySelector(".row1"); $("searchRow").hidden = state.mode === "shop";
+    if ($("btnMenu").parentNode !== r1) { r1.classList.add("hasmenu"); r1.append($("btnMenu"), $("dd")); $("btnMenu").append($("sync")); } }
   if (state.mode === "shop" && state.q) { state.q = ""; $("q").value = ""; }
   const list = $("list"); list.replaceChildren(); jumpBox().replaceChildren();
   const q = norm(state.q);
