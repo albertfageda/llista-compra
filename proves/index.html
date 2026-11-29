@@ -675,6 +675,27 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .footer .ccount .chint { font-size: .85rem; color: var(--accent); font-weight: 600; }
 .footer .cunmark { flex: none; width: 44px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
 .footer .cunmark .xic { width: 34px; height: 34px; border-radius: 50%; background: var(--cross); color: #fff; display: grid; place-items: center; }
+/* 29/11 (Albert): «Al súper» amb el mateix criteri gràfic que «A casa»:
+   filets prims i grisos, capçalera en píndola suau, cercles i lletra de la mateixa mida (segons la mida A/A triada) i color de família */
+body { --rowfs: 12.8px; --rowh: 34px; --bsz: 18px; }
+body.fs1 { --rowfs: 11px; --rowh: 30px; --bsz: 14px; }
+body.fs3 { --rowfs: 16.8px; --rowh: 40px; --bsz: 24px; }
+.scard { border: 1px solid var(--line) !important; border-radius: 18px; background: var(--surface); }
+.scard .sch { margin: 6px; border-radius: 999px; padding: 8px 14px; background: var(--accent-soft) !important; color: var(--fg) !important; align-items: center; }
+.scard .schn { font: 700 .8rem var(--font-body) !important; letter-spacing: .07em; text-transform: uppercase; }
+.scard .schs { font-size: .75rem; opacity: 1; color: var(--muted); }
+.scard .schc { font: 600 .78rem var(--font-body) !important; color: var(--muted); opacity: 1 !important; }
+.scard.gen .sch { background: color-mix(in srgb, var(--muted) 12%, var(--surface)) !important; }
+.sfam { padding: 8px 16px 2px; }
+.sfam i { background: var(--cd) !important; }
+.prow { min-height: var(--rowh); gap: 10px; padding: 4px 6px 4px 16px; }
+.prow .pnm { font-size: var(--rowfs) !important; }
+.prow .pnote, .prow .palso { font-size: calc(var(--rowfs) * .78); }
+.prow .pc { width: var(--bsz); height: var(--bsz); border: 1px solid var(--cd) !important; }
+.prow .pc svg { width: 62%; height: 62%; }
+.prow.done .pc { background: var(--cd) !important; border-color: var(--cd) !important; }
+.prw.done { background: none; }
+.pmore { width: 40px; height: var(--rowh); font-size: 1rem; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1823,8 +1844,8 @@ function renderShopPlan(pool, list, searching) {
     for (const cat of catOrder()) {
       const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
       if (!its.length) continue;
-      c.append(el("div", { class: "sfam", style: "--h:" + hueOf(cat) }, el("i", { "aria-hidden": "true" }), cat));
-      for (const it of its) c.append(row(it, k));
+      c.append(el("div", { class: "sfam hue", style: hueStyle(cat) }, el("i", { "aria-hidden": "true" }), cat));
+      for (const it of its) { const r = row(it, k); r.classList.add("hue"); r.setAttribute("style", hueStyle(cat)); c.append(r); }
     }
     return c;
   };
