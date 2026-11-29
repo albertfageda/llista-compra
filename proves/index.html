@@ -1657,13 +1657,13 @@ function render() {
 function jumpBox() { let b = $("jumpBox"); if (!b) { b = el("div", { id: "jumpBox" }); document.querySelector("header").append(b); } return b; }
 function renderShopPlan(pool, list, searching) {
   /* 29/11 (Albert): una llista per cada súper amb els productes marcats que porten aquella etiqueta (un producte amb dues etiquetes surt a les dues),
-     i una llista de genèrics (sense cap etiqueta de súper). */
+     i una llista de genèrics (sense cap etiqueta de súper). A dalt, una cinta fixa que FILTRA: «Tots» o un sol súper. */
   const { price } = planList();
   const groups = {};
   for (const it of pool) { const tags = (Array.isArray(it.shops) ? it.shops : []).filter((k) => state.shops[k]); for (const k of (tags.length ? tags : [""])) (groups[k] = groups[k] || []).push(it); }
   const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
   if (!keys.length) return;
-  const focus = state.shop && !searching ? state.shop : "";
+  const pick = !searching && state.shopPick != null && keys.includes(state.shopPick) ? state.shopPick : null;
   const famSections = (items, into) => {
     for (const cat of catOrder()) {
       const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
@@ -1678,29 +1678,16 @@ function renderShopPlan(pool, list, searching) {
     return el("div", { class: "shophead" + (left ? "" : " done") }, pinIcon(),
       el("span", { class: "shtx" }, el("span", { class: "shl" }, el("span", { class: "shn" }, k ? shopName(k) : "Genèrics"),
         !k ? el("span", { class: "shb" }, "qualsevol súper") : null),
-        el("span", { class: "shc" }, left ? left + (left === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : "") : "✓ fet")),
-      !focus && k && keys.length > 1 && !searching ? el("button", { class: "shonly", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Només aquí") : focus && k === focus ? el("button", { class: "shonly", onclick: () => { state.shop = ""; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Tots els súpers") : null);
+        el("span", { class: "shc" }, left ? left + (left === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : "") : "✓ fet")));
   };
-  if (focus) {
-    const mine = groups[focus] || [];
-    list.append(head(focus, mine));
-    if (mine.length) famSections(mine, list); else list.append(el("p", { class: "vhint" }, "Avui no cal comprar res a " + shopName(focus) + "."));
-    const gen = focus ? (groups[""] || []) : [];
-    if (gen.length) { const box = el("div", { class: "shopgrp" }, head("", gen)); famSections(gen, box); list.append(box); }
-    const rest = pool.filter((i) => !mine.includes(i) && !gen.includes(i));
-    if (rest.length) {
-      const ul = el("ul"); for (const it of rest.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) ul.append(itemRow(it));
-      list.append(el("details", { class: "cat others" }, el("summary", {}, "Es compren en un altre súper · " + rest.length), ul));
-    }
-    return;
-  }
-  /* 29/11: cinta d'accés directe a cada súper (quan n'hi ha més d'un) */
   if (keys.length > 1 && !searching) {
-    const jump = (k) => { const g = document.getElementById("sg-" + (k || "_gen")); if (!g) return; const hh = document.querySelector("header").getBoundingClientRect().height; window.scrollTo({ top: window.scrollY + g.getBoundingClientRect().top - hh - 8, behavior: "smooth" }); };
-    jumpBox().append(el("nav", { class: "shopjump", "aria-label": "Ves a un súper" }, ...keys.map((k) => { const left = groups[k].filter((i) => !i.bought).length;
-      return el("button", { class: "sjp" + (left ? "" : " done") + (state.jumpAt === k ? " on" : ""), onclick: (e) => { state.jumpAt = k; e.currentTarget.parentNode.querySelectorAll(".sjp").forEach((x) => x.classList.toggle("on", x === e.currentTarget)); jump(k); } }, k ? shopName(k) : "Genèrics", el("span", { class: "sjn" }, left ? String(left) : "✓")); })));
+    const set = (k) => { state.shopPick = k; render(); window.scrollTo({ top: 0 }); };
+    const pill = (k, label, left, on) => el("button", { class: "sjp" + (left ? "" : " done") + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => set(k) }, label, el("span", { class: "sjn" }, left ? String(left) : "✓"));
+    jumpBox().append(el("nav", { class: "shopjump", "aria-label": "Filtra per súper" },
+      pill(null, "Tots", pool.filter((i) => !i.bought).length, pick == null),
+      ...keys.map((k) => pill(k, k ? shopName(k) : "Genèrics", groups[k].filter((i) => !i.bought).length, pick === k))));
   }
-  for (const k of keys) { const box = el("div", { class: "shopgrp", id: "sg-" + (k || "_gen") }, head(k, groups[k])); famSections(groups[k], box); list.append(box); }
+  for (const k of (pick != null ? [pick] : keys)) { const box = el("div", { class: "shopgrp" }, head(k, groups[k])); famSections(groups[k], box); list.append(box); }
 }
 /* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
 function openPlanPick(it) {
@@ -1798,7 +1785,7 @@ function renderFooter(needed, bought) {
         state.confirmClose = false;
         commitSeq();
         /* Historial: cada compra acabada queda desada a trips/ per a futures estadístiques */
-        try { db.collection("trips").add({ at: new Date().toISOString(), shop: state.shop || tripShop(bought), items: bought.map((i) => i.id), qty: Object.fromEntries(bought.filter((i) => (i.qty || 1) > 1).map((i) => [i.id, i.qty])) }).then((r) => { state.lastTrip = r && r.id; }).catch(() => {}); } catch (e) {}
+        try { db.collection("trips").add({ at: new Date().toISOString(), shop: state.shopPick || tripShop(bought), items: bought.map((i) => i.id), qty: Object.fromEntries(bought.filter((i) => (i.qty || 1) > 1).map((i) => [i.id, i.qty])) }).then((r) => { state.lastTrip = r && r.id; }).catch(() => {}); } catch (e) {}
         if (sampleFn) { state.askTicket = true; renderAsk(); }
         for (const it of bought) await write(it.id, { needed: false, bought: false, qty: null, unit: null });
       } }, "Sí, acaba"));
