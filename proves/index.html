@@ -714,6 +714,19 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .scard .schc, .scard .schs { font-size: .85rem !important; }
 .scard.gen { border-color: var(--accent) !important; }
 .scard.gen .sch { background: var(--accent-soft) !important; }
+/* 30/11: Historial i estadístiques amb el criteri unificat */
+#menu .mcard, #menu .trip { border-color: var(--accent); border-radius: 18px; }
+#menu .mcard h3 { font-size: 1.1rem; }
+.trip summary { align-items: center; font-size: 1.02rem; }
+.trip summary .ts { font-size: .92rem; }
+.trip summary .tchev { flex: none; width: 22px; text-align: center; font: 700 1.3rem/1 var(--font-body); color: var(--accent); transition: transform .2s; }
+.trip[open] summary .tchev { transform: rotate(90deg); }
+.trip .tl { font-size: 1rem; }
+.kpi span { font-size: .82rem; }
+.brow { font-size: 1rem; grid-template-columns: minmax(0, 1.5fr) minmax(40px, 1fr) auto; }
+.brow .bl { white-space: normal; overflow: visible; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.brow .bv { font-size: .92rem; }
+#menu .vhint { font-size: .88rem; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1339,7 +1352,7 @@ function renderMenu() {
     for (const t of trips) {
       const q = t.qty || {};
       w.append(el("details", { class: "trip" },
-        el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.shop) + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null),
+        el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.shop) + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null, el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
         el("div", { class: "tl" }, ...(t.items || []).map((id) => el("div", {}, itemName(id) + (q[id] > 1 ? " ×" + q[id] : ""))).sort((a, b) => a.textContent.localeCompare(b.textContent, "ca")))));
     }
   } else {
@@ -1353,7 +1366,8 @@ function renderMenu() {
         el("div", { class: "kpi" }, el("b", {}, withT.length ? eur(spent / withT.length) : "—"), el("span", {}, "per compra"))),
       el("p", { class: "vhint" }, "Només compten les compres amb foto del tiquet.")));
     const months = []; for (let i = 5; i >= 0; i--) { const k = cur - i; const ts = trips.filter((t) => ym(new Date(t.at)) === k); months.push({ l: MESC[((k % 12) + 12) % 12], v: ts.reduce((x, t) => x + (t.total || 0), 0), n: ts.length }); }
-    w.append(card("Despesa per mes", ...bars(months, (r) => r.v ? eur(r.v) : r.n ? r.n + " compres" : "—")));
+    const mUsed = months.filter((r) => r.n);
+    w.append(card("Despesa per mes", mUsed.length ? null : el("p", { class: "mempty" }, "Encara sense dades."), ...bars(mUsed, (r) => r.v ? eur(r.v) : r.n + " compres")));
     const by = {}; for (const t of trips) { const b = by[t.shop] = by[t.shop] || { l: shopName(t.shop), n: 0, e: 0 }; b.n++; b.e += t.total || 0; }
     const shopsR = Object.values(by).sort((a, b) => b.n - a.n).map((b) => ({ l: b.l, v: b.n, e: b.e }));
     w.append(card("Per súper", shopsR.length ? null : el("p", { class: "mempty" }, "Encara sense dades."), ...bars(shopsR, (r) => r.v + (r.v === 1 ? " compra" : " compres") + (r.e ? " · " + eur(r.e) : ""))));
@@ -1369,7 +1383,7 @@ function renderMenu() {
   if (!state.readOnly && isAdmin()) {
     const nP = Object.keys(state.prices || {}).length, nR = Object.keys(state.learn || {}).length;
     w.append(el("section", { class: "mcard mreset" }, el("h3", {}, "Dades de prova"),
-      el("p", { class: "vhint" }, "Esborra l'historial (" + (state.trips || []).length + " compres), els preus apresos (" + nP + " súpers) i els recorreguts apresos (" + nR + "). La llista de productes no es toca."),
+      el("p", { class: "vhint" }, "Esborra l'historial (" + (state.trips || []).length + " compres) i els preus apresos (" + nP + " súpers). La llista de productes no es toca."),
       state.resetAsk
         ? el("div", { class: "vbtns" }, el("span", { class: "vhint mix" }, "Segur? No es pot desfer."), el("button", { class: "btn danger", onclick: resetTestData }, "Sí, esborra-ho"), el("button", { class: "btn", onclick: () => { state.resetAsk = false; renderMenu(); } }, "Cancel·la"))
         : el("div", { class: "vbtns" }, el("button", { class: "btn danger", onclick: () => { state.resetAsk = true; renderMenu(); } }, "Esborra dades de prova"))));
