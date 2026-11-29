@@ -390,6 +390,15 @@ section.cat.hue ul { border-left-width: 6px; }
 li.needed .box .x { display: none !important; }
 .it.on, .blk.hue .it.on { background: none !important; box-shadow: none !important; }
 .it .n, .it.bold .n { font-weight: 400; }
+/* Amb línia de sota: el cercle i la píndola queden centrats amb la primera línia (el nom), no amb el bloc. */
+@property --lh { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.it { --lh: 1.2em; --bs: 18px; }
+body.fs1 .it { --bs: 14px; } body.fs3 .it { --bs: 24px; }
+.it:has(.nt) { align-items: flex-start; }
+.it:has(.nt) .b { margin-top: calc((var(--lh) - var(--bs)) / 2); }
+.it:has(.nt) .shp { margin-top: calc((var(--lh) - 1em - 6px) / 2); }
+body.fs3 .it:has(.nt) .shp { margin-top: calc((var(--lh) - 1em - 8px) / 2); }
+body.fs1 .it:has(.nt) .shp { margin-top: calc((var(--lh) - 7px) / 2); }
 .it .n .nt { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); line-height: 1.2; margin-top: 1px; }
 .it.on .n { font-weight: 700 !important; }
 /* Punt ple i filet del color (fosc) de la família */
