@@ -719,6 +719,8 @@ function renderChips() {
 }
 
 function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
+/* 29/11: replaceChildren/append escrivien «null» quan una peça opcional no hi és (es veia «nullnull» a la fitxa de la foto) */
+for (const m of ["replaceChildren", "append"]) { const f = Element.prototype[m]; Element.prototype[m] = function (...k) { return f.apply(this, k.filter((x) => x != null)); }; }
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
   for (const k in attrs || {}) { if (k === "class") e.className = attrs[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] != null) e.setAttribute(k, attrs[k]); }
@@ -884,7 +886,7 @@ let qtyWrite = null;
 function closeQty() { state.qtyFor = null; state.qd = null; clearTimeout(qtyTimer); $("qtybar").hidden = true; }
 function renderQty() {
   const bar = $("qtybar"); const it = state.items.find((x) => x.id === state.qtyFor);
-  if (!it || state.readOnly || state.mode !== "home") { bar.hidden = true; return; }
+  if (!it || state.readOnly) { bar.hidden = true; return; }
   clearTimeout(qtyTimer); qtyTimer = setTimeout(closeQty, 4000);
   const d = state.qd, q = d.q;
   const set = (nq) => { nq = Math.max(1, nq); d.q = nq; renderQty(); clearTimeout(qtyWrite); const id = it.id; qtyWrite = setTimeout(() => write(id, { qty: nq }), 350); };
@@ -1486,6 +1488,11 @@ async function readProduct(files) {
       el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: () => { state.shots = []; $("prodFile").click(); } }, "Torna-hi"), el("button", { class: "btn", onclick: closeLp }, "Tanca")));
   }
 }
+/* 29/11: després d'afegir amb foto (també a «Al súper»): la llista es veu sencera («Tots») i surt la barra de quantitat */
+function afterPhotoAdd(id) {
+  if (state.mode === "shop") { state.shopPick = null; render(); }
+  let n = 0; const tryQ = () => { if (state.items.some((x) => x.id === id)) { openQty(id); const r = document.querySelector('.row[data-id="' + id + '"]'); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); } else if (++n < 15) setTimeout(tryQ, 200); }; if (id) tryQ();
+}
 function renderPhoto() {
   const bar = $("lpsheet"); const ph = state.photo; if (!ph) return;
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
@@ -1520,14 +1527,14 @@ function renderPhoto() {
   if (it) {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.needed ? "«" + it.name + "» ja és a la llista" : "És «" + it.name + "»?"), x),
       el("p", { class: "lpmsg" }, "He vist: " + (ph.name || it.name) + ". L'he trobat entre els teus productes (" + (it.cat || "Altres") + ")."), fmtRow, shopRow,
-      el("div", { class: "lpbtns" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "Canvia la quantitat") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); } }, "Afegeix a la llista"),
+      el("div", { class: "lpbtns" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "Canvia la quantitat") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); afterPhotoAdd(it.id); } }, "Afegeix a la llista"),
         el("button", { class: "btn", onclick: () => { ph.id = ""; ph.lvlSet = false; ph.lvl = ph.brand ? 3 : ph.size ? 2 : 1; ph.name = ph.name || it.name; renderPhoto(); } }, "És un altre")));
   } else {
     const name = el("input", { type: "text", value: ph.name, "aria-label": "Nom del producte", oninput: (e) => { ph.name = e.target.value; bar.querySelectorAll(".lpn").forEach((n) => { n.textContent = ph.name; }); } });
     const sel = el("select", { "aria-label": "Família" });
     for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === ph.cat) o.selected = true; sel.append(o); }
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x), name, sel, fmtRow, shopRow,
-      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); try { const cat = await ensureCat(sel.value); const sh = withShop([]); await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: true, bought: false, order: 999 }, sh.length ? { shops: sh } : {}, ph.lvl > 1 && ph.fmt ? { note: ph.fmt } : {})); showNote("Afegit «" + cap(n) + "» a la llista."); } catch (e) { showNote("No s'ha pogut afegir el producte."); } } }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); try { const cat = await ensureCat(sel.value); const sh = withShop([]); const ref = await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: true, bought: false, order: 999 }, sh.length ? { shops: sh } : {}, ph.lvl > 1 && ph.fmt ? { note: ph.fmt } : {})); afterPhotoAdd(ref && ref.id); showNote("Afegit «" + cap(n) + "» a la llista."); } catch (e) { showNote("No s'ha pogut afegir el producte."); } } }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   }
   bar.hidden = false;
 }
