@@ -660,6 +660,16 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .row1.hasmenu { position: relative; }
 .row1 #btnMenu { flex: none; height: 46px; width: 46px; border-radius: 999px; }
 .search[hidden] { display: none !important; }
+/* 29/11: comptador del carro sempre a baix a «Al súper» */
+.footer .ccount { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.footer .ccount .cline .ct { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.footer .ccount .cline { min-width: 0; display: flex; align-items: center; gap: 8px; font-size: .95rem; color: var(--muted); white-space: nowrap; }
+.footer .ccount .cline b { color: var(--fg); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.footer .ccount .sico { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.footer .ccount .sico svg { width: 18px; height: 18px; }
+.footer .ccount .cbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.footer .ccount .cbarf { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.footer .ccount .chint { font-size: .85rem; color: var(--accent); font-weight: 600; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1722,10 +1732,9 @@ function render() {
     }
     $("bar").hidden = true;
   } else {
-    $("summary").hidden = false;
-    $("summary").replaceChildren(el("div", { class: "cnt" }, sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), " al carro")));
-    $("bar").hidden = needed.length === 0;
-    $("barFill").style.width = needed.length ? (100 * bought.length / needed.length) + "%" : "0";
+    /* 29/11 (Albert): a «Al súper» el comptador va sempre a baix, fix (també amb 0), dins el peu */
+    $("summary").hidden = true; $("summary").replaceChildren();
+    $("bar").hidden = true;
   }
 
   if (!state.loaded) { list.append(el("div", { class: "empty" }, el("strong", {}, "Carregant la llista…"), "Els productes apareixeran aquí per categories.")); renderFooter(needed, bought); return; }
@@ -1899,12 +1908,17 @@ function addBox(name) {
 
 function renderFooter(needed, bought) {
   const f = $("footer"), inn = $("footerIn"); inn.replaceChildren();
-  if (state.mode !== "shop" || !bought.length || state.readOnly) { f.hidden = true; document.body.classList.remove("has-footer"); return; }
+  if (state.mode !== "shop" || !needed.length) { f.hidden = true; document.body.classList.remove("has-footer"); return; }
   f.hidden = false; document.body.classList.add("has-footer");
   inn.style.paddingRight = "0";
   if (!state.confirmClose) {
-    inn.append(el("span", { class: "hint" }, "Tens " + bought.length + (bought.length === 1 ? " producte" : " productes") + " al carro."),
-      el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra"));
+    const pct = Math.round(100 * bought.length / needed.length);
+    const fill = el("span", { class: "cbarf" }); fill.style.width = pct + "%";
+    inn.append(el("div", { class: "ccount" + (bought.length ? "" : " zero") },
+      el("div", { class: "cline" }, sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), bought.length ? " al carro" : " productes al carro")),
+      el("div", { class: "cbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(needed.length), "aria-valuenow": String(bought.length) }, fill),
+      !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null),
+      bought.length && !state.readOnly ? el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null);
   } else {
     inn.append(el("span", { class: "hint full" }, "Es trauran " + bought.length + " productes comprats. El que falti es queda a la llista."),
       el("button", { class: "btn", onclick: () => { state.confirmClose = false; render(); } }, "Cancel·la"),
