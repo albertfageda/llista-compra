@@ -537,6 +537,16 @@ html, body { margin: 0; }
 .mlist em { color: var(--muted); font-size: .85rem; }
 .madd { display: flex; gap: 8px; }
 .madd input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+/* 29/11: pla de compra a «Al súper» */
+.shopgrp { margin-bottom: 18px; }
+.shophead { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 4px 4px 14px; margin: 6px 0 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); }
+.shophead .pin svg { width: 18px; height: 18px; display: block; }
+.shophead .shn { font: 700 1.02rem var(--font-body); color: var(--fg); }
+.shophead .shc { color: var(--muted); font-size: .88rem; flex: 1; }
+.shophead.done { opacity: .6; }
+.shonly { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .85rem var(--font-body); cursor: pointer; }
+.planhint { margin: 2px 4px 8px; }
+details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body); color: var(--muted); padding: 8px 4px; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -657,8 +667,8 @@ function renderChips() {
   const c = $("chips"); c.replaceChildren();
   if (state.mode === "shop") {
     /* La botiga es tria a «On compres avui?»; aquí només es mostra la triada, i en tocar-la es pot canviar. */
-    c.hidden = !state.shop || state.shopEdit; c.setAttribute("aria-label", "Botiga d'avui");
-    if (state.shop) c.append(el("button", { class: "chip shopnow", onclick: () => { commitSeq(); state.shop = ""; state.reorder = false; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, pinIcon(), (state.shops[state.shop] || state.shop), el("span", { class: "chg" }, " · canvia")));
+    c.hidden = true; /* 29/11: el súper triat es mostra a la capçalera del pla */ c.setAttribute("aria-label", "Botiga d'avui");
+    if (state.shop) c.append(el("button", { class: "chip shopnow", onclick: () => { commitSeq(); state.shop = ""; state.reorder = false; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, pinIcon(), (state.shops[state.shop] || state.shop), el("span", { class: "chg" }, " · mostra-ho tot")));
   } else {
     const cats = catOrder().filter((ct) => state.items.some((i) => (i.cat || "Altres") === ct));
     c.hidden = !cats.length || !!state.q || state.view === "sheet"; c.setAttribute("aria-label", "Ves a la categoria");
@@ -1513,8 +1523,8 @@ function render() {
 
   if (!state.loaded) { list.append(el("div", { class: "empty" }, el("strong", {}, "Carregant la llista…"), "Els productes apareixeran aquí per categories.")); renderFooter(needed, bought); return; }
 
-  let pool = state.mode === "shop" ? needed.filter(forShop) : state.items;
-  const others = state.mode === "shop" && state.shop ? needed.filter((i) => !forShop(i)) : [];
+  let pool = state.mode === "shop" ? needed : state.items;
+  const others = [];
   if (state.mode === "home" && state.famFilter) pool = pool.filter((i) => (i.cat || "Altres") === state.famFilter);
   if (state.mode === "home" && state.shopFilter) pool = pool.filter((i) => state.shopFilter === "-" ? !(i.shops || []).length : (i.shops || []).includes(state.shopFilter));
   if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); pool = pool.filter((i) => norm(i.name).includes(q) || fz.has(i.id)); }
@@ -1526,14 +1536,11 @@ function render() {
   }
 
   if (state.mode === "shop" && state.shopEdit) list.append(shopEditor());
-  else if (state.mode === "shop" && !state.shop && Object.keys(state.shops).length && needed.length) list.append(el("div", { class: "pickshop" }, el("h4", {}, "On compres avui?"), el("p", { class: "vhint" }, "Tria la botiga per poder marcar."),
-    el("div", { class: "shoplist" }, ...Object.keys(state.shops).sort((x, y) => state.shops[x].localeCompare(state.shops[y], "ca")).map((k) => { const e = estimate(needed)[k]; return el("button", { class: "btn", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} showNote(""); render(); } }, state.shops[k], e ? el("span", { class: "est" }, eur(e.sum) + (e.n < needed.length ? " · " + e.n + "/" + needed.length : "")) : null); })),
-    mixBox(needed), addShopBtn()));
   /* al súper: el que ja és al carro surt a part, al final («Ja al carro»), perquè les famílies només mostrin el que falta */
   const doneCart = []; /* opció «Ja al carro» retirada (28/11): els comprats es queden a la seva família */
   if (doneCart.length) pool = pool.filter((i) => !i.bought);
   if (sheet) renderSheet(pool, list);
-  else if (learnedOn()) routeList(pool, list);
+  else if (state.mode === "shop" && !state.shopEdit) renderShopPlan(pool, list, !!q);
   else for (const cat of catOrder()) {
     const items = pool.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
     if (!items.length) continue;
@@ -1557,19 +1564,73 @@ function render() {
   renderFooter(needed, bought);
 }
 
+/* 29/11: «Al súper» és el pla de compra: productes agrupats pel súper recomanat (menys viatges, més barat segons tiquets).
+   Dins de cada súper, per famílies. Tocant «Només aquí» es veu només un súper; la resta queda plegada al final. */
+function renderShopPlan(pool, list, searching) {
+  const { res, price } = planList();
+  const groups = {}; for (const it of pool) { const k = (res[it.id] || {}).shop || ""; (groups[k] = groups[k] || []).push(it); }
+  const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
+  if (!keys.length) return;
+  const focus = state.shop && !searching ? state.shop : "";
+  if (!focus && keys.length > 1 && !searching) list.append(el("p", { class: "vhint planhint" }, "Pla de compra: " + keys.length + " súpers, triats per fer menys viatges i pagar menys. Toca ⋯ per canviar on compres un producte."));
+  const famSections = (items, into) => {
+    for (const cat of catOrder()) {
+      const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
+      if (!its.length) continue;
+      const ul = el("ul"); for (const it of its) ul.append(itemRow(it));
+      into.append(el("section", { class: "cat hue", style: hueStyle(cat), "data-cat": cat }, el("h2", {}, catIcon(cat), cat), ul));
+    }
+  };
+  const head = (k, items) => {
+    const left = items.filter((i) => !i.bought).length;
+    let sum = 0, n = 0; for (const it of items) { const v = price(k, it.id); if (v != null) { sum += v * (it.qty || 1); n++; } }
+    return el("div", { class: "shophead" + (left ? "" : " done") }, pinIcon(),
+      el("span", { class: "shn" }, k ? shopName(k) : "Qualsevol súper"),
+      el("span", { class: "shc" }, left ? left + (left === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : "") : "✓ fet"),
+      !focus && k && keys.length > 1 && !searching ? el("button", { class: "shonly", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Només aquí") : focus ? el("button", { class: "shonly", onclick: () => { state.shop = ""; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Tots els súpers") : null);
+  };
+  if (focus) {
+    const mine = groups[focus] || [];
+    list.append(head(focus, mine));
+    if (mine.length) famSections(mine, list); else list.append(el("p", { class: "vhint" }, "Avui no cal comprar res a " + shopName(focus) + "."));
+    const rest = pool.filter((i) => !mine.includes(i));
+    if (rest.length) {
+      const ul = el("ul"); for (const it of rest.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) ul.append(itemRow(it));
+      list.append(el("details", { class: "cat others" }, el("summary", {}, "Es compren en un altre súper · " + rest.length), ul));
+    }
+    return;
+  }
+  for (const k of keys) { const box = el("div", { class: "shopgrp" }, head(k, groups[k])); famSections(groups[k], box); list.append(box); }
+}
+/* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
+function openPlanPick(it) {
+  const { res } = planList(); const r = res[it.id] || {};
+  const bar = $("lpsheet");
+  const opt = (v, label) => el("label", { class: "lpshop" }, el("input", { type: "radio", name: "plpick", checked: (it.planShop || "") === v ? "" : null, onchange: () => { closeLp(); write(it.id, { planShop: v || null }); } }), el("span", {}, label));
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "On compres «" + it.name + "»?"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")),
+    el("p", { class: "lpmsg" }, "Ara: " + shopName(r.shop) + (r.why ? " (" + r.why + ")" : "") + "."),
+    el("div", { class: "lplvl" }, opt("", "Automàtic (el que recomana el pla)"), ...Object.keys(state.shops).sort((a, b) => state.shops[a].localeCompare(state.shops[b], "ca")).map((k) => opt(k, state.shops[k]))));
+  bar.hidden = false;
+}
+/* Súper de la compra acabada: el triat, o on hi ha més productes comprats segons el pla (el tiquet ho corregeix). */
+function tripShop(bought) {
+  const { res } = planList(); const c = {};
+  for (const it of bought) { const k = (res[it.id] || {}).shop; if (k) c[k] = (c[k] || 0) + 1; }
+  return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || "";
+}
 function itemRow(it) {
   const shop = state.mode === "shop";
   const cls = (shop ? (it.bought ? "bought" : "") : (it.needed ? "needed" : "")) + (it.bold ? " bold" : "");
   const box = el("span", { class: "box", "aria-hidden": "true" }); box.innerHTML = ICONS;
   const label = shop ? (it.bought ? "Desmarca " : "Marca com a comprat ") : (it.needed ? "Treu la creu de " : "Posa la creu a ");
   const row = el("button", { class: "row", "aria-label": label + it.name, "data-id": it.id, onclick: () => {
-    if (shop && !state.shop) { showNote("Tria primer a quina botiga ets (a dalt)."); window.scrollTo({ top: 0 }); return; }
     if (shop) { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); }
     else toggleNeed(it);
   } }, box, el("span", { class: "meta" }, el("span", { class: "name" }, it.needed && fmtQty(it) ? el("span", { class: "qtag" }, fmtQty(it)) : null, pdot(it), it.name), it.note ? el("span", { class: "sub" }, it.note) : null),
-    shop && Array.isArray(it.shops) && it.shops.length ? el("span", { class: "tag", title: it.shops.map((s) => state.shops[s] || s).join(", ") }, it.shops.map((s) => state.shops[s] || s).join(" · ")) : null);
+    null);
   const li = el("li", { class: cls }, row);
   if (!shop && !state.readOnly && it.needed) li.append(el("button", { class: "qbtn", "aria-label": "Quantitat de " + it.name, onclick: () => openQty(it.id) }, "×" + (it.qty || 1)));
+  if (shop && !state.readOnly && Object.keys(state.shops).length) li.append(el("button", { class: "edit", "aria-label": "Canvia el súper de " + it.name, onclick: () => openPlanPick(it) }, "⋯"));
   if (!shop && !state.readOnly) {
     li.append(el("button", { class: "edit", "aria-label": "Edita " + it.name, onclick: () => { state.editing = state.editing === it.id ? null : it.id; state.delAsk = null; render(); } }, "⋯"));
   }
@@ -1637,7 +1698,7 @@ function renderFooter(needed, bought) {
         state.confirmClose = false;
         commitSeq();
         /* Historial: cada compra acabada queda desada a trips/ per a futures estadístiques */
-        try { db.collection("trips").add({ at: new Date().toISOString(), shop: state.shop || "", items: bought.map((i) => i.id), qty: Object.fromEntries(bought.filter((i) => (i.qty || 1) > 1).map((i) => [i.id, i.qty])) }).then((r) => { state.lastTrip = r && r.id; }).catch(() => {}); } catch (e) {}
+        try { db.collection("trips").add({ at: new Date().toISOString(), shop: state.shop || tripShop(bought), items: bought.map((i) => i.id), qty: Object.fromEntries(bought.filter((i) => (i.qty || 1) > 1).map((i) => [i.id, i.qty])) }).then((r) => { state.lastTrip = r && r.id; }).catch(() => {}); } catch (e) {}
         if (sampleFn) { state.askTicket = true; renderAsk(); }
         for (const it of bought) await write(it.id, { needed: false, bought: false, qty: null, unit: null });
       } }, "Sí, acaba"));
