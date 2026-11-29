@@ -656,6 +656,10 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .lpsheet .famr .fk svg { width: 18px; height: 18px; display: block; }
 .sjp .sjn.sjk { display: grid; place-items: center; padding: 0; width: 24px; min-width: 24px; }
 .sjp .sjn.sjk svg { width: 14px; height: 14px; display: block; }
+/* 29/11: sense caixa de cerca a «Al súper» */
+.row1.hasmenu { position: relative; }
+.row1 #btnMenu { flex: none; height: 46px; width: 46px; border-radius: 999px; }
+.search[hidden] { display: none !important; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1683,6 +1687,10 @@ async function write(id, patch) {
 function render() {
   $("modeHome").setAttribute("aria-pressed", state.mode === "home");
   $("modeShop").setAttribute("aria-pressed", state.mode === "shop");
+  /* 29/11 (Albert): a «Al súper» no hi ha caixa de cerca; només queda el menú ☰ */
+  { const sr = $("searchRow"), shopM = state.mode === "shop", home = shopM ? document.querySelector(".row1") : sr;
+    sr.hidden = shopM; if ($("btnMenu").parentNode !== home) { home.append($("btnMenu"), $("dd")); home.classList.toggle("hasmenu", shopM); } }
+  if (state.mode === "shop" && state.q) { state.q = ""; $("q").value = ""; }
   const list = $("list"); list.replaceChildren(); jumpBox().replaceChildren();
   const q = norm(state.q);
   const sheet = state.mode === "home" && state.view === "sheet";
