@@ -670,7 +670,8 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .footer .ccount .cbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .footer .ccount .cbarf { display: block; height: 100%; background: var(--accent); transition: width .25s; }
 .footer .ccount .chint { font-size: .85rem; color: var(--accent); font-weight: 600; }
-.footer .ccount .cunmark { align-self: flex-start; border: 0; background: none; padding: 2px 0; color: var(--muted); font: 500 .85rem var(--font-body); text-decoration: underline; cursor: pointer; }
+.footer .cunmark { flex: none; width: 44px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.footer .cunmark .xic { width: 34px; height: 34px; border-radius: 50%; background: var(--cross); color: #fff; display: grid; place-items: center; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1924,10 +1925,12 @@ function renderFooter(needed, bought) {
     const pct = Math.round(100 * bought.length / needed.length);
     const fill = el("span", { class: "cbarf" }); fill.style.width = pct + "%";
     inn.append(el("div", { class: "ccount" + (bought.length ? "" : " zero") },
-      el("div", { class: "cline" }, sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), bought.length ? " al carro" : " productes al carro")),
+      el("div", { class: "cline" }, bought.length ? null : sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), bought.length ? " al carro" : " productes al carro")),
       el("div", { class: "cbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(needed.length), "aria-valuenow": String(bought.length) }, fill),
       !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null,
-      bought.length && !state.readOnly && !state.unmarkAsk ? el("button", { class: "cunmark", type: "button", onclick: () => { state.unmarkAsk = true; renderFooter(needed, bought); } }, "Desmarca-ho tot") : null),
+      null),
+      /* 29/11 (Albert): la mateixa icona vermella de «Buida» d'A casa, per desmarcar tot el carro */
+        bought.length && !state.readOnly ? (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return el("button", { class: "cunmark", type: "button", "aria-label": "Desmarca tots els productes del carro", onclick: () => { state.unmarkAsk = true; renderFooter(needed, bought); } }, i); })() : null,
       bought.length && !state.readOnly ? el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null);
   } else {
     inn.append(el("span", { class: "hint full" }, "Es trauran " + bought.length + " productes comprats. El que falti es queda a la llista."),
