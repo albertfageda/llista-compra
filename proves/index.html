@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="../icons/proves-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <style>
 /* Layout: at home a compact full-sheet grid like the fridge A4 (or a big list); in the shop a one-column checklist; sticky header with two modes (A casa / Al súper), products grouped by shelf category */
 :root {
@@ -55,7 +56,7 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .row2 { display: flex; gap: 6px; }
 .ibtn { flex: none; width: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
 .ibtn svg { width: 22px; height: 22px; }
-.ibtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.ibtn[aria-pressed="true"] { background: var(--fg); color: #fff; }
 #say { font: 400 1rem var(--font-body); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); width: 100%; }
 .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 h1 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0; letter-spacing: -0.01em; }
@@ -65,7 +66,7 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; marg
 .sync.off i { background: var(--cross); }
 .modes { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
 .modes button { font: 600 0.9rem var(--font-body); border: 0; border-radius: 8px; padding: 7px 6px; background: transparent; color: var(--muted); cursor: pointer; }
-.modes button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .row1 .modes button { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.88rem; font-weight: 700; white-space: nowrap; padding: 5px 4px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .row1 .modes button { position: relative; overflow: visible; }
 .row1 .modes { overflow: visible; }
@@ -136,7 +137,7 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .editor input { flex: 1 1 160px; }
 .editor select { flex: 1 1 140px; }
 .btn { font: 600 0.92rem var(--font-body); border-radius: 10px; padding: 10px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.danger { color: var(--cross); border-color: var(--cross); }
 .btn.danger.solid { background: var(--cross); color: #fff; }
 .editor .delask { flex-basis: 100%; font-size: 0.9rem; font-weight: 600; color: var(--cross); }
@@ -155,7 +156,7 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; font: 500 0.82rem var(--font-body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
-.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip[aria-pressed="true"] { background: var(--fg); color: #fff; border-color: var(--fg); }
 .meta { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .sub { font-size: 0.8rem; color: var(--muted); }
 .tag { flex: none; font: 600 0.7rem var(--font-body); letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 2px 6px; margin-left: auto; }
@@ -164,7 +165,7 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .note { font-size: 0.85rem; color: var(--cross); margin: 8px 2px 0; }
 .voice { display: flex; flex-direction: column; gap: 8px; }
 .voice input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); }
-.mic { position: fixed; z-index: 8; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--accent); color: var(--surface); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .35), 0 2px 4px hsl(150 40% 10% / .25); transition: bottom .2s; }
+.mic { position: fixed; z-index: 8; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .35), 0 2px 4px hsl(150 40% 10% / .25); transition: bottom .2s; }
 body.has-footer .mic { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .row1 .ibtn { height: 40px; width: 44px; }
 .row2.tools { display: flex; gap: 6px; }
@@ -186,7 +187,7 @@ body.has-footer .mic { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .catpick { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 200px; min-width: 0; }
 .catpick select, .catpick input { font: 400 0.95rem var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); min-width: 0; max-width: 100%; }
 .catrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.chip.alt[aria-pressed="true"] { color: var(--bg); }
+.chip.alt[aria-pressed="true"] { color: #fff; }
 .vrow select { font: 400 0.9rem var(--font-body); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); max-width: 100%; }
 .vrow .ok { font-weight: 600; }
 .vrow .new { color: var(--cross); font-weight: 600; }
@@ -309,7 +310,7 @@ body.fs1 .it .shp { font-size: 0; width: 7px; height: 7px; padding: 0; backgroun
 .pdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; box-shadow: 0 0 0 1px hsl(0 0% 50% / .45); flex: none; }
 /* Marcat inconfusible a qualsevol família: casella plena fosca amb creu blanca i fila clara amb vora */
 .it.on { background: var(--surface); box-shadow: inset 0 0 0 2px var(--fg); font-weight: 700; }
-.it.on .b, .blk.hue .it.on .b { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+.it.on .b, .blk.hue .it.on .b { background: var(--fg); border-color: var(--fg); color: #fff; }
 li.needed { background: var(--surface); box-shadow: inset 4px 0 0 var(--fg); }
 li.needed .box { border-color: var(--fg); background: var(--fg); }
 li.needed .box .x { stroke: var(--surface); }
@@ -340,7 +341,7 @@ li.needed .box .x { stroke: var(--surface); }
 .vhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .vq { display: inline-flex; align-items: center; gap: 4px; }
 .vq .ibtn { height: 34px; width: 34px; font-size: 1.1rem; }
-.vqv { border: 1px solid var(--fg); background: var(--fg); color: var(--surface); font: 700 .9rem var(--font-body); border-radius: 8px; padding: 6px 10px; min-width: 62px; cursor: pointer; }
+.vqv { border: 1px solid var(--fg); background: var(--fg); color: #fff; font: 700 .9rem var(--font-body); border-radius: 8px; padding: 6px 10px; min-width: 62px; cursor: pointer; }
 .chip.shopnow { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
 .chip.shopnow { display: inline-flex; align-items: center; gap: 4px; }
 .pin { display: inline-flex; color: var(--accent); }
@@ -348,9 +349,9 @@ li.needed .box .x { stroke: var(--surface); }
 .chip.shopnow .chg { color: var(--muted); font-weight: 400; }
 .qbtn { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 600 .8rem var(--font-body); border-radius: 999px; padding: 4px 9px; margin-right: 2px; cursor: pointer; }
 .it .q { font-weight: 700; color: var(--cross); white-space: nowrap; }
-.qtag { display: inline-block; font: 700 .8rem var(--font-body); background: var(--fg); color: var(--surface); border-radius: 6px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
+.qtag { display: inline-block; font: 700 .8rem var(--font-body); background: var(--fg); color: #fff; border-radius: 6px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
 .pickfoot { display: flex; justify-content: flex-end; margin-top: -4px; }
-.roundadd { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--surface); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px hsl(150 40% 10% / .3); }
+.roundadd { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px hsl(150 40% 10% / .3); }
 .roundadd svg { width: 22px; height: 22px; }
 .pickshop { margin-top: 10px; background: var(--surface); border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .pickshop h4 { margin: 0; font: 600 1rem var(--font-body); }
@@ -594,6 +595,32 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .lpsheet .lpbtns .btn, .vbtns .btn, .summary .clrask .btn, .smrow.ask .lpbtns .btn, .revcard .revbtns .btn { flex: none !important; width: min(62%, 240px) !important; border-radius: 999px; }
 .smrow.ask .lpbtns .btn:not(.primary):not(.danger), .revcard .revbtns .revno { order: -1; }
 .vbtns .vhint, .summary .clrask span, .summary .clrask .cqt { align-self: stretch; }
+/* 29/11: mode fosc (Automàtic segons el mòbil, o Clar / Fosc triat al menú; es desa a cada mòbil) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1411; --surface: #17201b; --fg: #e4ece7; --muted: #9eb0a6; --line: #2b3832;
+  --accent: #2f8a55; --accent-soft: #1d3527; --cross: #e0604c; --cross-soft: #3a1f1a;
+  --cl: 28%; --cbg: 12%; --cs: 30%; --cdl: 76%;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0e1411; --surface: #17201b; --fg: #e4ece7; --muted: #9eb0a6; --line: #2b3832;
+  --accent: #2f8a55; --accent-soft: #1d3527; --cross: #e0604c; --cross-soft: #3a1f1a;
+  --cl: 28%; --cbg: 12%; --cs: 30%; --cdl: 76%;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] body, :root:not([data-theme="light"]) body { }
+.dk-bg { }
+.cic, .summary .cnt > .sico, .bssel, .lpsheet .lpshopchips .chip { background: var(--surface) !important; }
+body::after { background: var(--surface); }
+section.cat.donecart ul { background: var(--surface); }
+.sjp.on .sjn { background: var(--surface); }
+/* 29/11: esquerrans: els botons dels diàlegs van a l'esquerra */
+body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, body.lefty .smrow.ask .lpbtns, body.lefty .revcard .revbtns, body.lefty .lpcol { align-items: flex-start !important; }
+.prefseg { display: flex; gap: 6px; flex-wrap: wrap; }
+.prefseg .chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
+.prefseg .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .blk.hue .it.on .b, :root:not([data-theme="light"]) section.cat.hue li.needed .box { background: hsl(var(--h) 48% 40%) !important; border-color: hsl(var(--h) 48% 40%) !important; } }
+:root[data-theme="dark"] .blk.hue .it.on .b, :root[data-theme="dark"] section.cat.hue li.needed .box { background: hsl(var(--h) 48% 40%) !important; border-color: hsl(var(--h) 48% 40%) !important; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1167,13 +1194,28 @@ function bars(rows, fmt) {
   return rows.map((r) => el("div", { class: "brow" }, el("span", { class: "bl" }, r.l), el("span", { class: "bt" }, (() => { const i = el("i"); i.style.width = (r.v / max * 100) + "%"; if (!r.v) i.style.minWidth = "0"; return i; })()), el("span", { class: "bv" }, fmt(r))));
 }
 function card(title, ...kids) { return el("section", { class: "mcard" }, el("h3", {}, title), ...kids); }
+/* 29/11: preferències d'aquest mòbil: aparença (Automàtic / Clar / Fosc) i mà (dreta / esquerra) */
+function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+function applyPrefs() {
+  const t = lsGet("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme");
+  document.body.classList.toggle("lefty", lsGet("hand") === "left");
+  const dark = t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0e1411" : "#ffffff"));
+}
+function renderPrefs(w) {
+  const seg = (key, opts) => el("div", { class: "prefseg" }, ...opts.map(([v, label]) => el("button", { class: "chip" + (lsGet(key) === v ? " on" : ""), onclick: () => { lsSet(key, v); applyPrefs(); renderMenu(); } }, label)));
+  w.append(el("section", { class: "mcard" }, el("h3", {}, "Aparença"), el("p", { class: "vhint" }, "«Automàtic» segueix el mode clar o fosc del mòbil."), seg("theme", [["", "Automàtic"], ["light", "Clar"], ["dark", "Fosc"]])),
+    el("section", { class: "mcard" }, el("h3", {}, "Mà"), el("p", { class: "vhint" }, "Els botons dels diàlegs es posen al costat de la mà amb què toques la pantalla."), seg("hand", [["", "Dreta"], ["left", "Esquerra"]])),
+    el("p", { class: "vhint" }, "Només s'aplica a aquest mòbil."));
+}
 function renderMenu() {
   const m = $("menu");
   if (!state.menu) { m.hidden = true; document.body.style.overflow = ""; return; }
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Productes per súper", shops: "Súpers", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Productes per súper", shops: "Súpers", prefs: "Aparença i mà", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   if (state.menu === "acc" && window.__llistaAccess) {
@@ -1183,6 +1225,7 @@ function renderMenu() {
   }
   if (state.menu === "applyreal") { renderApplyReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "review") { renderReview(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "prefs") { renderPrefs(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "shops") { renderShopsPanel(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
@@ -2113,6 +2156,7 @@ $("btnMenu").onclick = (e) => {
     window.__realShops ? ddItem("plan", "Envia a Claude els súpers de la llista real", () => exportRealShops()) : null,
     window.__realSetShops ? ddItem("plan", "Aplica a la llista real els súpers revisats", () => { state.applyReal = null; openPanel("applyreal"); }) : null,
     ddItem("hist", "Historial", () => openPanel("hist")),
+    ddItem("stats", "Aparença i mà", () => openPanel("prefs")),
     ddItem("stats", "Estadístiques", () => openPanel("stats")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));
   dd.hidden = false; $("btnMenu").setAttribute("aria-expanded", "true");
@@ -2123,6 +2167,7 @@ $("btnView").onclick = () => setView(state.view === "sheet" ? "list" : "sheet");
 $("say").addEventListener("blur", () => setTimeout(() => { if (!$("say").value.trim() && !(voice.d && voice.d.active())) { $("say").hidden = true; vmsg(""); } }, 200));
 $("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
 
+applyPrefs(); try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyPrefs); } catch (e) {}
 render();
 
 (async () => {
