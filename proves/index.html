@@ -699,6 +699,11 @@ body.fs3 { --rowfs: 16.8px; --rowh: 40px; --bsz: 24px; }
 /* 29/11 (Albert): filets de caixes i targetes en verd fosc, com la cinta dels súpers */
 .scard { border-color: var(--accent) !important; }
 #q, .row1 .modes, .row1 #btnMenu, .summary .cnt { border: 1px solid var(--accent) !important; }
+/* 29/11: píndola del carro a «Al súper», igual que la d'A casa */
+.summary .cnt.shopcnt .ct { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
+.summary .cnt.shopcnt .chint { font-size: .78rem; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.summary .cnt.shopcnt .clrall { margin-left: auto !important; flex: none; }
+.summary .cnt.shopcnt .cacaba { flex: none; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 600 .95rem var(--font-body); cursor: pointer; white-space: nowrap; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1763,8 +1768,20 @@ function render() {
     $("bar").hidden = true;
   } else {
     /* 29/11 (Albert): a «Al súper» el comptador va sempre a baix, fix (també amb 0), dins el peu */
-    $("summary").hidden = true; $("summary").replaceChildren();
-    $("bar").hidden = true;
+    /* 29/11 (Albert): mateixa píndola que A casa (filet, cercle amb el número, mida de lletra) */
+    const sm = $("summary"); $("bar").hidden = true;
+    if (state.confirmClose || state.unmarkAsk || !needed.length) { sm.hidden = true; sm.replaceChildren(); }
+    else {
+      sm.hidden = false;
+      const can = bought.length && !state.readOnly;
+      const xi = el("span", { class: "xic", "aria-hidden": "true" }); xi.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>';
+      sm.replaceChildren(el("div", { class: "cnt shopcnt" },
+        el("span", { class: "sico num", "aria-hidden": "true" }, String(bought.length)),
+        el("span", { class: "ct" }, el("span", { class: "sr" }, bought.length + " "), "de " + needed.length + (bought.length ? " al carro" : " productes al carro"),
+          !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null),
+        can ? el("button", { class: "clrall", "aria-label": "Desmarca tots els productes del carro", onclick: () => { state.unmarkAsk = true; render(); } }, xi) : null,
+        can ? el("button", { class: "cacaba", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null));
+    }
   }
 
   if (!state.loaded) { list.append(el("div", { class: "empty" }, el("strong", {}, "Carregant la llista…"), "Els productes apareixeran aquí per categories.")); renderFooter(needed, bought); return; }
@@ -1938,15 +1955,15 @@ function addBox(name) {
 
 function renderFooter(needed, bought) {
   const f = $("footer"), inn = $("footerIn"); inn.replaceChildren();
-  if (state.mode !== "shop" || !needed.length) { f.hidden = true; document.body.classList.remove("has-footer"); return; }
+  if (state.mode !== "shop" || !needed.length || (!state.confirmClose && !state.unmarkAsk)) { f.hidden = true; document.body.classList.remove("has-footer"); return; }
   f.hidden = false; document.body.classList.add("has-footer");
   inn.style.paddingRight = "0";
   if (!bought.length) state.unmarkAsk = false;
   if (state.unmarkAsk && !state.confirmClose) {
     /* 29/11 (Albert): treure de cop tots els «al carro»; els productes es queden a la llista (no es toca la creu d'A casa) */
-    inn.append(el("span", { class: "hint full" }, "Desmarco els " + bought.length + " productes del carro? Es queden a la llista."),
-      el("button", { class: "btn", onclick: () => { state.unmarkAsk = false; renderFooter(needed, bought); } }, "Cancel·la"),
-      el("button", { class: "btn primary", onclick: async () => { state.unmarkAsk = false; for (const it of bought) await write(it.id, { bought: false }); } }, "Sí, desmarca"));
+    inn.append(el("span", { class: "hint full" }, (bought.length === 1 ? "Desmarco el producte del carro?" : "Desmarco els " + bought.length + " productes del carro?") + " Es queden a la llista."),
+      el("button", { class: "btn", onclick: () => { state.unmarkAsk = false; render(); } }, "Cancel·la"),
+      el("button", { class: "btn primary", onclick: async () => { state.unmarkAsk = false; render(); for (const it of bought) await write(it.id, { bought: false }); } }, "Sí, desmarca"));
     return;
   }
   if (!state.confirmClose) {
@@ -1961,7 +1978,7 @@ function renderFooter(needed, bought) {
         bought.length && !state.readOnly ? (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return el("button", { class: "cunmark", type: "button", "aria-label": "Desmarca tots els productes del carro", onclick: () => { state.unmarkAsk = true; renderFooter(needed, bought); } }, i); })() : null,
       bought.length && !state.readOnly ? el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null);
   } else {
-    inn.append(el("span", { class: "hint full" }, "Es trauran " + bought.length + " productes comprats. El que falti es queda a la llista."),
+    inn.append(el("span", { class: "hint full" }, (bought.length === 1 ? "Es traurà 1 producte comprat." : "Es trauran " + bought.length + " productes comprats.") + " El que falti es queda a la llista."),
       el("button", { class: "btn", onclick: () => { state.confirmClose = false; render(); } }, "Cancel·la"),
       el("button", { class: "btn primary", onclick: async () => {
         state.confirmClose = false;
