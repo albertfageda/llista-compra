@@ -1380,14 +1380,7 @@ function renderMenu() {
     w.append(card("Canvis de preu", chg.length ? null : el("p", { class: "mempty" }, "Quan hi hagi dues fotos de tiquet del mateix súper, aquí veuràs què ha pujat o baixat de preu."),
       ...chg.slice(0, 15).map((c) => el("div", { class: "pchg" }, el("span", {}, itemName(c.id) + " · " + shopName(c.sh)), el("span", { class: c.b > c.a ? "up" : "down" }, (c.b > c.a ? "↑ " : "↓ ") + eur(c.b) + " (" + (c.pct > 0 ? "+" : "") + Math.round(c.pct) + "%)")))));
   }
-  if (!state.readOnly && isAdmin()) {
-    const nP = Object.keys(state.prices || {}).length, nR = Object.keys(state.learn || {}).length;
-    w.append(el("section", { class: "mcard mreset" }, el("h3", {}, "Dades de prova"),
-      el("p", { class: "vhint" }, "Esborra l'historial (" + (state.trips || []).length + " compres) i els preus apresos (" + nP + " súpers). La llista de productes no es toca."),
-      state.resetAsk
-        ? el("div", { class: "vbtns" }, el("span", { class: "vhint mix" }, "Segur? No es pot desfer."), el("button", { class: "btn danger", onclick: resetTestData }, "Sí, esborra-ho"), el("button", { class: "btn", onclick: () => { state.resetAsk = false; renderMenu(); } }, "Cancel·la"))
-        : el("div", { class: "vbtns" }, el("button", { class: "btn danger", onclick: () => { state.resetAsk = true; renderMenu(); } }, "Esborra dades de prova"))));
-  }
+  /* 30/11 (Albert): retirat el quadre «Dades de prova» */
   const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep;
 }
 /* Full imprès: A4 apaïsat, totes les famílies en 6 columnes sense partir-ne cap, lletra ajustada perquè hi càpiga tot. */
