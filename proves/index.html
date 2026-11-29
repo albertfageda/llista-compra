@@ -584,6 +584,8 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .sjp { height: 32px; gap: 4px; padding: 0 3px 0 9px; font-size: .76rem; }
 .sjp.on { background: var(--accent); color: #fff; } .sjp.on .sjn { background: #fff; color: var(--accent); }
 .sjp .sjn { min-width: 24px; height: 24px; padding: 0 5px; font-size: .72rem; }
+.lpcol { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 4px; }
+.lpcol .btn { width: min(62%, 240px); min-height: 44px; border-radius: 999px; justify-content: center; text-align: center; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1439,8 +1441,10 @@ function renderShots() {
   const thumbs = el("div", { class: "lpthumbs" }, ...state.shots.map((f) => { const im = el("img", { alt: "" }); im.src = URL.createObjectURL(f); return im; }));
   bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, n === 1 ? "1 foto" : n + " fotos"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: () => { state.shots = []; closeLp(); } }, "✕")), thumbs,
     el("p", { class: "lpmsg" }, n < 3 ? "Si cal, fes-ne una altra (per exemple, on posa el pes o la mida)." : "Màxim 3 fotos."),
-    n < 3 ? el("button", { class: "linkbtn", style: "align-self:flex-start", onclick: () => $("prodGal").click() }, "o tria-la de la galeria") : null,
-    el("div", { class: "lpbtns" }, n < 3 ? el("button", { class: "btn", onclick: () => $("prodFile").click() }, "+ Una altra foto") : null, el("button", { class: "btn primary", onclick: () => readProduct(state.shots) }, "Reconeix-lo")));
+    /* 29/11 (Albert): opcions en columna, a la dreta: una altra foto · galeria · reconeix-lo */
+    el("div", { class: "lpcol" }, n < 3 ? el("button", { class: "btn", onclick: () => $("prodFile").click() }, "+ Una altra foto") : null,
+      n < 3 ? el("button", { class: "btn", onclick: () => $("prodGal").click() }, "Tria de la galeria") : null,
+      el("button", { class: "btn primary", onclick: () => readProduct(state.shots) }, "Reconeix-lo")));
   bar.hidden = false;
 }
 async function readProduct(files) {
