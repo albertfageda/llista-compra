@@ -650,6 +650,12 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .prow.done .pnm { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
 .prow.done .pnote, .prow.done .palso, .prow.done .pq { opacity: .6; }
 .pmore { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+/* 29/11: tic del filtre: cercle verd ple, de la mida de les icones i ben centrat */
+.lpsheet .famr .fk { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.lpsheet .famr .fk.on { background: var(--accent); }
+.lpsheet .famr .fk svg { width: 18px; height: 18px; display: block; }
+.sjp .sjn.sjk { display: grid; place-items: center; padding: 0; width: 24px; min-width: 24px; }
+.sjp .sjn.sjk svg { width: 14px; height: 14px; display: block; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -977,13 +983,15 @@ $("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-i
 function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
 function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; $("lpsheet").classList.remove("over"); }
 function shopShort(k) { const n = String(state.shops[k] || k).replace(/^(La|El|Els|Les)\s+/i, ""); return n.length <= 7 ? n : n.slice(0, 5) + "."; }
+const TICK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+function tickEl(on, cls) { const t = el("span", { class: cls || "fk", "aria-hidden": "true" }); if (on) { t.classList.add("on"); t.innerHTML = TICK_SVG; } return t; }
 function renderFam() {
   const bar = $("lpsheet");
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
   const tab = state.lp.tab || "fam";
   const tabs = el("div", { class: "ftabs" }, ...[["fam", "Família"], ["shop", "Súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
     (k === "fam" ? state.famFilter : state.shopFilter) ? el("span", { class: "fdot" }) : null)));
-  const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)), el("span", { class: "fk" }, on ? "✓" : ""));
+  const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)), tickEl(on));
   const done = () => { closeLp(); render(); window.scrollTo(0, 0); };
   let list;
   if (tab === "fam") {
@@ -995,7 +1003,7 @@ function renderFam() {
     const none = state.items.filter((i) => !(i.shops || []).length).length;
     list = [row(!state.shopFilter, el("span", { class: "cic" }, "☰"), "Tots els súpers", null, () => { state.shopFilter = ""; done(); }),
       ...ks.map((k) => row(state.shopFilter === k, el("span", { class: "cic" }, "🛒"), shopName(k), state.items.filter((i) => (i.shops || []).includes(k)).length, () => { state.shopFilter = k; done(); })),
-      row(state.shopFilter === "-", el("span", { class: "cic" }, "∅"), "Sense súper", none, () => { state.shopFilter = "-"; done(); })];
+      row(state.shopFilter === "-", el("span", { class: "cic" }, "🧺"), "Genèrics", none, () => { state.shopFilter = "-"; done(); })];
   }
   bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Filtra"), x), tabs, el("div", { class: "famf" }, ...list));
   bar.hidden = false;
@@ -1215,7 +1223,7 @@ async function exportRealShops() {
     await navigator.clipboard.writeText(text); showNote("Copiat. Enganxa-ho al xat amb Claude.");
   } catch (e) { showNote("No s'ha pogut llegir la llista real."); }
 }
-function shopName(k) { return (state.shops && state.shops[k]) || k || "Sense botiga"; }
+function shopName(k) { return (state.shops && state.shops[k]) || k || "Genèrics"; }
 function itemName(id) { const it = state.items.find((i) => i.id === id); return it ? it.name : "(producte esborrat)"; }
 function fmtDate(iso) { const d = new Date(iso); return d.getDate() + " " + MESC[d.getMonth()] + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function bars(rows, fmt) {
@@ -1769,7 +1777,7 @@ function renderShopPlan(pool, list, searching) {
   const pick = !searching && state.shopPick != null && keys.includes(state.shopPick) ? state.shopPick : null;
   if (keys.length > 1 && !searching) {
     const set = (k) => { state.shopPick = k; render(); window.scrollTo({ top: 0 }); };
-    const pill = (k, label, left, on) => el("button", { class: "sjp" + (left ? "" : " done") + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => set(k) }, label, el("span", { class: "sjn" }, left ? String(left) : "✓"));
+    const pill = (k, label, left, on) => el("button", { class: "sjp" + (left ? "" : " done") + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => set(k) }, label, left ? el("span", { class: "sjn" }, String(left)) : tickEl(true, "sjn sjk"));
     jumpBox().append(el("nav", { class: "shopjump", "aria-label": "Filtra per súper" },
       pill(null, "Tots", pool.filter((i) => !i.bought).length, pick == null),
       ...keys.map((k) => pill(k, k ? shopName(k) : "Genèrics", groups[k].filter((i) => !i.bought).length, pick === k))));
