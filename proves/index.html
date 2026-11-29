@@ -624,6 +624,32 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .mtabs { display: flex; gap: 6px; margin: 0 0 12px; }
 .mtabs .chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
 .mtabs .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.meta .also { display: block; font: 600 .72rem var(--font-body); color: var(--accent); margin-top: 1px; }
+/* 29/11: «Al súper» simple: targeta àmplia per súper, famílies discretes, tatxat clar */
+.scard { background: var(--surface); border: 1.5px solid var(--accent); border-radius: 22px; margin: 0 0 18px; overflow: hidden; }
+.scard .sch { display: flex; align-items: baseline; gap: 8px; padding: 12px 18px; background: var(--accent); color: #fff; }
+.scard .schn { font: 700 1.15rem var(--font-body); }
+.scard .schs { font-size: .8rem; opacity: .85; }
+.scard .schc { margin-left: auto; font: 600 .85rem var(--font-body); opacity: .95; }
+.scard.gen { border-color: var(--line); }
+.scard.gen .sch { background: var(--accent-soft); color: var(--fg); }
+.scard.alldone { opacity: .6; }
+.sfam { display: flex; align-items: center; gap: 6px; padding: 12px 18px 4px; font: 600 .68rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sfam i { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--h) 45% 50%); }
+.prw { display: flex; align-items: center; }
+.prw.done { background: color-mix(in srgb, var(--muted) 9%, transparent); }
+.prow { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 6px 8px 18px; border: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+.prow .pc { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; color: transparent; }
+.prow .pc svg { width: 16px; height: 16px; }
+.prow .pt { display: flex; flex-direction: column; min-width: 0; }
+.prow .pnm { font-size: 1.05rem; }
+.prow .pq { font-weight: 700; color: var(--accent); }
+.prow .pnote, .prow .palso { font-size: .8rem; color: var(--muted); }
+.prow .palso { color: var(--accent); font-weight: 600; }
+.prow.done .pc { background: var(--accent); border-color: var(--accent); color: #fff; }
+.prow.done .pnm { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+.prow.done .pnote, .prow.done .palso, .prow.done .pq { opacity: .6; }
+.pmore { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1734,30 +1760,13 @@ function render() {
 /* la cinta de súpers va dins la capçalera (fixa a dalt) */
 function jumpBox() { let b = $("jumpBox"); if (!b) { b = el("div", { id: "jumpBox" }); document.querySelector("header").append(b); } return b; }
 function renderShopPlan(pool, list, searching) {
-  /* 29/11 (Albert): una llista per cada súper amb els productes marcats que porten aquella etiqueta (un producte amb dues etiquetes surt a les dues),
-     i una llista de genèrics (sense cap etiqueta de súper). A dalt, una cinta fixa que FILTRA: «Tots» o un sol súper. */
-  const { price } = planList();
+  /* 29/11 (Albert): pantalla simple, sense IA: una targeta àmplia per a cada súper amb els productes que hi tens apuntats
+     (si en té dos, surt als dos) i una targeta de Genèrics. Famílies discretes (etiqueta petita), i el que ja és al carro, ben tatxat. */
   const groups = {};
   for (const it of pool) { const tags = (Array.isArray(it.shops) ? it.shops : []).filter((k) => state.shops[k]); for (const k of (tags.length ? tags : [""])) (groups[k] = groups[k] || []).push(it); }
   const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
   if (!keys.length) return;
   const pick = !searching && state.shopPick != null && keys.includes(state.shopPick) ? state.shopPick : null;
-  const famSections = (items, into) => {
-    for (const cat of catOrder()) {
-      const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
-      if (!its.length) continue;
-      const ul = el("ul"); for (const it of its) ul.append(itemRow(it));
-      into.append(el("section", { class: "cat hue", style: hueStyle(cat), "data-cat": cat }, el("h2", {}, catIcon(cat), cat), ul));
-    }
-  };
-  const head = (k, items) => {
-    const left = items.filter((i) => !i.bought).length;
-    let sum = 0, n = 0; for (const it of items) { const v = price(k, it.id); if (v != null) { sum += v * (it.qty || 1); n++; } }
-    return el("div", { class: "shophead" + (left ? "" : " done") }, pinIcon(),
-      el("span", { class: "shtx" }, el("span", { class: "shl" }, el("span", { class: "shn" }, k ? shopName(k) : "Genèrics"),
-        !k ? el("span", { class: "shb" }, "qualsevol súper") : null),
-        el("span", { class: "shc" }, left ? left + (left === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : "") : "✓ fet")));
-  };
   if (keys.length > 1 && !searching) {
     const set = (k) => { state.shopPick = k; render(); window.scrollTo({ top: 0 }); };
     const pill = (k, label, left, on) => el("button", { class: "sjp" + (left ? "" : " done") + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => set(k) }, label, el("span", { class: "sjn" }, left ? String(left) : "✓"));
@@ -1765,7 +1774,31 @@ function renderShopPlan(pool, list, searching) {
       pill(null, "Tots", pool.filter((i) => !i.bought).length, pick == null),
       ...keys.map((k) => pill(k, k ? shopName(k) : "Genèrics", groups[k].filter((i) => !i.bought).length, pick === k))));
   }
-  for (const k of (pick != null ? [pick] : keys)) { const box = el("div", { class: "shopgrp" }, head(k, groups[k])); famSections(groups[k], box); list.append(box); }
+  const row = (it, k) => {
+    const also = k ? (it.shops || []).filter((x) => x !== k && state.shops[x]) : [];
+    const ck = el("span", { class: "pc", "aria-hidden": "true" }); ck.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+    const b = el("button", { class: "prow" + (it.bought ? " done" : ""), "data-id": it.id, "aria-label": (it.bought ? "Desmarca " : "Marca com a comprat ") + it.name, onclick: () => { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); } },
+      ck, el("span", { class: "pt" }, el("span", { class: "pnm" }, it.name, fmtQty(it) ? el("span", { class: "pq" }, " " + fmtQty(it)) : null),
+        it.note ? el("span", { class: "pnote" }, it.note) : null, also.length ? el("span", { class: "palso" }, "També a " + also.map(shopName).join(", ")) : null));
+    const wrap = el("div", { class: "prw" + (it.bought ? " done" : "") }, b);
+    if (!state.readOnly) wrap.append(el("button", { class: "pmore", "aria-label": "Edita " + it.name, onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
+    return wrap;
+  };
+  const card = (k) => {
+    const items = groups[k]; const left = items.filter((i) => !i.bought).length;
+    const c = el("section", { class: "scard" + (k ? "" : " gen") + (left ? "" : " alldone") },
+      el("div", { class: "sch" }, el("span", { class: "schn" }, k ? shopName(k) : "Genèrics"), !k ? el("span", { class: "schs" }, "a qualsevol súper") : null,
+        el("span", { class: "schc" }, left ? "falten " + left : "✓ tot al carro")));
+    for (const cat of catOrder()) {
+      const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
+      if (!its.length) continue;
+      c.append(el("div", { class: "sfam", style: "--h:" + hueOf(cat) }, el("i", { "aria-hidden": "true" }), cat));
+      for (const it of its) c.append(row(it, k));
+    }
+    return c;
+  };
+  if (!searching && keys.length > 1 && pick == null) list.append(el("p", { class: "vhint planhint" }, "Cada producte surt al súper on el tens apuntat. Si ja ets en un altre súper i el tenen, també el pots comprar allà."));
+  for (const k of (pick != null ? [pick] : keys)) list.append(card(k));
 }
 /* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
 function openPlanPick(it) {
