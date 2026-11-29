@@ -670,6 +670,7 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .footer .ccount .cbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .footer .ccount .cbarf { display: block; height: 100%; background: var(--accent); transition: width .25s; }
 .footer .ccount .chint { font-size: .85rem; color: var(--accent); font-weight: 600; }
+.footer .ccount .cunmark { align-self: flex-start; border: 0; background: none; padding: 2px 0; color: var(--muted); font: 500 .85rem var(--font-body); text-decoration: underline; cursor: pointer; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1911,13 +1912,22 @@ function renderFooter(needed, bought) {
   if (state.mode !== "shop" || !needed.length) { f.hidden = true; document.body.classList.remove("has-footer"); return; }
   f.hidden = false; document.body.classList.add("has-footer");
   inn.style.paddingRight = "0";
+  if (!bought.length) state.unmarkAsk = false;
+  if (state.unmarkAsk && !state.confirmClose) {
+    /* 29/11 (Albert): treure de cop tots els «al carro»; els productes es queden a la llista (no es toca la creu d'A casa) */
+    inn.append(el("span", { class: "hint full" }, "Desmarco els " + bought.length + " productes del carro? Es queden a la llista."),
+      el("button", { class: "btn", onclick: () => { state.unmarkAsk = false; renderFooter(needed, bought); } }, "Cancel·la"),
+      el("button", { class: "btn primary", onclick: async () => { state.unmarkAsk = false; for (const it of bought) await write(it.id, { bought: false }); } }, "Sí, desmarca"));
+    return;
+  }
   if (!state.confirmClose) {
     const pct = Math.round(100 * bought.length / needed.length);
     const fill = el("span", { class: "cbarf" }); fill.style.width = pct + "%";
     inn.append(el("div", { class: "ccount" + (bought.length ? "" : " zero") },
       el("div", { class: "cline" }, sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), bought.length ? " al carro" : " productes al carro")),
       el("div", { class: "cbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(needed.length), "aria-valuenow": String(bought.length) }, fill),
-      !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null),
+      !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null,
+      bought.length && !state.readOnly && !state.unmarkAsk ? el("button", { class: "cunmark", type: "button", onclick: () => { state.unmarkAsk = true; renderFooter(needed, bought); } }, "Desmarca-ho tot") : null),
       bought.length && !state.readOnly ? el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null);
   } else {
     inn.append(el("span", { class: "hint full" }, "Es trauran " + bought.length + " productes comprats. El que falti es queda a la llista."),
