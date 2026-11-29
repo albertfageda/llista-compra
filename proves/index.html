@@ -558,6 +558,20 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .shophead .shtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .shophead .shl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .shophead .shc { flex: none; font-size: .82rem; line-height: 1.2; }
+.shopsm { gap: 0; }
+.shopsm h3 { margin-bottom: 8px; }
+.smrow { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-top: 1px solid var(--line); }
+.smrow:first-child { border-top: 0; }
+.smrow .smn { flex: 1; display: flex; flex-direction: column; font: 600 1rem var(--font-body); }
+.smrow .smc { font: 400 .8rem var(--font-body); color: var(--muted); }
+.smx { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--cross); font: 600 .85rem var(--font-body); cursor: pointer; }
+.smrow.ask { flex-direction: column; align-items: stretch; padding: 10px 0; }
+.smrow.ask p { margin: 0 0 8px; font-size: .9rem; }
+.smadd { display: flex; gap: 8px; }
+.smadd input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.smadd .btn { border-radius: 999px; }
+.smsug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.smrow.ask .lpbtns { display: flex; gap: 8px; } .smrow.ask .lpbtns .btn { flex: 1; border-radius: 999px; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -776,6 +790,52 @@ async function addShop(name) {
   try { await db.doc("config/main").update({ shops }); } catch (e) { showNote("No s'ha pogut afegir el súper."); }
 }
 const SHOP_CANDIDATES = ["Aldi", "Ametller Origen", "Bonpreu", "Caprabo", "Carrefour", "Condis", "Consum", "Dia", "Esclat", "La Sirena", "Lidl", "Mercadona", "Plusfresc", "Spar", "Suma"];
+/* 29/11: menú ☰ → Súpers: afegir i treure súpers. Treure un súper NO toca els productes: el súper queda desat a config/main.shopsOff
+   i, si el tornes a afegir, els productes que el tenien apuntat el recuperen. */
+function shopUse(k) { return state.items.filter((i) => Array.isArray(i.shops) && i.shops.includes(k)).length; }
+async function saveShops(shops, off) {
+  state.shops = shops; state.cfg = Object.assign({}, state.cfg, { shops, shopsOff: off }); if (!shops[state.shop]) state.shop = "";
+  render(); renderMenu();
+  try { await db.doc("config/main").update({ shops, shopsOff: off }); } catch (e) { showNote("No s'han pogut desar els súpers."); }
+}
+function addShopNamed(name) {
+  name = cap((name || "").trim()); if (!name) return;
+  if (Object.values(state.shops).some((v) => norm(v) === norm(name))) { showNote("«" + name + "» ja hi és."); return; }
+  const off = Object.assign({}, state.cfg.shopsOff || {});
+  let k = Object.keys(off).find((x) => norm(off[x]) === norm(name));
+  if (k) delete off[k];
+  else {
+    const base = norm(name).replace(/[^a-z]/g, "").toUpperCase() || "S"; k = base.slice(0, 1);
+    for (let i = 2; (state.shops[k] || off[k]) && i <= base.length; i++) k = base.slice(0, i);
+    if (state.shops[k] || off[k]) k = base + (Date.now() % 1000);
+  }
+  saveShops(Object.assign({}, state.shops, { [k]: name }), off);
+}
+function renderShopsPanel(w) {
+  const keys = Object.keys(state.shops).sort((a, b) => state.shops[a].localeCompare(state.shops[b], "ca"));
+  w.append(el("p", { class: "vhint" }, "Els súpers on compreu. Els fa servir el pla de compra i la fitxa de cada producte."));
+  const card = el("section", { class: "mcard shopsm" });
+  if (!keys.length) card.append(el("p", { class: "mempty" }, "Encara no hi ha cap súper."));
+  for (const k of keys) {
+    const n = shopUse(k);
+    if (state.shopDel === k) {
+      card.append(el("div", { class: "smrow ask" }, el("p", {}, el("b", {}, "Treure " + state.shops[k] + "?"), " " + (n ? n + (n === 1 ? " producte el té apuntat. No es toca: si el tornes a afegir, el recupera." : " productes el tenen apuntat. No es toquen: si el tornes a afegir, el recuperen.") : "Cap producte el té apuntat.")),
+        el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: () => { state.shopDel = null; renderMenu(); } }, "No"),
+          el("button", { class: "btn danger solid", onclick: () => { state.shopDel = null; const shops = Object.assign({}, state.shops); const off = Object.assign({}, state.cfg.shopsOff || {}, { [k]: shops[k] }); delete shops[k]; saveShops(shops, off); } }, "Sí, treu-lo"))));
+      continue;
+    }
+    card.append(el("div", { class: "smrow" }, el("span", { class: "smn" }, state.shops[k], el("span", { class: "smc" }, n ? n + (n === 1 ? " producte" : " productes") : "cap producte")),
+      el("button", { class: "smx", "aria-label": "Treu " + state.shops[k], onclick: () => { state.shopDel = k; renderMenu(); } }, "Treu")));
+  }
+  w.append(card);
+  const inp = el("input", { placeholder: "Nom del súper", "aria-label": "Nom del súper nou", autocomplete: "off", onkeydown: (e) => { if (e.key === "Enter") { addShopNamed(inp.value); inp.value = ""; } } });
+  const add = el("section", { class: "mcard shopsm" }, el("h3", {}, "Afegeix un súper"),
+    el("div", { class: "smadd" }, inp, el("button", { class: "btn primary", onclick: () => { addShopNamed(inp.value); inp.value = ""; } }, "Afegeix")));
+  const off = state.cfg.shopsOff || {};
+  const sug = SHOP_CANDIDATES.concat(Object.values(off)).filter((c, i, a) => a.indexOf(c) === i && !Object.values(state.shops).some((v) => norm(v) === norm(c))).sort((a, b) => a.localeCompare(b, "ca"));
+  if (sug.length) add.append(el("div", { class: "smsug" }, ...sug.map((c) => el("button", { class: "chip", onclick: () => addShopNamed(c) }, "+ " + c))));
+  w.append(add);
+}
 function shopEditor() {
   const active = new Set(Object.values(state.shops).map(norm));
   const all = SHOP_CANDIDATES.slice(); for (const v of Object.values(state.shops)) if (!all.some((c) => norm(c) === norm(v))) all.push(v);
@@ -1089,7 +1149,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Productes per súper", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Productes per súper", shops: "Súpers", plan: "Pla per súpers", hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   if (state.menu === "acc" && window.__llistaAccess) {
@@ -1099,6 +1159,7 @@ function renderMenu() {
   }
   if (state.menu === "applyreal") { renderApplyReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "review") { renderReview(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "shops") { renderShopsPanel(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
@@ -2018,6 +2079,7 @@ $("btnMenu").onclick = (e) => {
     el("hr"),
     ddItem("plan", "Pla per súpers", () => openPanel("plan")),
     ddItem("plan", "Productes per súper", () => openPanel("byshop")),
+    !state.readOnly ? ddItem("plan", "Súpers (afegeix o treu)", () => { state.shopDel = null; openPanel("shops"); }) : null,
     window.__realShops ? ddItem("plan", "Envia a Claude els súpers de la llista real", () => exportRealShops()) : null,
     window.__realSetShops ? ddItem("plan", "Aplica a la llista real els súpers revisats", () => { state.applyReal = null; openPanel("applyreal"); }) : null,
     ddItem("hist", "Historial", () => openPanel("hist")),
