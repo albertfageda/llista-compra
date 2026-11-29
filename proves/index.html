@@ -551,6 +551,13 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .clrw.hascam > input:placeholder-shown { padding-right: 86px !important; padding-left: 14px !important; }
 .clrw.hascam > input::placeholder { letter-spacing: -0.01em; }
 @media (max-width: 380px) { .clrw.hascam > input::placeholder { font-size: .84rem; } }
+.shophead .shb { flex: none; font: 600 .68rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+.shophead .shb.ob { border-color: var(--accent); color: var(--accent); }
+.shophead .shc { min-width: 0; }
+.shophead { padding-top: 6px; padding-bottom: 6px; border-radius: 24px; }
+.shophead .shtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.shophead .shl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.shophead .shc { flex: none; font-size: .82rem; line-height: 1.2; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -915,11 +922,12 @@ function planList() {
     else flex.push(it);
   }
   const fixed = Object.assign({}, load);
-  /* primer els que tenen súpers apuntats (menys opcions), després els genèrics: així els genèrics van on ja has d'anar */
+  /* 29/11 (Albert): súpers obligatoris = on hi ha productes que només es venen allà; genèrics (sense súper apuntat) = llista a part;
+     la resta (venuts a més d'un súper) = recomanació, millor en un súper obligatori. */
   flex.sort((a, b) => ((Array.isArray(a.shops) && a.shops.length) || 99) - ((Array.isArray(b.shops) && b.shops.length) || 99));
   for (const it of flex) {
-    const cands = (Array.isArray(it.shops) && it.shops.length ? it.shops : all).filter((k) => all.includes(k));
-    if (!cands.length) { put(it, "", "no hi ha cap súper configurat"); continue; }
+    const cands = (Array.isArray(it.shops) ? it.shops : []).filter((k) => all.includes(k));
+    if (!cands.length) { put(it, "", "és genèric: el pots comprar a qualsevol súper"); continue; }
     const cheapest = (ks) => ks.filter((k) => price(k, it.id) != null).sort((a, b) => price(a, it.id) - price(b, it.id))[0];
     const visit = cands.filter((k) => load[k]);
     const pnote = (k) => { const v = price(k, it.id); if (v == null) return ""; const c = cheapest(cands); return " · aquí val " + eur(v) + (c && c !== k && price(c, it.id) < v ? " (" + shopName(c) + ": " + eur(price(c, it.id)) + ")" : ""); };
@@ -932,7 +940,7 @@ function planList() {
       else { const k = cands.slice().sort((a, b) => (habit[b] || 0) - (habit[a] || 0))[0]; put(it, k, "és on compres més sovint"); }
     }
   }
-  return { need, res, price };
+  return { need, res, price, fixed };
 }
 /* Revisió guiada: producte a producte, «Es compra a X?» → Sí, mantén / No, treu-ho */
 function startReview() {
@@ -1005,7 +1013,7 @@ function renderPlan(w) {
   for (const k of order) {
     const list = groups[k].sort((a, b) => a.name.localeCompare(b.name, "ca"));
     let sum = 0, n = 0; for (const it of list) { const v = price(k, it.id); if (v != null) { sum += v * (it.qty || 1); n++; } }
-    const card = el("section", { class: "mcard plan" }, el("h3", {}, shopName(k), el("span", { class: "pn" }, list.length + (list.length === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : ""))));
+    const card = el("section", { class: "mcard plan" }, el("h3", {}, k ? shopName(k) : "Genèrics (qualsevol súper)", el("span", { class: "pn" }, list.length + (list.length === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : ""))));
     for (const it of list) {
       const sel = el("select", { "aria-label": "Súper per a " + it.name, onchange: (e) => write(it.id, { planShop: e.target.value || null }) });
       sel.append(el("option", { value: "" }, "Automàtic"));
@@ -1573,12 +1581,13 @@ function render() {
 /* 29/11: «Al súper» és el pla de compra: productes agrupats pel súper recomanat (menys viatges, més barat segons tiquets).
    Dins de cada súper, per famílies. Tocant «Només aquí» es veu només un súper; la resta queda plegada al final. */
 function renderShopPlan(pool, list, searching) {
-  const { res, price } = planList();
+  const { res, price, fixed } = planList();
   const groups = {}; for (const it of pool) { const k = (res[it.id] || {}).shop || ""; (groups[k] = groups[k] || []).push(it); }
-  const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
+  const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || !fixed[a] - !fixed[b] || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
   if (!keys.length) return;
   const focus = state.shop && !searching ? state.shop : "";
-  if (!focus && keys.length > 1 && !searching) list.append(el("p", { class: "vhint planhint" }, "Pla de compra: " + keys.length + " súpers, triats per fer menys viatges i pagar menys. Toca ⋯ per canviar on compres un producte."));
+  if (!focus && keys.length > 1 && !searching) { const nOb = keys.filter((k) => fixed[k]).length, nRec = keys.filter((k) => k && !fixed[k]).length;
+    list.append(el("p", { class: "vhint planhint" }, "Pla de compra: " + [nOb ? nOb + (nOb === 1 ? " súper obligatori" : " súpers obligatoris") + " (productes que només es venen allà)" : "", nRec ? nRec + (nRec === 1 ? " de recomanat" : " de recomanats") : "", groups[""] ? "i els genèrics, que pots comprar a qualsevol súper" : ""].filter(Boolean).join(", ") + ". Toca ⋯ per canviar on compres un producte.")); }
   const famSections = (items, into) => {
     for (const cat of catOrder()) {
       const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
@@ -1591,15 +1600,18 @@ function renderShopPlan(pool, list, searching) {
     const left = items.filter((i) => !i.bought).length;
     let sum = 0, n = 0; for (const it of items) { const v = price(k, it.id); if (v != null) { sum += v * (it.qty || 1); n++; } }
     return el("div", { class: "shophead" + (left ? "" : " done") }, pinIcon(),
-      el("span", { class: "shn" }, k ? shopName(k) : "Qualsevol súper"),
-      el("span", { class: "shc" }, left ? left + (left === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : "") : "✓ fet"),
-      !focus && k && keys.length > 1 && !searching ? el("button", { class: "shonly", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Només aquí") : focus ? el("button", { class: "shonly", onclick: () => { state.shop = ""; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Tots els súpers") : null);
+      el("span", { class: "shtx" }, el("span", { class: "shl" }, el("span", { class: "shn" }, k ? shopName(k) : "Genèrics"),
+        el("span", { class: "shb" + (k && fixed[k] ? " ob" : "") }, !k ? "qualsevol súper" : fixed[k] ? "obligatori" : "recomanat")),
+        el("span", { class: "shc" }, left ? left + (left === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : "") : "✓ fet")),
+      !focus && k && keys.length > 1 && !searching ? el("button", { class: "shonly", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Només aquí") : focus && k === focus ? el("button", { class: "shonly", onclick: () => { state.shop = ""; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Tots els súpers") : null);
   };
   if (focus) {
     const mine = groups[focus] || [];
     list.append(head(focus, mine));
     if (mine.length) famSections(mine, list); else list.append(el("p", { class: "vhint" }, "Avui no cal comprar res a " + shopName(focus) + "."));
-    const rest = pool.filter((i) => !mine.includes(i));
+    const gen = focus ? (groups[""] || []) : [];
+    if (gen.length) { const box = el("div", { class: "shopgrp" }, head("", gen)); famSections(gen, box); list.append(box); }
+    const rest = pool.filter((i) => !mine.includes(i) && !gen.includes(i));
     if (rest.length) {
       const ul = el("ul"); for (const it of rest.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) ul.append(itemRow(it));
       list.append(el("details", { class: "cat others" }, el("summary", {}, "Es compren en un altre súper · " + rest.length), ul));
