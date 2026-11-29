@@ -589,6 +589,11 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .lplvl .lpq { margin: 0 0 4px; font: 600 .9rem var(--font-body); }
 .lppv .lpk { display: block; font: 600 .72rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .lpcol.rev { flex-direction: column-reverse; }
+/* 29/11 (Albert): botons d'acció a la zona còmoda del dit índex dret (terç inferior, meitat dreta): en columna, a la dreta; la principal a baix */
+.lpsheet .lpbtns, .vbtns, .summary .clrask, .smrow.ask .lpbtns, .revcard .revbtns { flex-direction: column !important; align-items: flex-end !important; flex-wrap: nowrap !important; gap: 8px !important; }
+.lpsheet .lpbtns .btn, .vbtns .btn, .summary .clrask .btn, .smrow.ask .lpbtns .btn, .revcard .revbtns .btn { flex: none !important; width: min(62%, 240px) !important; border-radius: 999px; }
+.smrow.ask .lpbtns .btn:not(.primary):not(.danger), .revcard .revbtns .revno { order: -1; }
+.vbtns .vhint, .summary .clrask span, .summary .clrask .cqt { align-self: stretch; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
