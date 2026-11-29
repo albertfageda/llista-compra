@@ -547,7 +547,7 @@ html, body { margin: 0; }
 .shonly { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .85rem var(--font-body); cursor: pointer; }
 .planhint { margin: 2px 4px 8px; }
 details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body); color: var(--muted); padding: 8px 4px; }
-/* 29/11: «Cerca o afegeix un producte» ha de cabre: sense text no cal reservar lloc per a la ✕ */
+/* 29/11: «Cerca / afegeix producte» ha de cabre: sense text no cal reservar lloc per a la ✕ */
 .clrw.hascam > input:placeholder-shown { padding-right: 86px !important; padding-left: 14px !important; }
 .clrw.hascam > input::placeholder { letter-spacing: -0.01em; }
 @media (max-width: 380px) { .clrw.hascam > input::placeholder { font-size: .84rem; } }
@@ -589,7 +589,7 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
     <input id="say" type="text" placeholder="Ex: llet, ous i paper de cuina" autocomplete="off" enterkeyhint="done" aria-label="Digues o escriu què falta" hidden>
     <p class="vmsg" id="vmsg" role="status" hidden></p>
     <div class="search" id="searchRow">
-      <input id="q" type="search" placeholder="Cerca o afegeix un producte" autocomplete="off" aria-label="Busca o afegeix un producte">
+      <input id="q" type="search" placeholder="Cerca / afegeix producte" autocomplete="off" aria-label="Busca o afegeix un producte">
       <button class="qmic" id="qMic" type="button" aria-label="Dicta el producte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="ibtn sbtn" id="btnTicket" aria-label="Fes una foto al tiquet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ibtn sbtn" id="btnMenu" aria-label="Més opcions" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
