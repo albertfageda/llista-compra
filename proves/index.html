@@ -659,8 +659,9 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 /* 29/11: sense caixa de cerca a «Al súper» */
 .row1.hasmenu { position: relative; }
 .row1 #btnMenu { flex: none; height: 46px; width: 46px; border-radius: 999px; position: relative; }
-.row1 #btnMenu .sync { position: absolute; top: 7px; right: 7px; pointer-events: none; }
-.row1 #btnMenu .sync i { width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--surface); }
+.row1 #btnMenu { overflow: visible; }
+.row1 #btnMenu .sync { position: absolute; top: -3px; right: -9px; pointer-events: none; }
+.row1 #btnMenu .sync i { width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--bg); }
 .search[hidden] { display: none !important; }
 /* 29/11: comptador del carro sempre a baix a «Al súper» */
 .footer .ccount { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
