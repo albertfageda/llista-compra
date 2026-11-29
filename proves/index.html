@@ -653,7 +653,7 @@ function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" 
 function pdot(it) { return it.dotColor ? el("span", { class: "pdot", style: "background:" + it.dotColor, "aria-hidden": "true" }) : null; }
 function forShop(i) { return !state.shop || !Array.isArray(i.shops) || !i.shops.length || i.shops.includes(state.shop); }
 function renderChips() {
-  { const cam = $("qCam"); let sf = null; try { sf = sampleFn; } catch (e) {} cam.hidden = !sf || state.mode !== "home" || !!state.readOnly; cam.parentNode.classList.toggle("hascam", !cam.hidden); }
+  { const cam = $("qCam"); let sf = null; try { sf = sampleFn; } catch (e) {} cam.hidden = !sf || !!state.readOnly; cam.parentNode.classList.toggle("hascam", !cam.hidden); }
   const c = $("chips"); c.replaceChildren();
   if (state.mode === "shop") {
     /* La botiga es tria a «On compres avui?»; aquí només es mostra la triada, i en tocar-la es pot canviar. */
