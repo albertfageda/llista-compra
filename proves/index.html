@@ -572,6 +572,11 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .smadd .btn { border-radius: 999px; }
 .smsug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .smrow.ask .lpbtns { display: flex; gap: 8px; } .smrow.ask .lpbtns .btn { flex: 1; border-radius: 999px; }
+.shopjump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; margin: 0 0 4px; }
+.shopjump::-webkit-scrollbar { display: none; }
+.sjp { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .9rem var(--font-body); cursor: pointer; white-space: nowrap; }
+.sjp .sjn { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: .8rem; }
+.sjp.done { opacity: .55; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1680,7 +1685,13 @@ function renderShopPlan(pool, list, searching) {
     }
     return;
   }
-  for (const k of keys) { const box = el("div", { class: "shopgrp" }, head(k, groups[k])); famSections(groups[k], box); list.append(box); }
+  /* 29/11: cinta d'accés directe a cada súper (quan n'hi ha més d'un) */
+  if (keys.length > 1 && !searching) {
+    const jump = (k) => { const g = document.getElementById("sg-" + (k || "_gen")); if (!g) return; const hh = document.querySelector("header").getBoundingClientRect().height; window.scrollTo({ top: window.scrollY + g.getBoundingClientRect().top - hh - 8, behavior: "smooth" }); };
+    list.append(el("nav", { class: "shopjump", "aria-label": "Ves a un súper" }, ...keys.map((k) => { const left = groups[k].filter((i) => !i.bought).length;
+      return el("button", { class: "sjp" + (left ? "" : " done"), onclick: () => jump(k) }, k ? shopName(k) : "Genèrics", el("span", { class: "sjn" }, left ? String(left) : "✓")); })));
+  }
+  for (const k of keys) { const box = el("div", { class: "shopgrp", id: "sg-" + (k || "_gen") }, head(k, groups[k])); famSections(groups[k], box); list.append(box); }
 }
 /* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
 function openPlanPick(it) {
