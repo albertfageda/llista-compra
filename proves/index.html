@@ -690,7 +690,7 @@ function baseOrder() {
 /* Al súper, si la botiga triada té un ordre de passadissos desat, les famílies van en aquell ordre. */
 function catOrder() {
   const known = baseOrder();
-  const route = state.mode === "shop" && state.shop ? (state.routeDraft || state.routes[state.shop]) : null;
+  const route = null; /* 29/11: recorregut per súper retirat; les famílies fan de passadissos */
   if (!Array.isArray(route) || !route.length) return known;
   const pos = (c) => { const i = route.indexOf(c); return i < 0 ? 1000 + known.indexOf(c) : i; };
   return known.slice().sort((a, b) => pos(a) - pos(b));
@@ -698,7 +698,7 @@ function catOrder() {
 /* Recorregut après per botiga: routes/{botiga}.pos = { idProducte: 0..1 } (0 = entrada, 1 = caixa). */
 function rk() { return state.shop || "_"; }
 function learned() { return state.learn[rk()] || {}; }
-function learnedOn() { return state.mode === "shop" && Object.keys(learned()).length > 0; }
+function learnedOn() { return false; } /* 29/11: aprenentatge del recorregut retirat */
 function seqKey() { return "seq:" + rk(); }
 function getSeq() { try { return JSON.parse(localStorage.getItem(seqKey()) || "[]"); } catch (e) { return state.seqMem[rk()] || []; } }
 function setSeq(a) { state.seqMem[rk()] = a; try { localStorage.setItem(seqKey(), JSON.stringify(a)); } catch (e) {} }
@@ -706,6 +706,7 @@ function trackTick(id, on) {
   const a = getSeq().filter((x) => x !== id); if (on) a.push(id); setSeq(a);
 }
 function commitSeq() {
+  setSeq([]); return; /* 29/11: ja no s'aprèn el recorregut */
   if (!db) return;
   const a = getSeq(); if (a.length < 2) return;
   const pos = Object.assign({}, learned());
@@ -1525,10 +1526,9 @@ function render() {
   }
 
   if (state.mode === "shop" && state.shopEdit) list.append(shopEditor());
-  else if (state.mode === "shop" && !state.shop && Object.keys(state.shops).length && needed.length) list.append(el("div", { class: "pickshop" }, el("h4", {}, "On compres avui?"), el("p", { class: "vhint" }, "Tria la botiga per poder marcar. Així l'app aprèn el recorregut de cada súper."),
+  else if (state.mode === "shop" && !state.shop && Object.keys(state.shops).length && needed.length) list.append(el("div", { class: "pickshop" }, el("h4", {}, "On compres avui?"), el("p", { class: "vhint" }, "Tria la botiga per poder marcar."),
     el("div", { class: "shoplist" }, ...Object.keys(state.shops).sort((x, y) => state.shops[x].localeCompare(state.shops[y], "ca")).map((k) => { const e = estimate(needed)[k]; return el("button", { class: "btn", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} showNote(""); render(); } }, state.shops[k], e ? el("span", { class: "est" }, eur(e.sum) + (e.n < needed.length ? " · " + e.n + "/" + needed.length : "")) : null); })),
     mixBox(needed), addShopBtn()));
-  else if (state.mode === "shop" && !state.readOnly && !q && pool.length) list.append(routeBox());
   /* al súper: el que ja és al carro surt a part, al final («Ja al carro»), perquè les famílies només mostrin el que falta */
   const doneCart = []; /* opció «Ja al carro» retirada (28/11): els comprats es queden a la seva família */
   if (doneCart.length) pool = pool.filter((i) => !i.bought);
