@@ -1871,7 +1871,6 @@ function renderShopPlan(pool, list, searching) {
     }
     return c;
   };
-  if (!searching && keys.length > 1 && pick == null) list.append(el("p", { class: "vhint planhint" }, "Cada producte surt al súper on el tens apuntat. Si ja ets en un altre súper i el tenen, també el pots comprar allà."));
   for (const k of (pick != null ? [pick] : keys)) list.append(card(k));
 }
 /* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
