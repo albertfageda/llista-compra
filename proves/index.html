@@ -577,6 +577,13 @@ details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body)
 .sjp { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .9rem var(--font-body); cursor: pointer; white-space: nowrap; }
 .sjp .sjn { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: .8rem; }
 .sjp.done { opacity: .55; }
+/* 29/11: cinta més petita i fixa a la capçalera */
+#jumpBox:empty { display: none; }
+#jumpBox { width: 100%; order: 99; }
+.shopjump { gap: 4px; padding: 2px 0 0; margin: 0; }
+.sjp { height: 32px; gap: 4px; padding: 0 3px 0 9px; font-size: .76rem; }
+.sjp.on { background: var(--accent); color: #fff; } .sjp.on .sjn { background: #fff; color: var(--accent); }
+.sjp .sjn { min-width: 24px; height: 24px; padding: 0 5px; font-size: .72rem; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1564,7 +1571,7 @@ async function write(id, patch) {
 function render() {
   $("modeHome").setAttribute("aria-pressed", state.mode === "home");
   $("modeShop").setAttribute("aria-pressed", state.mode === "shop");
-  const list = $("list"); list.replaceChildren();
+  const list = $("list"); list.replaceChildren(); jumpBox().replaceChildren();
   const q = norm(state.q);
   const sheet = state.mode === "home" && state.view === "sheet";
   document.body.classList.toggle("sheet", sheet);
@@ -1646,6 +1653,8 @@ function render() {
 
 /* 29/11: «Al súper» és el pla de compra: productes agrupats pel súper recomanat (menys viatges, més barat segons tiquets).
    Dins de cada súper, per famílies. Tocant «Només aquí» es veu només un súper; la resta queda plegada al final. */
+/* la cinta de súpers va dins la capçalera (fixa a dalt) */
+function jumpBox() { let b = $("jumpBox"); if (!b) { b = el("div", { id: "jumpBox" }); document.querySelector("header").append(b); } return b; }
 function renderShopPlan(pool, list, searching) {
   /* 29/11 (Albert): una llista per cada súper amb els productes marcats que porten aquella etiqueta (un producte amb dues etiquetes surt a les dues),
      i una llista de genèrics (sense cap etiqueta de súper). */
@@ -1688,8 +1697,8 @@ function renderShopPlan(pool, list, searching) {
   /* 29/11: cinta d'accés directe a cada súper (quan n'hi ha més d'un) */
   if (keys.length > 1 && !searching) {
     const jump = (k) => { const g = document.getElementById("sg-" + (k || "_gen")); if (!g) return; const hh = document.querySelector("header").getBoundingClientRect().height; window.scrollTo({ top: window.scrollY + g.getBoundingClientRect().top - hh - 8, behavior: "smooth" }); };
-    list.append(el("nav", { class: "shopjump", "aria-label": "Ves a un súper" }, ...keys.map((k) => { const left = groups[k].filter((i) => !i.bought).length;
-      return el("button", { class: "sjp" + (left ? "" : " done"), onclick: () => jump(k) }, k ? shopName(k) : "Genèrics", el("span", { class: "sjn" }, left ? String(left) : "✓")); })));
+    jumpBox().append(el("nav", { class: "shopjump", "aria-label": "Ves a un súper" }, ...keys.map((k) => { const left = groups[k].filter((i) => !i.bought).length;
+      return el("button", { class: "sjp" + (left ? "" : " done") + (state.jumpAt === k ? " on" : ""), onclick: (e) => { state.jumpAt = k; e.currentTarget.parentNode.querySelectorAll(".sjp").forEach((x) => x.classList.toggle("on", x === e.currentTarget)); jump(k); } }, k ? shopName(k) : "Genèrics", el("span", { class: "sjn" }, left ? String(left) : "✓")); })));
   }
   for (const k of keys) { const box = el("div", { class: "shopgrp", id: "sg-" + (k || "_gen") }, head(k, groups[k])); famSections(groups[k], box); list.append(box); }
 }
