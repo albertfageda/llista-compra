@@ -1642,13 +1642,14 @@ function render() {
 /* 29/11: «Al súper» és el pla de compra: productes agrupats pel súper recomanat (menys viatges, més barat segons tiquets).
    Dins de cada súper, per famílies. Tocant «Només aquí» es veu només un súper; la resta queda plegada al final. */
 function renderShopPlan(pool, list, searching) {
-  const { res, price, fixed } = planList();
-  const groups = {}; for (const it of pool) { const k = (res[it.id] || {}).shop || ""; (groups[k] = groups[k] || []).push(it); }
-  const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || !fixed[a] - !fixed[b] || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
+  /* 29/11 (Albert): una llista per cada súper amb els productes marcats que porten aquella etiqueta (un producte amb dues etiquetes surt a les dues),
+     i una llista de genèrics (sense cap etiqueta de súper). */
+  const { price } = planList();
+  const groups = {};
+  for (const it of pool) { const tags = (Array.isArray(it.shops) ? it.shops : []).filter((k) => state.shops[k]); for (const k of (tags.length ? tags : [""])) (groups[k] = groups[k] || []).push(it); }
+  const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
   if (!keys.length) return;
   const focus = state.shop && !searching ? state.shop : "";
-  if (!focus && keys.length > 1 && !searching) { const nOb = keys.filter((k) => fixed[k]).length, nRec = keys.filter((k) => k && !fixed[k]).length;
-    list.append(el("p", { class: "vhint planhint" }, "Pla de compra: " + [nOb ? nOb + (nOb === 1 ? " súper obligatori" : " súpers obligatoris") + " (productes que només es venen allà)" : "", nRec ? nRec + (nRec === 1 ? " de recomanat" : " de recomanats") : "", groups[""] ? "i els genèrics, que pots comprar a qualsevol súper" : ""].filter(Boolean).join(", ") + ". Toca ⋯ per canviar on compres un producte.")); }
   const famSections = (items, into) => {
     for (const cat of catOrder()) {
       const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
@@ -1662,7 +1663,7 @@ function renderShopPlan(pool, list, searching) {
     let sum = 0, n = 0; for (const it of items) { const v = price(k, it.id); if (v != null) { sum += v * (it.qty || 1); n++; } }
     return el("div", { class: "shophead" + (left ? "" : " done") }, pinIcon(),
       el("span", { class: "shtx" }, el("span", { class: "shl" }, el("span", { class: "shn" }, k ? shopName(k) : "Genèrics"),
-        el("span", { class: "shb" + (k && fixed[k] ? " ob" : "") }, !k ? "qualsevol súper" : fixed[k] ? "obligatori" : "recomanat")),
+        !k ? el("span", { class: "shb" }, "qualsevol súper") : null),
         el("span", { class: "shc" }, left ? left + (left === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : "") : "✓ fet")),
       !focus && k && keys.length > 1 && !searching ? el("button", { class: "shonly", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Només aquí") : focus && k === focus ? el("button", { class: "shonly", onclick: () => { state.shop = ""; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, "Tots els súpers") : null);
   };
@@ -1709,7 +1710,7 @@ function itemRow(it) {
     null);
   const li = el("li", { class: cls }, row);
   if (!shop && !state.readOnly && it.needed) li.append(el("button", { class: "qbtn", "aria-label": "Quantitat de " + it.name, onclick: () => openQty(it.id) }, "×" + (it.qty || 1)));
-  if (shop && !state.readOnly && Object.keys(state.shops).length) li.append(el("button", { class: "edit", "aria-label": "Canvia el súper de " + it.name, onclick: () => openPlanPick(it) }, "⋯"));
+  if (shop && !state.readOnly && Object.keys(state.shops).length) li.append(el("button", { class: "edit", "aria-label": "Edita " + it.name + " (súpers, nom...)", onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
   if (!shop && !state.readOnly) {
     li.append(el("button", { class: "edit", "aria-label": "Edita " + it.name, onclick: () => { state.editing = state.editing === it.id ? null : it.id; state.delAsk = null; render(); } }, "⋯"));
   }
