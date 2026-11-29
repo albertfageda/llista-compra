@@ -702,10 +702,10 @@ body.fs3 { --rowfs: 16.8px; --rowh: 40px; --bsz: 24px; }
 /* 29/11: píndola del carro a «Al súper», igual que la d'A casa */
 .summary .cnt.shopcnt .ct { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
 .summary .cnt.shopcnt .chint { font-size: .78rem; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.summary .cnt.shopcnt .clrall { margin-left: 4px !important; flex: none; }
-.summary .cnt.shopcnt .fsbtn { margin-left: auto; }
+.summary .cnt.shopcnt .clrall { margin-left: auto !important; flex: none; }
 .summary .cnt.shopcnt .cacaba { flex: none; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 600 .95rem var(--font-body); cursor: pointer; white-space: nowrap; }
 #list > .scard:first-child { margin-top: 10px; }
+body.shopm { --rowfs: 12.8px !important; --rowh: 34px !important; --bsz: 18px !important; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1743,6 +1743,7 @@ function render() {
   const sheet = state.mode === "home" && state.view === "sheet";
   document.body.classList.toggle("sheet", sheet);
   for (const f of [1, 2, 3]) document.body.classList.toggle("fs" + f, state.fs === f);
+  document.body.classList.toggle("shopm", state.mode === "shop"); /* 29/11 (Albert): a «Al súper» una sola mida de lletra (la gran) */
   $("btnView").hidden = true; state.view = "sheet";
   $("btnTicket").hidden = true; renderAsk();
   $("btnView").setAttribute("aria-label", state.view === "sheet" ? "Canvia a llista gran" : "Canvia a full sencer");
@@ -1779,9 +1780,8 @@ function render() {
       const xi = el("span", { class: "xic", "aria-hidden": "true" }); xi.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>';
       sm.replaceChildren(el("div", { class: "cnt shopcnt" },
         el("span", { class: "sico num", "aria-hidden": "true" }, String(bought.length)),
-        el("span", { class: "ct" }, el("span", { class: "sr" }, bought.length + " "), "de " + needed.length + (bought.length ? "" : " productes al carro"),
+        el("span", { class: "ct" }, el("span", { class: "sr" }, bought.length + " "), "de " + needed.length + (bought.length ? " al carro" : " productes al carro"),
           !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null),
-        el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita", "normal", "gran"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) }, el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")),
         can ? el("button", { class: "clrall", "aria-label": "Desmarca tots els productes del carro", onclick: () => { state.unmarkAsk = true; render(); } }, xi) : null,
         can ? el("button", { class: "cacaba", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null));
     }
