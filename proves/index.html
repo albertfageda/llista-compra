@@ -773,7 +773,9 @@ body.lefty .add .addbtns { align-items: flex-start; }
 #qtybar .qn .qnm { display: block; margin-top: 4px; padding: 3px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent); font: 600 .8rem var(--font-body); cursor: pointer; }
 #qtybar .qb.hot { background: var(--accent) !important; color: #fff !important; animation: qhot 1.2s ease-in-out 3; }
 @keyframes qhot { 50% { transform: scale(1.15); } }
-.addmore.top { margin: 0 0 10px; }
+.addmore.top { margin: 0 0 10px; display: flex; align-items: center; justify-content: flex-start !important; gap: 10px; padding: 6px 12px 6px 6px; text-align: left; color: var(--fg); border-radius: 999px !important; }
+.addmore.top > span:last-child { flex: 1; text-align: left; }
+.addmore.top .aic { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2126,7 +2128,7 @@ function render() {
   if (q && !state.items.some((i) => norm(i.name) === q)) {
     /* 30/11 (Albert): l'opció d'afegir surt a dalt de tot, perquè es vegi encara que hi hagi molts resultats */
     if (!pool.length || state.addOpen === q) list.prepend(addBox(state.q.trim()));
-    else list.prepend(el("button", { class: "addmore top", onclick: () => { state.addOpen = q; render(); } }, "+ Afegeix «" + state.q.trim() + "» com a producte nou"));
+    else list.prepend(el("button", { class: "addmore top", onclick: () => { state.addOpen = q; render(); } }, (() => { const i = el("span", { class: "aic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'; return i; })(), el("span", {}, "Afegeix «" + state.q.trim() + "» com a producte nou")));
   }
   renderFooter(needed, bought);
 }

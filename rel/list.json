@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1140",
+   "at": "2026-11-30T10:07+00:00",
+   "desc": "«Afegeix … com a producte nou» amb icona rodona verda amb un +."
+  },
+  {
    "id": "20261130-1135",
    "at": "2026-11-30T10:05+00:00",
    "desc": "Cerca amb 1 o 2 lletres: només paraules que comencen així; «+ Afegeix … com a producte nou» surt a dalt de tot."
