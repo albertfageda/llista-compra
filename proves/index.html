@@ -785,6 +785,10 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 .lpsheet .catpick { display: flex; flex-direction: column; gap: 6px; flex: none !important; height: auto !important; }
 .lpsheet .catpick select, .lpsheet .catpick input { width: 100%; }
 .lpsheet .catpick [hidden] { display: none !important; }
+.lpshopchips .addshop { min-width: 44px; font-weight: 800 !important; font-size: 1.15rem !important; color: var(--accent) !important; border-color: var(--accent) !important; }
+.lpshopchips .shopnewrow { display: flex; gap: 6px; align-items: center; flex: 1 1 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.lpshopchips .shopnewrow .chip { flex: none; }
+.lpshopchips .shopnew { flex: 1; min-width: 0; height: 36px !important; padding: 0 12px !important; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1006,12 +1010,28 @@ function routeList(pool, list) {
 /* ---- Preus apresos dels tiquets: prices/{botiga}.p = { idProducte: { eur, at } } ---- */
 async function addShop(name) {
   name = cap((name || "").trim()); if (!name) return;
-  if (Object.values(state.shops).some((v) => norm(v) === norm(name))) { showNote("«" + name + "» ja hi és."); return; }
+  const had = Object.keys(state.shops).find((k) => norm(state.shops[k]) === norm(name)); if (had) { showNote("«" + name + "» ja hi és."); return had; }
   const base = norm(name).replace(/[^a-z]/g, "").toUpperCase(); let k = base.slice(0, 1);
   for (let i = 2; state.shops[k] && i <= base.length; i++) k = base.slice(0, i);
   if (state.shops[k]) k = base + Date.now() % 1000;
   const shops = Object.assign({}, state.shops, { [k]: name }); state.shops = shops; render();
   try { await db.doc("config/main").update({ shops }); } catch (e) { showNote("No s'ha pogut afegir el súper."); }
+  return k;
+}
+/* 30/11 (Albert): xips «On es compra» amb un botó + per afegir un súper que no hi és */
+function shopChips(cur) {
+  const box = el("div", { class: "lpshopchips" });
+  const draw = () => {
+    box.replaceChildren(...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; }),
+      el("button", { type: "button", class: "chip addshop", "aria-label": "Afegeix un súper que no hi és", onclick: () => {
+        const inp = el("input", { type: "text", class: "shopnew", placeholder: "Nom del súper", "aria-label": "Nom del súper nou" });
+        const ok = async () => { const v = inp.value.trim(); if (!v) { draw(); return; } const k = await addShop(v); if (k && !cur.includes(k)) cur.push(k); draw(); };
+        inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
+        const row = el("span", { class: "shopnewrow" }, inp, el("button", { type: "button", class: "chip on", onclick: ok }, "Afegeix"), el("button", { type: "button", class: "chip", "aria-label": "Cancel·la", onclick: draw }, "✕"));
+        box.lastChild.replaceWith(row); setTimeout(() => inp.focus(), 30);
+      } }, "+"));
+  };
+  draw(); return box;
 }
 const SHOP_CANDIDATES = ["Aldi", "Ametller Origen", "Bonpreu", "Caprabo", "Carrefour", "Condis", "Consum", "Dia", "Esclat", "La Sirena", "Lidl", "Mercadona", "Plusfresc", "Spar", "Suma"];
 /* 29/11: menú ☰ → Súpers: afegir i treure súpers. Treure un súper NO toca els productes: el súper queda desat a config/main.shopsOff
@@ -1159,8 +1179,7 @@ function renderLp() {
     for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === (it.cat || "Altres")) o.selected = true; sel.append(o); }
     const note = el("input", { type: "text", value: it.note || "", placeholder: "Línia de sota (p. ex. Hacendado · pot 200 g)", "aria-label": "Línia de sota" });
     const cur = Array.isArray(it.shops) ? it.shops.slice() : [];
-    const shopBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "On es compra:"),
-      el("div", { class: "lpshopchips" }, ...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; })));
+    const shopBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "On es compra:"), shopChips(cur));
     let col = it.dotColor || "";
     const colBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "Color de l'envàs (per reconèixer-lo d'un cop d'ull):"),
       el("div", { class: "lpcolors" }, ...[""].concat(PACK_COLORS.map((c) => c[0])).map((c) => { const b = el("button", { type: "button", class: "csw" + (c.toLowerCase() === col.toLowerCase() ? " on" : "") + (c ? "" : " none"), style: c ? "background:" + c : "", "aria-label": c ? "Color " + PACK_COLORS.find((k) => k[0] === c)[1] : "Sense color", onclick: () => { col = c; b.parentNode.querySelectorAll(".csw").forEach((k) => k.classList.toggle("on", k === b)); } }, c ? "" : "✕"); return b; })));
@@ -2265,7 +2284,7 @@ function openNewProduct(nm) {
   const note = el("input", { type: "text", value: "", placeholder: "p. ex. Hacendado · pot 200 g", "aria-label": "Línia de sota" });
   const pick = catPicker("new-cat", guessCat(nm, []));
   const cur = [];
-  const chips = el("div", { class: "lpshopchips" }, ...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; }));
+  const chips = shopChips(cur);
   let col = "";
   const cols = el("div", { class: "lpcolors" }, ...[""].concat(PACK_COLORS.map((c) => c[0])).map((c) => { const b = el("button", { type: "button", class: "csw" + (c ? "" : " none on"), style: c ? "background:" + c : "", "aria-label": c ? "Color " + PACK_COLORS.find((k) => k[0] === c)[1] : "Sense color", onclick: () => { col = c; cols.querySelectorAll(".csw").forEach((k) => k.classList.toggle("on", k === b)); } }, c ? "" : "✕"); return b; }));
   const go = async (mark) => {
@@ -2281,7 +2300,7 @@ function openNewProduct(nm) {
   bar.classList.remove("over");
   bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x),
     lbl("Nom"), name, lbl("Línia de sota (opcional)"), note, lbl("Secció"), pick,
-    Object.keys(state.shops).length ? lbl("On es compra (opcional)") : null, Object.keys(state.shops).length ? chips : null,
+    lbl("On es compra (opcional)"), chips,
     lbl("Color de l'envàs (opcional)"), cols,
     el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, "Marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   bar.hidden = false;
