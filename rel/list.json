@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1225",
+   "at": "2026-11-30T10:28+00:00",
+   "desc": "+ rodons a súpers i colors (qualsevol color); el + d'«Afegeix … com a producte nou» a la dreta."
+  },
+  {
    "id": "20261130-1220",
    "at": "2026-11-30T10:28+00:00",
    "desc": "+ rodons (circumferència perfecta) a súpers i colors; el + dels colors obre el selector per triar qualsevol color."
