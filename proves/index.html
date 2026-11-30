@@ -776,6 +776,10 @@ body.lefty .add .addbtns { align-items: flex-start; }
 .addmore.top { margin: 0 0 10px; display: flex; align-items: center; justify-content: flex-start !important; gap: 10px; padding: 6px 12px 6px 6px; text-align: left; color: var(--fg); border-radius: 999px !important; }
 .addmore.top > span:last-child { flex: 1; text-align: left; }
 .addmore.top .aic { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+/* 30/11 (Albert): sense la línia grisa sota la capçalera ni sobre la barra de baix; només una ombra suau quan hi ha llista passant per sota */
+header { border-bottom-color: transparent !important; transition: box-shadow .2s; }
+body.scrolled header { box-shadow: 0 6px 10px -8px rgba(0,0,0,.25); }
+body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transparent !important; box-shadow: 0 -6px 10px -8px rgba(0,0,0,.25); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -857,6 +861,7 @@ let uiRestore = null;
 try { const u = JSON.parse(sessionStorage.getItem("ui") || "null"); if (u && Date.now() - u.t < 30 * 60000) { state.famFilter = u.f || ""; state.shopFilter = u.s || ""; uiRestore = u; } } catch (e) {}
 function uiSave() { try { sessionStorage.setItem("ui", JSON.stringify({ t: Date.now(), f: state.famFilter || "", s: state.shopFilter || "", m: UI_PANELS.includes(state.menu) ? state.menu : "", ms: state.menu ? $("menu").scrollTop : 0, lp: state.lp && state.lp.step === "fam" ? state.lp.tab || "fam" : "", y: window.scrollY })); } catch (e) {} }
 window.addEventListener("pagehide", uiSave);
+window.addEventListener("scroll", () => document.body.classList.toggle("scrolled", window.scrollY > 4), { passive: true });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") uiSave(); });
 state.fs = 2; try { const f = +localStorage.getItem("fs"); if (f >= 1 && f <= 3) state.fs = f; } catch (e) {}
 function setFs(f) { state.fs = f; try { localStorage.setItem("fs", String(f)); } catch (e) {} render(); }

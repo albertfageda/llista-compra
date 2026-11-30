@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1145",
+   "at": "2026-11-30T10:09+00:00",
+   "desc": "Sense línies grises sota la capçalera ni sobre la barra de baix; ombra suau només quan la llista passa per sota."
+  },
+  {
    "id": "20261130-1140",
    "at": "2026-11-30T10:07+00:00",
    "desc": "«Afegeix … com a producte nou» amb icona rodona verda amb un +."
