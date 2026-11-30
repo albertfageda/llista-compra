@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-2240",
+   "at": "2026-11-30T21:34+00:00",
+   "desc": "Tiquet: foto desada i visible a l'historial, tria de galeria, total imprès i editable, i botó per afegir o refer el tiquet d'una compra ja feta."
+  },
+  {
    "id": "20261130-1955",
    "at": "2026-11-30T18:43+00:00",
    "desc": "Tiquet: es desa la foto (reduïda) i es pot veure a l'historial; es pot triar de la galeria; total = el TOTAL imprès, editable abans de desar i a l'historial."

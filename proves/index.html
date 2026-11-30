@@ -1721,6 +1721,8 @@ function renderMenu() {
       w.append(el("details", { class: "trip" },
         el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.shop) + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null, el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
         el("div", { class: "tacts" }, t.hasImg ? el("button", { class: "btn tview", onclick: () => showTicketImg(t.id) }, "🧾 Veure el tiquet") : null,
+          /* 30/11 (Albert): tornar a llegir el tiquet d'una compra ja feta (foto nova o de la galeria); actualitza total, preus i foto d'aquesta compra */
+          !state.readOnly && sampleFn ? el("button", { class: "btn tview", onclick: () => { state.lastTrip = t.id; state.menu = null; renderMenu(); $("ticketGal").click(); } }, t.hasImg ? "📷 Refés el tiquet" : "📷 Afegeix la foto del tiquet") : null,
           !state.readOnly ? el("button", { class: "btn tview", onclick: (e) => { const box = e.target.closest(".tacts"); if (box.querySelector(".tedit")) return;
             const inp = el("input", { type: "text", inputmode: "decimal", class: "ttot", "aria-label": "Total correcte", value: typeof t.total === "number" ? String(t.total).replace(".", ",") : "" });
             box.append(el("span", { class: "tedit" }, inp, el("button", { class: "btn primary", onclick: () => { const n = parseFloat(inp.value.replace(",", ".")); if (n > 0) db.collection("trips").doc(t.id).update({ total: Math.round(n * 100) / 100 }).catch(() => showNote("No s'ha pogut desar.")); } }, "Desa"))); inp.focus(); } }, "✎ Corregeix el total") : null),
