@@ -801,6 +801,8 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #scrim.on { opacity: 1; pointer-events: auto; }
 #scrim.over { z-index: 35; }
 #lpsheet { border-radius: 22px 22px 0 0; }
+.lpshopchips .noshop { min-width: 44px; font-weight: 700; }
+.lpshopchips .noshop:not(.on) { color: var(--muted); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1051,7 +1053,9 @@ function colorPicker(cur, onPick) {
 function shopChips(cur) {
   const box = el("div", { class: "lpshopchips" });
   const draw = () => {
-    box.replaceChildren(...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; }),
+    /* 30/11 (Albert): primer xip «✕» = sense súper (genèric), com al color de l'envàs */
+    box.replaceChildren(el("button", { type: "button", class: "chip noshop" + (cur.length ? "" : " on"), "aria-label": "Sense súper (genèric)", "aria-pressed": String(!cur.length), onclick: () => { cur.splice(0); draw(); } }, "✕"),
+      ...Object.keys(state.shops).map((k) => el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); draw(); } }, state.shops[k])),
       el("button", { type: "button", class: "addround", "aria-label": "Afegeix un súper que no hi és", onclick: () => {
         const inp = el("input", { type: "text", class: "shopnew", placeholder: "Nom del súper", "aria-label": "Nom del súper nou" });
         const ok = async () => { const v = inp.value.trim(); if (!v) { draw(); return; } const k = addShopNamed(v); if (k && !cur.includes(k)) cur.push(k); draw(); };
