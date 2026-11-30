@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1115",
+   "at": "2026-11-30T09:57+00:00",
+   "desc": "En afegir un producte queda sense marcar (comptador a 0 amb el + destacat); amb + el marques i tries unitats."
+  },
+  {
    "id": "20261130-1105",
    "at": "2026-11-30T09:55+00:00",
    "desc": "En afegir un producte: «Marca'l per comprar» o «Només desa'l, sense marcar»; al selector d'unitats, botó «No el marquis»."
