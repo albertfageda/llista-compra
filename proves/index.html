@@ -1194,7 +1194,8 @@ function renderLp() {
   const bar = $("lpsheet"); const L = state.lp; const it = L && state.items.find((x) => x.id === L.id);
   if (!it) { bar.hidden = true; return; }
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
-  if (L.step === "edit") {
+  if (L.step === "edit") { openNewProduct("", it); return; }
+  if (L.step === "edit-old") {
     const name = el("input", { type: "text", value: it.name, "aria-label": "Nom del producte" });
     const sel = el("select", { "aria-label": "Secció" });
     for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === (it.cat || "Altres")) o.selected = true; sel.append(o); }
@@ -2296,19 +2297,32 @@ async function ensureCat(name) {
 }
 /* 30/11 (Albert): «+ Afegeix … com a producte nou» obre un quadre amb tota la informació del producte, cada camp amb el seu nom,
    i dos botons: «Afegeix» (a la llista, sense marcar) i «Unitats» (el marca i surt el comptador). */
-function openNewProduct(nm) {
+/* 30/11 (Albert): «Edita el producte» fa servir la mateixa fitxa (it = producte que s'edita) */
+function openNewProduct(nm, it) {
   if (state.readOnly) return;
-  closeQty(); const bar = $("lpsheet"); state.lp = { step: "new" };
+  closeQty(); const bar = $("lpsheet"); if (!it) state.lp = { step: "new" };
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
   const lbl = (t) => el("label", { class: "lpl" }, t);
-  const name = el("input", { type: "text", value: cap(nm), "aria-label": "Nom del producte" });
-  const note = el("input", { type: "text", value: "", placeholder: "p. ex. Hacendado · pot 200 g", "aria-label": "Línia de sota" });
-  const pick = catPicker("new-cat", guessCat(nm, []));
-  const cur = [];
+  const name = el("input", { type: "text", value: it ? it.name : cap(nm), "aria-label": "Nom del producte" });
+  const note = el("input", { type: "text", value: it ? it.note || "" : "", placeholder: "p. ex. Hacendado · pot 200 g", "aria-label": "Línia de sota" });
+  const pick = catPicker("new-cat", it ? it.cat || "Altres" : guessCat(nm, []));
+  const cur = it && Array.isArray(it.shops) ? it.shops.slice() : [];
   const chips = shopChips(cur);
-  let col = "";
-  const cols = colorPicker("", (c) => { col = c; });
+  let col = it ? it.dotColor || "" : "";
+  const cols = colorPicker(col, (c) => { col = c; });
+  const save = async (mark) => {
+    const n = name.value.trim(); if (!n) { name.focus(); return; }
+    closeLp();
+    const cat = await ensureCat(pick.get()); const nt = note.value.trim();
+    const patch = {}; if (n !== it.name) patch.name = n; if (cat !== (it.cat || "Altres")) patch.cat = cat; if (nt !== (it.note || "")) patch.note = nt;
+    const old = Array.isArray(it.shops) ? it.shops : []; if (cur.length !== old.length || cur.some((k) => !old.includes(k))) patch.shops = cur.slice();
+    if (col !== (it.dotColor || "")) patch.dotColor = col;
+    if (mark && !it.needed) Object.assign(patch, { needed: true, bought: false });
+    if (Object.keys(patch).length) await write(it.id, patch);
+    if (mark) afterPhotoAdd(it.id);
+  };
   const go = async (mark) => {
+    if (it) return save(mark);
     const n = name.value.trim(); if (!n) { name.focus(); return; }
     closeLp();
     try {
@@ -2318,12 +2332,12 @@ function openNewProduct(nm) {
       if (mark) afterPhotoAdd(ref && ref.id); else showNote("«" + cap(n) + "» és a la llista, sense marcar.");
     } catch (e) { showNote(e && e.code === "quota_exceeded" ? "La llista és plena. Esborra productes que ja no feu servir." : "No s'ha pogut afegir el producte."); }
   };
-  bar.classList.remove("over");
-  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x),
+  if (!it) bar.classList.remove("over");
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it ? "Edita el producte" : "Producte nou"), x),
     lbl("Nom"), name, lbl("Línia de sota (opcional)"), note, lbl("Secció"), pick,
     lbl("On es compra (opcional)"), chips,
     lbl("Color de l'envàs (opcional)"), cols,
-    el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, "Afegeix i marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+    el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, it ? "Desa i marca unitats" : "Afegeix i marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, it ? "Desa" : "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   bar.hidden = false;
 }
 function addBox(name) {
