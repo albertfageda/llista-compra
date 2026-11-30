@@ -418,7 +418,9 @@ li.needed .name { font-weight: inherit; }
 .modes button { height: 36px !important; min-height: 0 !important; padding: 0 4px !important; }
 /* 30/11 (Albert): pestanyes amb icona (llista amb llapis / carro) en lloc de text */
 .modes button { display: flex; align-items: center; justify-content: center; }
-.modes button svg { width: 26px; height: 26px; }
+.modes button svg { width: 24px; height: 24px; flex: none; }
+.modes button { gap: 8px; flex-direction: row !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+.modes .mlb { font: 700 .95rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; }
 #q { height: 44px !important; border: 1px solid var(--line) !important; box-sizing: border-box; }
 #q:focus { border-color: var(--accent) !important; outline: none; }
 #qMic { width: 36px !important; height: 36px !important; border-radius: 50% !important; padding: 0 !important; }
@@ -823,8 +825,8 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
     <h1 class="sr">Llista de la compra</h1>
     <div class="row1">
       <div class="modes" role="group" aria-label="Mode">
-        <button id="modeHome" aria-pressed="true" aria-label="A casa" title="A casa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M4 11h7M4 16h4"/><path d="M12.5 20.5h2.5l6-6a1.77 1.77 0 0 0-2.5-2.5l-6 6v2.5z"/></svg></button>
-        <button id="modeShop" aria-pressed="false" aria-label="Al súper" title="Al súper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.7-7.3H6.2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg></button>
+        <button id="modeHome" aria-pressed="true" aria-label="Llista" title="Fes la llista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M4 11h7M4 16h4"/><path d="M12.5 20.5h2.5l6-6a1.77 1.77 0 0 0-2.5-2.5l-6 6v2.5z"/></svg><span class="mlb">Llista</span></button>
+        <button id="modeShop" aria-pressed="false" aria-label="Compra" title="Al súper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.7-7.3H6.2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg><span class="mlb">Compra</span></button>
       </div>
       <span class="sync" id="sync" title="Connectant…"><i></i><span id="syncText" class="sr">Connectant…</span></span>
     </div>
