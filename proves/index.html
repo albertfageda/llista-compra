@@ -773,6 +773,14 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .lpcolors .csw.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 #qtybar .qn .q0 { display: block; font: 400 .8rem var(--font-body); color: var(--muted); }
 #qtybar .qb[disabled] { opacity: .35; }
+.tkov { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.85); overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 56px 12px 24px; }
+.tkov img { width: 100%; max-width: 560px; height: auto; border-radius: 8px; background: #fff; }
+.tkov .lpx { position: fixed; top: 12px; right: 12px; background: #fff; }
+.tkov .tkmsg { color: #fff; }
+.trip .tacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.ttot { width: 7em; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: 600 1rem var(--font-body); background: var(--surface); color: inherit; }
+.tedit { display: flex; gap: 8px; align-items: center; }
+.askbox .linkbtn { display: block; margin: 4px 0; }
 .add .addbtns { flex: 1 1 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 8px; }
 .add .addbtns .btn { width: min(85%, 300px) !important; max-width: none !important; margin: 0 !important; white-space: nowrap; min-height: 44px; border-radius: 999px; justify-content: center; text-align: center; }
 body.lefty .add .addbtns { align-items: flex-start; }
@@ -834,6 +842,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
       
       
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="ticketGal" accept="image/*" hidden>
       <input type="file" id="prodFile" accept="image/*" capture="environment" hidden>
       <input type="file" id="prodGal" accept="image/*" multiple hidden>
       <button class="qcam" id="qCam" type="button" aria-label="Fes una foto al producte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -869,7 +878,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 <div class="menu" id="menu" role="dialog" aria-label="Menú" hidden></div>
 <button class="mic addfab" id="shopFab" aria-label="Afegir súper" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="askticket" id="askTicket" hidden>
-  <div class="askbox"><b>Fes una foto al tiquet</b><span>Així aprenc els preus d'aquest súper.</span><button class="btn" id="btnSkipTicket">Ometre</button></div>
+  <div class="askbox"><b>Fes una foto al tiquet</b><span>Així aprenc els preus d'aquest súper.</span><button class="linkbtn" id="btnTicketGal" type="button">o tria'n una foto o escaneig del mòbil</button><button class="btn" id="btnSkipTicket">Ometre</button></div>
 </div>
 <button class="mic cam" id="camFab" aria-label="Fes una foto al tiquet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 
@@ -1711,6 +1720,10 @@ function renderMenu() {
       const q = t.qty || {};
       w.append(el("details", { class: "trip" },
         el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.shop) + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null, el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
+        el("div", { class: "tacts" }, t.hasImg ? el("button", { class: "btn tview", onclick: () => showTicketImg(t.id) }, "🧾 Veure el tiquet") : null,
+          !state.readOnly ? el("button", { class: "btn tview", onclick: (e) => { const box = e.target.closest(".tacts"); if (box.querySelector(".tedit")) return;
+            const inp = el("input", { type: "text", inputmode: "decimal", class: "ttot", "aria-label": "Total correcte", value: typeof t.total === "number" ? String(t.total).replace(".", ",") : "" });
+            box.append(el("span", { class: "tedit" }, inp, el("button", { class: "btn primary", onclick: () => { const n = parseFloat(inp.value.replace(",", ".")); if (n > 0) db.collection("trips").doc(t.id).update({ total: Math.round(n * 100) / 100 }).catch(() => showNote("No s'ha pogut desar.")); } }, "Desa"))); inp.focus(); } }, "✎ Corregeix el total") : null),
         el("div", { class: "tl" }, ...(t.items || []).map((id) => el("div", {}, itemName(id) + (q[id] > 1 ? " ×" + q[id] : ""))).sort((a, b) => a.textContent.localeCompare(b.textContent, "ca")))));
     }
   } else {
@@ -1994,19 +2007,25 @@ async function readTicket(file) {
     const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
     cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
     blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || file;
+    /* 30/11 (Albert): es desa una còpia reduïda del tiquet (≤ ~650 KB) per poder-la veure a l'historial */
+    state.ticketImg = null;
+    const s2 = Math.min(1, 1000 / bmp.width, 2400 / bmp.height); const c2 = document.createElement("canvas"); c2.width = Math.round(bmp.width * s2); c2.height = Math.round(bmp.height * s2);
+    const g2 = c2.getContext("2d"); g2.fillStyle = "#fff"; g2.fillRect(0, 0, c2.width, c2.height); g2.drawImage(bmp, 0, 0, c2.width, c2.height);
+    for (const qq of [0.6, 0.5, 0.4, 0.3]) { const u = c2.toDataURL("image/jpeg", qq); if (u.length < 650000) { state.ticketImg = u; break; } }
   } catch (e) {}
   const names = state.items.map((it, i) => i + ": " + it.name).join("\n");
   const prompt = "Ets un lector de tiquets de supermercat (Catalunya). A la imatge hi ha un tiquet de compra.\n" +
     "1) Digues de quina botiga és (nom comercial, p. ex. Mercadona, Bonpreu, Consum, Aldi, Lidl, Tió, Esclat, Caprabo, Carrefour...).\n" +
     "2) Per a cada línia de producte, dona el text, la quantitat i el PREU PER UNITAT en euros (si hi ha 2 x 1,20 = 2,40, el preu per unitat és 1,20; si és a pes, el preu total de la línia).\n" +
+    "2b) Llegeix també el TOTAL A PAGAR imprès al tiquet (després de descomptes i ofertes), i per a cada línia l'import total de la línia (line).\n" +
     "3) Relaciona cada línia amb el producte equivalent d'aquesta llista de casa (pel número), o null si no hi ha cap producte equivalent. Les abreviatures del tiquet poden ser en castellà.\n\nLlista de casa:\n" + names +
-    '\n\nRespon NOMÉS amb JSON: {"shop":"...","lines":[{"text":"...","qty":1,"unit":1.23,"match":12}]}';
+    '\n\nRespon NOMÉS amb JSON: {"shop":"...","total":12.34,"lines":[{"text":"...","qty":1,"unit":1.23,"line":1.23,"match":12}]}';
   try {
     const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
     const lines = Array.isArray(r && r.lines) ? r.lines : [];
     const shopName = norm(r && r.shop || "");
     let shop = Object.keys(state.shops).find((k) => shopName && (norm(state.shops[k]).includes(shopName) || shopName.includes(norm(state.shops[k])))) || state.shop || "";
-    state.ticket = { shop, shopName: (r && r.shop) || "", lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "" })) };
+    state.ticket = { shop, shopName: (r && r.shop) || "", total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "" })) };
     renderTicket();
   } catch (e) {
     pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir el tiquet"), el("p", { class: "vhint" }, e && e.code === "not_granted" ? "Cal permetre que l'app faci servir Claude per llegir-lo." : e && e.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : e && e.code === "not_enabled" ? "La lectura de tiquets encara no està activada (Firebase → AI Logic)." : "Prova amb una foto més nítida i amb tot el tiquet dins."),
@@ -2019,7 +2038,11 @@ function renderTicket() {
   const sel = el("select", { "aria-label": "Botiga" }, el("option", { value: "" }, "Tria la botiga…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === t.shop) o.selected = true; return o; }));
   sel.onchange = () => { t.shop = sel.value; };
   const matched = t.lines.filter((l) => l.id).length;
-  pnl.append(el("h4", {}, "Preus del tiquet"), el("label", { class: "vhint catrow" }, "Botiga: ", sel), el("p", { class: "vhint" }, matched + " de " + t.lines.length + " línies relacionades amb la llista. Revisa-les i corregeix el que calgui."));
+  /* 30/11 (Albert): el total és el TOTAL imprès al tiquet (no la suma calculada), i es pot corregir abans de desar */
+  if (t.total == null) t.total = Math.round(t.lines.reduce((x, l) => x + (l.line || l.eur * (l.qty || 1)), 0) * 100) / 100;
+  const tot = el("input", { type: "text", inputmode: "decimal", value: String(t.total).replace(".", ","), "aria-label": "Total del tiquet", class: "ttot" });
+  tot.oninput = () => { const v = parseFloat(tot.value.replace(",", ".")); if (v > 0) t.total = Math.round(v * 100) / 100; };
+  pnl.append(el("h4", {}, "Preus del tiquet"), el("label", { class: "vhint catrow" }, "Botiga: ", sel), el("label", { class: "vhint catrow" }, "Total del tiquet (€): ", tot), el("p", { class: "vhint" }, matched + " de " + t.lines.length + " línies relacionades amb la llista. Revisa-les i corregeix el que calgui."));
   const ul = el("div", { class: "tlines" });
   const sorted = [...state.items].sort((a, b) => a.name.localeCompare(b.name, "ca"));
   t.lines.forEach((l) => {
@@ -2031,13 +2054,23 @@ function renderTicket() {
     el("button", { class: "btn primary", onclick: saveTicket }, "Desa els preus"),
     el("button", { class: "btn", onclick: () => { state.ticket = null; renderTicket(); } }, "Cancel·la")));
 }
+/* 30/11 (Albert): visor de la foto del tiquet desada (col·lecció tickets/{idCompra}) */
+async function showTicketImg(id) {
+  const ov = el("div", { class: "tkov", role: "dialog", "aria-label": "Tiquet", onclick: () => ov.remove() }, el("button", { class: "lpx", "aria-label": "Tanca" }, "✕"), el("p", { class: "tkmsg" }, "Carregant el tiquet…"));
+  document.body.append(ov);
+  try { const d = await db.collection("tickets").doc(id).get(); const v = d && (typeof d.data === "function" ? d.data() : null);
+    if (v && v.img) ov.replaceChildren(ov.firstChild, el("img", { src: v.img, alt: "Foto del tiquet" })); else ov.lastChild.textContent = "No s'ha trobat la foto.";
+  } catch (e) { ov.lastChild.textContent = "No s'ha pogut carregar la foto."; }
+}
 async function saveTicket() {
   const t = state.ticket; if (!t.shop) { showNote("Tria de quina botiga és el tiquet."); return; }
   const today = new Date().toISOString().slice(0, 10);
   const p = Object.assign({}, state.prices[t.shop] || {}); let n = 0;
   for (const l of t.lines) if (l.id) { p[l.id] = { eur: l.eur, at: today }; n++; }
-  const total = Math.round(t.lines.reduce((x, l) => x + l.eur * (l.qty || 1), 0) * 100) / 100;
-  if (state.lastTrip) db.collection("trips").doc(state.lastTrip).update({ total, ticketShop: t.shop, prices: Object.fromEntries(t.lines.filter((l) => l.id).map((l) => [l.id, l.eur])) }).catch(() => {});
+  const total = typeof t.total === "number" && t.total > 0 ? t.total : Math.round(t.lines.reduce((x, l) => x + (l.line || l.eur * (l.qty || 1)), 0) * 100) / 100;
+  const img = state.ticketImg; state.ticketImg = null;
+  if (state.lastTrip) db.collection("trips").doc(state.lastTrip).update(Object.assign({ total, ticketShop: t.shop, prices: Object.fromEntries(t.lines.filter((l) => l.id).map((l) => [l.id, l.eur])) }, img ? { hasImg: true } : {})).catch(() => {});
+  if (img) { const d = { img, at: new Date().toISOString(), shop: t.shop, trip: state.lastTrip || null }; (state.lastTrip ? db.collection("tickets").doc(state.lastTrip).set(d) : db.collection("tickets").add(d)).catch(() => showNote("No s'ha pogut desar la foto del tiquet.")); }
   state.prices[t.shop] = p; state.ticket = null;
   const pnl = $("tpanel"); pnl.replaceChildren(el("h4", {}, "Preus desats"), el("p", { class: "vhint" }, n + " preus de " + (state.shops[t.shop] || t.shop) + " guardats. Quan triïs botiga, veuràs quant et costaria la llista a cada súper."), el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "D'acord")));
   try { await db.collection("prices").doc(t.shop).set({ p }); } catch (e) { showNote("No s'han pogut desar els preus."); }
@@ -2166,6 +2199,9 @@ function renderPhoto() {
   bar.hidden = false;
 }
 $("ticketFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readTicket(f); };
+/* 30/11 (Albert): el tiquet també es pot triar de la galeria (foto feta abans o escaneig) */
+$("btnTicketGal").onclick = () => { state.askTicket = false; renderAsk(); $("ticketGal").click(); };
+$("ticketGal").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readTicket(f); };
 (async () => { try { const s = window.claude ? await window.claude.use("sample") : null; if (!s) return; const lim = await s.limits().catch(() => null); if (!lim || !lim.images) return; sampleFn = s; render(); } catch (e) {} })();
 function routeBox() {
   const name = state.shop ? (state.shops[state.shop] || state.shop) : "qualsevol botiga";

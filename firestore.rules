@@ -35,6 +35,10 @@ service cloud.firestore {
       allow read, write: if isMember();
     }
     // L'historial de compres només el pot esborrar l'administrador.
+    match /tickets/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
     match /trips/{id} {
       allow read, create, update: if isMember();
       allow delete: if isAdmin();
