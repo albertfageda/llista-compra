@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1040",
+   "at": "2026-11-30T09:27+00:00",
+   "desc": "El puntet de color de l'envàs passa a ser un quadradet de l'alçada de la majúscula; es pot triar el color a Edita."
+  },
+  {
    "id": "20261130-1025",
    "at": "2026-11-30T09:24+00:00",
    "desc": "Amb filtre actiu, el botó del filtre porta una creueta per treure'l d'un toc; en refrescar, l'app es queda a la mateixa pantalla."

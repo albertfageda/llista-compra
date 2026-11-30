@@ -310,7 +310,8 @@ body.fs1 .it .shp { font-size: 0; width: 7px; height: 7px; padding: 0; backgroun
 .it.nobox .b { border-style: dashed; }
 /* Negreta i punt de color de l'Excel (el color de l'envoltori) */
 .it.bold .n, li.bold .name { font-weight: 700; }
-.pdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; box-shadow: 0 0 0 1px hsl(0 0% 50% / .45); flex: none; }
+/* 30/11 (Albert): quadradet de color de l'envàs, de l'alçada de la majúscula del nom */
+.pdot { display: inline-block; width: .72em; height: .72em; border-radius: 2px; margin-right: .3em; vertical-align: 0; box-shadow: inset 0 0 0 1px hsl(0 0% 0% / .18); flex: none; }
 /* Marcat inconfusible a qualsevol família: casella plena fosca amb creu blanca i fila clara amb vora */
 .it.on { background: var(--surface); box-shadow: inset 0 0 0 2px var(--fg); font-weight: 700; }
 .it.on .b, .blk.hue .it.on .b { background: var(--fg); border-color: var(--fg); color: #fff; }
@@ -512,7 +513,7 @@ li.needed .name { font-weight: inherit; }
 #print li.b { font-weight: 700; }
 #print .bx { flex: none; width: 2.4mm; height: 2.4mm; border: .25mm solid hsl(var(--h) var(--cs) 30%); border-radius: .4mm; background: #fff; font-size: 5.5pt; line-height: 2.2mm; text-align: center; font-weight: 700; }
 #print li.on .bx { background: #1b241f; color: #fff; border-color: #1b241f; }
-#print .dt { flex: none; width: 1.7mm; height: 1.7mm; border-radius: 50%; display: inline-block; }
+#print .dt { flex: none; width: .72em; height: .72em; border-radius: 1px; display: inline-block; }
 #print em { font-style: normal; color: #c8402e; font-weight: 700; }
 @page { size: A4 landscape; margin: 7mm 7mm 6mm; }
 @media print {
@@ -760,6 +761,10 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .summary .cnt .fpill .fpo { width: 36px; height: 36px; color: #fff; }
 .summary .cnt .fpill .fpo .sico { width: 36px; height: 36px; margin: 0; background: none; color: #fff; }
 .summary .cnt .fpill .fpx { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--accent); font: 800 .95rem/1 var(--font-body); }
+.lpcolors { display: flex; flex-wrap: wrap; gap: 8px; }
+.lpcolors .csw { width: 34px; height: 34px; border-radius: 8px; border: 0; box-shadow: inset 0 0 0 1px hsl(0 0% 0% / .2); cursor: pointer; padding: 0; }
+.lpcolors .csw.none { background: var(--surface); color: var(--muted); font: 700 .9rem var(--font-body); }
+.lpcolors .csw.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -880,6 +885,7 @@ const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛
 function hueOf(cat) { const g = GROUP_OF[cat]; if (g) return g.h; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 function hueStyle(cat) { const g = GROUP_OF[cat]; return "--h:" + hueOf(cat) + ";--cs:" + (g ? g.s : 25) + "%"; }
 function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" }, CAT_ICONS[cat] || "🛒"); }
+const PACK_COLORS = [["#FF0000", "vermell"], ["#D99694", "rosa"], ["#8a6fbf", "lila"], ["#1E6FD9", "blau"], ["#00B050", "verd"], ["#FFC000", "groc"], ["#F28C28", "taronja"], ["#8B5A2B", "marró"], ["#632523", "granat"], ["#F4E380", "crema"], ["#000000", "negre"]];
 function pdot(it) { return it.dotColor ? el("span", { class: "pdot", style: "background:" + it.dotColor, "aria-hidden": "true" }) : null; }
 function forShop(i) { return !state.shop || !Array.isArray(i.shops) || !i.shops.length || i.shops.includes(state.shop); }
 function renderChips() {
@@ -1132,8 +1138,11 @@ function renderLp() {
     const cur = Array.isArray(it.shops) ? it.shops.slice() : [];
     const shopBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "On es compra:"),
       el("div", { class: "lpshopchips" }, ...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; })));
-    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Edita el producte"), x), name, note, sel, shopBox,
-      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); const patch = { name: n, cat: sel.value }; const nt = note.value.trim(); if (nt !== (it.note || "")) patch.note = nt; const old = Array.isArray(it.shops) ? it.shops : []; if (cur.length !== old.length || cur.some((k) => !old.includes(k))) patch.shops = cur; await write(it.id, patch); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+    let col = it.dotColor || "";
+    const colBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "Color de l'envàs (per reconèixer-lo d'un cop d'ull):"),
+      el("div", { class: "lpcolors" }, ...[""].concat(PACK_COLORS.map((c) => c[0])).map((c) => { const b = el("button", { type: "button", class: "csw" + (c.toLowerCase() === col.toLowerCase() ? " on" : "") + (c ? "" : " none"), style: c ? "background:" + c : "", "aria-label": c ? "Color " + PACK_COLORS.find((k) => k[0] === c)[1] : "Sense color", onclick: () => { col = c; b.parentNode.querySelectorAll(".csw").forEach((k) => k.classList.toggle("on", k === b)); } }, c ? "" : "✕"); return b; })));
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Edita el producte"), x), name, note, sel, shopBox, colBox,
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); const patch = { name: n, cat: sel.value }; const nt = note.value.trim(); if (nt !== (it.note || "")) patch.note = nt; const old = Array.isArray(it.shops) ? it.shops : []; if (cur.length !== old.length || cur.some((k) => !old.includes(k))) patch.shops = cur; if (col !== (it.dotColor || "")) patch.dotColor = col; await write(it.id, patch); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
     setTimeout(() => name.focus(), 50);
   } else if (L.step === "shop") {
     const cur = Array.isArray(it.shops) ? it.shops.slice() : [];
@@ -1704,6 +1713,16 @@ async function migrateV3() {
   } catch (e) {}
   migBusy = false;
   if (state.cfg) { state.cfg.mig = Math.max(state.cfg.mig || 0, 3); migrateV4(); }
+}
+/* 30/11 (Albert), NOMÉS A PROVES: tornar a posar el color a les llets (desnatada = rosa, sencera Asturiana = vermell). Un sol cop; no toca les que ja tenen color. */
+async function milkDots() {
+  try {
+    const jobs = [];
+    for (const i of state.items) { if (!/^llet\b/i.test(i.name || "") || i.dotColor) continue; const t = (i.name + " " + (i.note || "")).toLowerCase();
+      const c = /desnatada/.test(t) && !/semi/.test(t) ? "#D99694" : /asturiana|sencera/.test(t) ? "#FF0000" : ""; if (c) jobs.push(db.collection("items").doc(i.id).update({ dotColor: c })); }
+    jobs.push(db.doc("config/main").update({ milkDots: true }));
+    await Promise.all(jobs);
+  } catch (e) {}
 }
 /* V4: família «Carn» amb els productes més típics (sense duplicar els que ja existeixin). */
 const MEAT = ["Pit de pollastre", "Cuixes de pollastre", "Ales de pollastre", "Pollastre sencer", "Carn picada", "Hamburgueses", "Mandonguilles", "Bistecs de vedella", "Filets de vedella", "Llom de porc", "Costelles de porc", "Botifarra", "Salsitxes", "Gall dindi (filets)", "Conill", "Costelles de xai"];
@@ -2612,6 +2631,7 @@ render();
     state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     state.loaded = true;
     if (!snap.metadata.fromCache) { clearTimeout(timer); setSync("live", "En directe"); setTimeout(migrateV2, 1500); }
+    if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && !state.cfg.milkDots) { state.cfg.milkDots = true; setTimeout(milkDots, 2000); }
     render();
     if (uiRestore) { const u = uiRestore; uiRestore = null;
       if (u.m) { openPanel(u.m); setTimeout(() => { $("menu").scrollTop = u.ms || 0; }, 50); }
