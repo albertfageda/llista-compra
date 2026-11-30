@@ -789,6 +789,10 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 .lpshopchips .shopnewrow { display: flex; gap: 6px; align-items: center; flex: 1 1 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .lpshopchips .shopnewrow .chip { flex: none; }
 .lpshopchips .shopnew { flex: 1; min-width: 0; height: 36px !important; padding: 0 12px !important; }
+/* + rodó (súpers i colors): circumferència perfecta */
+.lpsheet .addround { position: relative; flex: none; width: 36px !important; height: 36px !important; min-width: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1.5px solid var(--accent) !important; background: var(--surface); color: var(--accent); display: inline-grid; place-items: center; font: 700 1.3rem/1 var(--font-body); cursor: pointer; box-sizing: border-box; align-self: center; }
+.lpsheet .lpcolors .addround { margin-left: 0; }
+.lpsheet .addround .cpick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1019,11 +1023,24 @@ async function addShop(name) {
   return k;
 }
 /* 30/11 (Albert): xips «On es compra» amb un botó + per afegir un súper que no hi és */
+/* 30/11 (Albert): colors de l'envàs + botó rodó «+» per triar qualsevol altre color */
+function colorPicker(cur, onPick) {
+  cur = cur || ""; const box = el("div", { class: "lpcolors" });
+  const sel = (b, c) => { onPick(c); box.querySelectorAll(".csw").forEach((k) => k.classList.toggle("on", k === b)); };
+  const sw = (c) => { const known = PACK_COLORS.find((k) => k[0].toLowerCase() === c.toLowerCase()); const b = el("button", { type: "button", class: "csw" + (c.toLowerCase() === cur.toLowerCase() ? " on" : "") + (c ? "" : " none"), style: c ? "background:" + c : "", "aria-label": c ? "Color " + (known ? known[1] : c) : "Sense color" }, c ? "" : "✕"); b.onclick = () => sel(b, c); return b; };
+  const list = [""].concat(PACK_COLORS.map((c) => c[0]));
+  if (cur && !list.some((c) => c.toLowerCase() === cur.toLowerCase())) list.push(cur);
+  const inp = el("input", { type: "color", class: "cpick", value: /^#[0-9a-f]{6}$/i.test(cur) ? cur : "#3a86ff", "aria-label": "Tria un altre color" });
+  const plus = el("label", { class: "addround", title: "Un altre color" }, "+", inp);
+  inp.onchange = () => { const c = inp.value; let b = [...box.querySelectorAll(".csw")].find((k) => k.style.background && k.getAttribute("aria-label") === "Color " + c); if (!b) { b = sw(c); plus.before(b); } sel(b, c); };
+  box.append(...list.map(sw), plus);
+  return box;
+}
 function shopChips(cur) {
   const box = el("div", { class: "lpshopchips" });
   const draw = () => {
     box.replaceChildren(...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; }),
-      el("button", { type: "button", class: "chip addshop", "aria-label": "Afegeix un súper que no hi és", onclick: () => {
+      el("button", { type: "button", class: "addround", "aria-label": "Afegeix un súper que no hi és", onclick: () => {
         const inp = el("input", { type: "text", class: "shopnew", placeholder: "Nom del súper", "aria-label": "Nom del súper nou" });
         const ok = async () => { const v = inp.value.trim(); if (!v) { draw(); return; } const k = await addShop(v); if (k && !cur.includes(k)) cur.push(k); draw(); };
         inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
@@ -1182,7 +1199,7 @@ function renderLp() {
     const shopBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "On es compra:"), shopChips(cur));
     let col = it.dotColor || "";
     const colBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "Color de l'envàs (per reconèixer-lo d'un cop d'ull):"),
-      el("div", { class: "lpcolors" }, ...[""].concat(PACK_COLORS.map((c) => c[0])).map((c) => { const b = el("button", { type: "button", class: "csw" + (c.toLowerCase() === col.toLowerCase() ? " on" : "") + (c ? "" : " none"), style: c ? "background:" + c : "", "aria-label": c ? "Color " + PACK_COLORS.find((k) => k[0] === c)[1] : "Sense color", onclick: () => { col = c; b.parentNode.querySelectorAll(".csw").forEach((k) => k.classList.toggle("on", k === b)); } }, c ? "" : "✕"); return b; })));
+      colorPicker(col, (c) => { col = c; }));
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Edita el producte"), x), name, note, sel, shopBox, colBox,
       el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); const patch = { name: n, cat: sel.value }; const nt = note.value.trim(); if (nt !== (it.note || "")) patch.note = nt; const old = Array.isArray(it.shops) ? it.shops : []; if (cur.length !== old.length || cur.some((k) => !old.includes(k))) patch.shops = cur; if (col !== (it.dotColor || "")) patch.dotColor = col; await write(it.id, patch); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
     setTimeout(() => name.focus(), 50);
@@ -2286,7 +2303,7 @@ function openNewProduct(nm) {
   const cur = [];
   const chips = shopChips(cur);
   let col = "";
-  const cols = el("div", { class: "lpcolors" }, ...[""].concat(PACK_COLORS.map((c) => c[0])).map((c) => { const b = el("button", { type: "button", class: "csw" + (c ? "" : " none on"), style: c ? "background:" + c : "", "aria-label": c ? "Color " + PACK_COLORS.find((k) => k[0] === c)[1] : "Sense color", onclick: () => { col = c; cols.querySelectorAll(".csw").forEach((k) => k.classList.toggle("on", k === b)); } }, c ? "" : "✕"); return b; }));
+  const cols = colorPicker("", (c) => { col = c; });
   const go = async (mark) => {
     const n = name.value.trim(); if (!n) { name.focus(); return; }
     closeLp();
