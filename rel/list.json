@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1735",
+   "at": "2026-11-30T16:29+00:00",
+   "desc": "Pestanyes de dalt amb icones: llista amb llapis (A casa) i carro (Al súper)."
+  },
+  {
    "id": "20261130-1515",
    "at": "2026-11-30T14:14+00:00",
    "desc": "La foto de producte també apunta les mides (p. ex. bosses 30 l · 55×60 cm)."
