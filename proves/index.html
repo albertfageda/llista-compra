@@ -307,7 +307,8 @@ body.fs1 .it .shp { font-size: 0; width: 7px; height: 7px; padding: 0; backgroun
 .it .s { flex: none; margin-left: auto; font: 700 0.62rem var(--font-body); color: var(--accent); }
 .it.on { background: var(--cross-soft); font-weight: 600; }
 .it.on .b { border-color: var(--cross); }
-.it.nobox .b { border-style: dashed; }
+/* 30/11 (Albert): la marca «sense casella» de l'Excel ja no es mostra (cercle discontinu); el camp es manté a les dades */
+.it.nobox .b { border-style: solid; }
 /* Negreta i punt de color de l'Excel (el color de l'envoltori) */
 .it.bold .n, li.bold .name { font-weight: 700; }
 /* 30/11 (Albert): quadradet de color de l'envàs, de l'alçada de la majúscula del nom */
