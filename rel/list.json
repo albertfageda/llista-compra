@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1425",
+   "at": "2026-11-30T13:07+00:00",
+   "desc": "A «Al súper», el botó ⋯ (o mantenir premut) d'un producte permet treure'l de la llista, canviar-ne les unitats o editar-lo."
+  },
+  {
    "id": "20261130-1420",
    "at": "2026-11-30T12:57+00:00",
    "desc": "Bosses d'escombraries dins de Neteja; icona de sabó en blau per a Neteja; «Passa a l'app real» treu les seccions que queden buides."

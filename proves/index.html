@@ -1173,7 +1173,7 @@ function renderQty() {
 const lp = { t: null, x: 0, y: 0, fired: false };
 function lpCancel() { clearTimeout(lp.t); lp.t = null; }
 $("list").addEventListener("pointerdown", (e) => {
-  const b = e.target.closest("[data-id]"); if (!b || state.readOnly || state.mode !== "home") return;
+  const b = e.target.closest("[data-id]"); if (!b || state.readOnly) return; /* 30/11 (Albert): també a «Al súper» */
   lp.x = e.clientX; lp.y = e.clientY; lp.fired = false; lpCancel();
   lp.t = setTimeout(() => { lp.fired = true; lp.t = null; if (navigator.vibrate) try { navigator.vibrate(25); } catch (er) {} openLp(b.getAttribute("data-id")); }, 550);
 });
@@ -1181,7 +1181,7 @@ $("list").addEventListener("pointermove", (e) => { if (lp.t && (Math.abs(e.clien
 for (const ev of ["pointerup", "pointercancel", "pointerleave"]) $("list").addEventListener(ev, lpCancel);
 $("list").addEventListener("click", (e) => { if (lp.fired) { lp.fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-id]")) e.preventDefault(); });
-function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
+function openLp(id) { closeQty(); state.lp = { id, step: state.mode === "shop" ? "smenu" : "menu" }; if (state.mode === "shop") $("lpsheet").classList.add("over"); renderLp(); }
 function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; $("lpsheet").classList.remove("over"); }
 function shopShort(k) { const n = String(state.shops[k] || k).replace(/^(La|El|Els|Les)\s+/i, ""); return n.length <= 7 ? n : n.slice(0, 5) + "."; }
 const TICK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
@@ -1238,6 +1238,14 @@ function renderLp() {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Esborrar «" + it.name + "»?"), x),
       el("p", { class: "lpmsg" }, "S'esborra del tot de la llista, no només es desmarca. No es podrà recuperar."),
       el("div", { class: "lpbtns" }, el("button", { class: "btn danger solid", onclick: async () => { closeLp(); try { await db.collection("items").doc(it.id).delete(); } catch (e) { showNote("No s'ha pogut esborrar."); } } }, "Sí, esborra"), el("button", { class: "btn", onclick: closeLp }, "No")));
+  } else if (L.step === "smenu") {
+    /* 30/11 (Albert): des d'«Al súper» es pot treure un producte de la llista (p. ex. ja en tenies) o canviar-ne les unitats */
+    const q = fmtQty(it);
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.name + (q ? " · " + q : "")), x),
+      el("div", { class: "lpcol" },
+        el("button", { class: "btn danger", onclick: async () => { closeLp(); render(); await write(it.id, { needed: false, bought: false, qty: null, unit: null }); showNote("«" + it.name + "» tret de la llista."); setTimeout(() => showNote(""), 3500); } }, "Treu de la llista"),
+        el("button", { class: "btn", onclick: () => { L.step = "edit"; renderLp(); } }, "Edita el producte"),
+        el("button", { class: "btn primary", onclick: () => { closeLp(); openQty(it.id, undefined, true); } }, "Canvia les unitats")));
   } else {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.name), x),
       el("div", { class: "lpbtns" }, el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "Esborra del tot"), el("button", { class: "btn primary", onclick: () => { L.step = "edit"; renderLp(); } }, "Edita")));
@@ -2307,7 +2315,7 @@ function renderShopPlan(pool, list, searching) {
       ck, el("span", { class: "pt" }, el("span", { class: "pnm" }, it.name, fmtQty(it) ? el("span", { class: "pq" }, " " + fmtQty(it)) : null),
         it.note ? el("span", { class: "pnote" }, it.note) : null, also.length ? el("span", { class: "palso" }, "També a " + also.map(shopName).join(", ")) : null));
     const wrap = el("div", { class: "prw" + (it.bought ? " done" : "") }, b);
-    if (!state.readOnly) wrap.append(el("button", { class: "pmore", "aria-label": "Edita " + it.name, onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
+    if (!state.readOnly) wrap.append(el("button", { class: "pmore", "aria-label": "Opcions de " + it.name, onclick: () => { state.lp = { id: it.id, step: "smenu" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
     return wrap;
   };
   const card = (k) => {
@@ -2353,7 +2361,7 @@ function itemRow(it) {
     null);
   const li = el("li", { class: cls }, row);
   if (!shop && !state.readOnly && it.needed) li.append(el("button", { class: "qbtn", "aria-label": "Quantitat de " + it.name, onclick: () => openQty(it.id) }, "×" + (it.qty || 1)));
-  if (shop && !state.readOnly && Object.keys(state.shops).length) li.append(el("button", { class: "edit", "aria-label": "Edita " + it.name + " (súpers, nom...)", onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
+  if (shop && !state.readOnly && Object.keys(state.shops).length) li.append(el("button", { class: "edit", "aria-label": "Opcions de " + it.name, onclick: () => { state.lp = { id: it.id, step: "smenu" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
   if (!shop && !state.readOnly) {
     li.append(el("button", { class: "edit", "aria-label": "Edita " + it.name, onclick: () => { state.editing = state.editing === it.id ? null : it.id; state.delAsk = null; render(); } }, "⋯"));
   }
