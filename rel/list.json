@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1200",
+   "at": "2026-11-30T10:21+00:00",
+   "desc": "Botons «Afegeix a la llista» i «Marca unitats»."
+  },
+  {
    "id": "20261130-1155",
    "at": "2026-11-30T10:19+00:00",
    "desc": "«+ Afegeix … com a producte nou» obre el quadre «Producte nou» (nom, línia de sota, secció, súpers, color) amb «Afegeix» i «Unitats»."
