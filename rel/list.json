@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-0950",
+   "at": "2026-11-30T08:38+00:00",
+   "desc": "La fletxa enrere del mòbil tanca primer el que tinguis obert i, a la pantalla principal, cal prémer-la dos cops per sortir. Pestanyes del filtre «Per família» i «Per súper»."
+  },
+  {
    "id": "20261130-0935",
    "at": "2026-11-30T08:31+00:00",
    "desc": "El filtre marca la família o el súper triat amb una píndola verda plena (sense tic), a més de tot l'anterior."

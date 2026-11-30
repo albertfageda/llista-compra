@@ -1078,7 +1078,7 @@ function renderFam() {
   const bar = $("lpsheet");
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
   const tab = state.lp.tab || "fam";
-  const tabs = el("div", { class: "ftabs" }, ...[["fam", "Família"], ["shop", "Súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
+  const tabs = el("div", { class: "ftabs" }, ...[["fam", "Per família"], ["shop", "Per súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
     (k === "fam" ? state.famFilter : state.shopFilter) ? el("span", { class: "fdot" }) : null)));
   const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)));
   const done = () => { closeLp(); render(); window.scrollTo(0, 0); };
@@ -2499,6 +2499,30 @@ $("btnShare").onclick = async () => {
 /* Desplegable del ☰: vista, compartir, imprimir, PDF i el menú d'historial/estadístiques/accés */
 function openPanel(k) { closeDd(); state.menu = k; state.resetAsk = false; renderMenu(); }
 function closeDd() { $("dd").hidden = true; $("btnMenu").setAttribute("aria-expanded", "false"); }
+/* 30/11 (Albert): fletxa enrere del mòbil. Primer tanca el que hi hagi obert (menú, fitxes, diàlegs, cerca),
+   després torna d'«Al súper» a «A casa», i a la pantalla principal demana prémer-la dues vegades per sortir. */
+function backStep() {
+  if (!$("dd").hidden) { closeDd(); return true; }
+  if (state.lp) { closeLp(); render(); return true; }
+  if (state.menu) { state.menu = null; renderMenu(); return true; }
+  if (!$("qtybar").hidden) { closeQty(); render(); return true; }
+  if (state.confirmClose || state.unmarkAsk || state.clearAsk) { state.confirmClose = false; state.unmarkAsk = false; state.clearAsk = false; render(); return true; }
+  if (state.q) { state.q = ""; $("q").value = ""; render(); return true; }
+  if (state.mode === "shop") { $("modeHome").click(); return true; }
+  return false;
+}
+(function () {
+  try { history.replaceState({ llista: 0 }, ""); history.pushState({ llista: 1 }, ""); } catch (e) { return; }
+  let armed = 0, leaving = false;
+  window.addEventListener("popstate", () => {
+    if (leaving) return;
+    if (backStep()) { history.pushState({ llista: 1 }, ""); return; }
+    if (Date.now() - armed < 3000) { leaving = true; showNote(""); history.back(); return; }
+    armed = Date.now(); showNote("Prem enrere un altre cop per sortir.");
+    setTimeout(() => { if ($("note").textContent === "Prem enrere un altre cop per sortir.") showNote(""); }, 3000);
+    history.pushState({ llista: 1 }, "");
+  });
+})();
 const DDI = {
   fromreal: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   toreal: '<path d="M12 20V9M7 14l5-5 5 5"/><path d="M5 4h14"/>',
