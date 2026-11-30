@@ -765,6 +765,8 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .lpcolors .csw { width: 34px; height: 34px; border-radius: 8px; border: 0; box-shadow: inset 0 0 0 1px hsl(0 0% 0% / .2); cursor: pointer; padding: 0; }
 .lpcolors .csw.none { background: var(--surface); color: var(--muted); font: 700 .9rem var(--font-body); }
 .lpcolors .csw.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+#qtybar .qn .q0 { display: block; font: 400 .8rem var(--font-body); color: var(--muted); }
+#qtybar .qb[disabled] { opacity: .35; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1078,9 +1080,10 @@ function renderQty() {
   if (!it || state.readOnly) { bar.hidden = true; return; }
   clearTimeout(qtyTimer); qtyTimer = setTimeout(closeQty, 4000);
   const d = state.qd, q = d.q;
-  const set = (nq) => { nq = Math.max(1, nq); d.q = nq; renderQty(); clearTimeout(qtyWrite); const id = it.id; qtyWrite = setTimeout(() => write(id, { qty: nq }), 350); };
-  bar.replaceChildren(el("span", { class: "qn" }, it.name), el("div", { class: "qc" },
-    el("button", { class: "qb", "aria-label": "Menys", onclick: () => set(q - 1) }, "−"), el("b", {}, String(q)),
+  /* 30/11 (Albert): es pot baixar a 0 → el producte queda a la llista però sense marcar (sense creu) */
+  const set = (nq) => { nq = Math.max(0, nq); d.q = nq; renderQty(); clearTimeout(qtyWrite); const id = it.id; qtyWrite = setTimeout(() => write(id, nq === 0 ? { needed: false, bought: false, qty: null, unit: null } : { qty: nq, needed: true }), 350); };
+  bar.replaceChildren(el("span", { class: "qn" }, it.name, q === 0 ? el("small", { class: "q0" }, "sense marcar") : null), el("div", { class: "qc" },
+    el("button", { class: "qb", "aria-label": "Menys", disabled: q === 0 ? "" : null, onclick: () => set(q - 1) }, "−"), el("b", {}, String(q)),
     el("button", { class: "qb", "aria-label": "Més", onclick: () => set(q + 1) }, "+")),
     el("button", { class: "qok", "aria-label": "Fet", onclick: closeQty }, "✓"));
   bar.hidden = false;

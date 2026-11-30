@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1050",
+   "at": "2026-11-30T09:42+00:00",
+   "desc": "Selector d'unitats: es pot baixar a 0 per deixar el producte a la llista sense marcar."
+  },
+  {
    "id": "20261130-1040",
    "at": "2026-11-30T09:27+00:00",
    "desc": "El puntet de color de l'envàs passa a ser un quadradet de l'alçada de la majúscula; es pot triar el color a Edita."
