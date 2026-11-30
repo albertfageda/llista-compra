@@ -740,6 +740,11 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .relrow .trn small { color: var(--muted); font-size: .85rem; }
 .relrow .btn { flex: none; }
 .relrow .relask { display: flex; gap: 6px; flex: none; }
+/* 30/11 (Albert): la família o súper triat al filtre, en píndola verda plena (sense tic) */
+.lpsheet .famr { padding: 4px 12px 4px 4px; }
+.lpsheet .famr.on { background: var(--accent); color: #fff; border-radius: 999px; border-bottom-color: transparent; font-weight: 700; }
+.lpsheet .famr.on .fc { color: #fff; font-weight: 700; }
+.lpsheet .famr.on .cic { color: var(--fg); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1075,7 +1080,7 @@ function renderFam() {
   const tab = state.lp.tab || "fam";
   const tabs = el("div", { class: "ftabs" }, ...[["fam", "Família"], ["shop", "Súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
     (k === "fam" ? state.famFilter : state.shopFilter) ? el("span", { class: "fdot" }) : null)));
-  const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)), tickEl(on));
+  const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)));
   const done = () => { closeLp(); render(); window.scrollTo(0, 0); };
   let list;
   if (tab === "fam") {

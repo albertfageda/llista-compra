@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-0935",
+   "at": "2026-11-30T08:31+00:00",
+   "desc": "El filtre marca la família o el súper triat amb una píndola verda plena (sense tic), a més de tot l'anterior."
+  },
+  {
    "id": "20261130-0840",
    "at": "2026-11-30T07:34+00:00",
    "desc": "Total de productes al filtre «Tots»; botons «Copia de l'app real» i «Passa el disseny a l'app real» (només administrador)."
