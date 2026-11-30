@@ -1045,7 +1045,7 @@ function shopChips(cur) {
     box.replaceChildren(...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; }),
       el("button", { type: "button", class: "addround", "aria-label": "Afegeix un súper que no hi és", onclick: () => {
         const inp = el("input", { type: "text", class: "shopnew", placeholder: "Nom del súper", "aria-label": "Nom del súper nou" });
-        const ok = async () => { const v = inp.value.trim(); if (!v) { draw(); return; } const k = await addShop(v); if (k && !cur.includes(k)) cur.push(k); draw(); };
+        const ok = async () => { const v = inp.value.trim(); if (!v) { draw(); return; } const k = addShopNamed(v); if (k && !cur.includes(k)) cur.push(k); draw(); };
         inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
         const row = el("span", { class: "shopnewrow" }, inp, el("button", { type: "button", class: "chip on", onclick: ok }, "Afegeix"), el("button", { type: "button", class: "chip", "aria-label": "Cancel·la", onclick: draw }, "✕"));
         box.lastChild.replaceWith(row); setTimeout(() => inp.focus(), 30);
@@ -1064,7 +1064,7 @@ async function saveShops(shops, off) {
 }
 function addShopNamed(name) {
   name = cap((name || "").trim()); if (!name) return;
-  if (Object.values(state.shops).some((v) => norm(v) === norm(name))) { showNote("«" + name + "» ja hi és."); return; }
+  const had = Object.keys(state.shops).find((x) => norm(state.shops[x]) === norm(name)); if (had) { showNote("«" + name + "» ja hi és."); return had; }
   const off = Object.assign({}, state.cfg.shopsOff || {});
   let k = Object.keys(off).find((x) => norm(off[x]) === norm(name));
   if (k) delete off[k];
@@ -1074,6 +1074,7 @@ function addShopNamed(name) {
     if (state.shops[k] || off[k]) k = base + (Date.now() % 1000);
   }
   saveShops(Object.assign({}, state.shops, { [k]: name }), off);
+  return k;
 }
 function renderShopsPanel(w) {
   const keys = Object.keys(state.shops).sort((a, b) => state.shops[a].localeCompare(state.shops[b], "ca"));
