@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1355",
+   "at": "2026-11-30T12:29+00:00",
+   "desc": "Seccions Làctics i Ous (mateix color, ous més clars) i «Cafè / xocolata / infusió»."
+  },
+  {
    "id": "20261130-1345",
    "at": "2026-11-30T12:24+00:00",
    "desc": "Colors de secció: cada secció amb el seu to dins del grup; Peix blau marí, Congelats blau glaç, Carn més fosca, Xarcuteria més clara."

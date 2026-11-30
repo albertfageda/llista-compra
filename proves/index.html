@@ -914,20 +914,20 @@ function renderSheet(pool, list) {
 }
 const GROUPS = [
   { n: "Fruita i verdura", h: 84, s: 60, c: ["Fruita", "Verdura"] },
-  { n: "Làctics i ous", h: 172, s: 45, c: ["Làctics / ous"] },
+  { n: "Làctics i ous", h: 172, s: 45, c: ["Làctics / ous", "Làctics", "Ous"] },
   { n: "Carn, peix i xarcuteria", h: 6, s: 70, c: ["Carn", "Peix", "Xarcuteria"] },
   { n: "Farinacis", h: 46, s: 85, c: ["Pa", "Galetes / cereals", "Pasta / arròs"] },
   { n: "Rebost", h: 24, s: 75, c: ["Llegums", "Conserves / rebost", "Condiments / salses", "Precuinats"] },
-  { n: "Esmorzar i picar", h: 25, s: 30, c: ["Cafè / infusió / xocolata", "Fruits secs - snacks"] },
+  { n: "Esmorzar i picar", h: 25, s: 30, c: ["Cafè / infusió / xocolata", "Cafè / xocolata / infusió", "Fruits secs - snacks"] },
   { n: "Congelats", h: 205, s: 65, c: ["Congelats"] },
   { n: "Begudes", h: 268, s: 55, c: ["Begudes"] },
   { n: "Casa", h: 210, s: 12, c: ["Neteja", "Paper", "Bosses escombraries", "Piles"] },
   { n: "Cura personal", h: 322, s: 55, c: ["Higiene personal", "Farmàcia"] }
 ];
 const GROUP_OF = {}; for (const g of GROUPS) for (const c of g.c) GROUP_OF[c] = g;
-const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Carn": "🥩", "Peix": "🐟", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
+const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Làctics": "🥛", "Ous": "🥚", "Carn": "🥩", "Peix": "🐟", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Cafè / xocolata / infusió": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
 /* 30/11 (Albert): cada secció amb el seu to dins del grup (h, s, ±lluminositat); Peix blau marí, Congelats blau glaç */
-const CAT_TONE = { "Fruita": [70, 65, 4], "Verdura": [110, 45, -6], "Carn": [356, 65, -8], "Peix": [218, 60, 0], "Xarcuteria": [14, 75, 4], "Pa": [46, 85, 4], "Galetes / cereals": [38, 85, 0], "Pasta / arròs": [52, 80, -6], "Llegums": [24, 75, 4], "Condiments / salses": [24, 75, -5], "Precuinats": [24, 75, -10], "Cafè / infusió / xocolata": [25, 30, -7], "Fruits secs - snacks": [25, 30, 4], "Congelats": [193, 55, 4], "Neteja": [210, 12, 4], "Bosses escombraries": [210, 12, -5], "Piles": [210, 12, -10], "Higiene personal": [322, 55, 2], "Farmàcia": [322, 55, -7] };
+const CAT_TONE = { "Làctics": [172, 45, -4], "Ous": [172, 45, 6], "Fruita": [70, 65, 4], "Verdura": [110, 45, -6], "Carn": [356, 65, -8], "Peix": [218, 60, 0], "Xarcuteria": [14, 75, 4], "Pa": [46, 85, 4], "Galetes / cereals": [38, 85, 0], "Pasta / arròs": [52, 80, -6], "Llegums": [24, 75, 4], "Condiments / salses": [24, 75, -5], "Precuinats": [24, 75, -10], "Cafè / infusió / xocolata": [25, 30, -7], "Cafè / xocolata / infusió": [25, 30, -7], "Fruits secs - snacks": [25, 30, 4], "Congelats": [193, 55, 4], "Neteja": [210, 12, 4], "Bosses escombraries": [210, 12, -5], "Piles": [210, 12, -10], "Higiene personal": [322, 55, 2], "Farmàcia": [322, 55, -7] };
 function hueOf(cat) { if (CAT_TONE[cat]) return CAT_TONE[cat][0]; const g = GROUP_OF[cat]; if (g) return g.h; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 function hueStyle(cat) { const g = GROUP_OF[cat], t = CAT_TONE[cat]; return "--h:" + hueOf(cat) + ";--cs:" + (t ? t[1] : g ? g.s : 25) + "%" + (t && t[2] ? ";--dl:" + t[2] + "%" : ""); }
 function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" }, CAT_ICONS[cat] || "🛒"); }
@@ -1830,6 +1830,27 @@ async function addFish() {
     const cats = (state.cfg.categories || state.cats || []).slice();
     if (!cats.includes("Peix")) { const k = cats.indexOf("Carn"); cats.splice(k < 0 ? cats.length : k + 1, 0, "Peix"); }
     jobs.push(db.doc("config/main").update({ categories: cats, fish: true }));
+    await Promise.all(jobs);
+  } catch (e) {}
+}
+/* 30/11 (Albert), NOMÉS A PROVES: «Làctics / ous» es parteix en «Làctics» i «Ous» (mateix grup de color, ous més clars). */
+async function splitEggs() {
+  try {
+    const OLD = "Làctics / ous", jobs = [];
+    for (const i of state.items) if ((i.cat || "") === OLD) jobs.push(db.collection("items").doc(i.id).update({ cat: /^ous\b/i.test(i.name || "") ? "Ous" : "Làctics" }));
+    const cats = (state.cfg.categories || state.cats || []).slice(); const k = cats.indexOf(OLD);
+    if (k >= 0) cats.splice(k, 1, "Làctics", "Ous"); else { for (const c of ["Làctics", "Ous"]) if (!cats.includes(c)) cats.push(c); }
+    jobs.push(db.doc("config/main").update({ categories: cats, eggs: true }));
+    await Promise.all(jobs);
+  } catch (e) {}
+}
+/* 30/11 (Albert), NOMÉS A PROVES: la secció «Cafè / infusió / xocolata» passa a dir-se «Cafè / xocolata / infusió». */
+async function renameCafe() {
+  try {
+    const O = "Cafè / infusió / xocolata", N = "Cafè / xocolata / infusió", jobs = [];
+    for (const i of state.items) if ((i.cat || "") === O) jobs.push(db.collection("items").doc(i.id).update({ cat: N }));
+    const cats = (state.cfg.categories || state.cats || []).map((c) => c === O ? N : c);
+    jobs.push(db.doc("config/main").update({ categories: cats, cafe2: true }));
     await Promise.all(jobs);
   } catch (e) {}
 }
@@ -2777,6 +2798,8 @@ render();
     if (!snap.metadata.fromCache) { clearTimeout(timer); setSync("live", "En directe"); setTimeout(migrateV2, 1500); }
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && !state.cfg.milkDots) { state.cfg.milkDots = true; setTimeout(milkDots, 2000); }
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && !state.cfg.fish) { state.cfg.fish = true; setTimeout(addFish, 2500); }
+    if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && state.cfg.fish && !state.cfg.eggs) { state.cfg.eggs = true; setTimeout(splitEggs, 3500); }
+    if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && state.cfg.eggs && !state.cfg.cafe2) { state.cfg.cafe2 = true; setTimeout(renameCafe, 4500); }
     render();
     if (uiRestore) { const u = uiRestore; uiRestore = null;
       if (u.m) { openPanel(u.m); setTimeout(() => { $("menu").scrollTop = u.ms || 0; }, 50); }
