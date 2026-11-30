@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1305",
+   "at": "2026-11-30T10:51+00:00",
+   "desc": "Amb un menú obert (filtre, fitxes) el fons s'enfosqueix i es difumina; tocar el fons el tanca."
+  },
+  {
    "id": "20261130-1300",
    "at": "2026-11-30T10:48+00:00",
    "desc": "Després de «… i marca unitats» el comptador no desapareix sol: es tanca amb el ✓ verd."

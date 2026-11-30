@@ -796,6 +796,11 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 /* 30/11 (Albert): el + d'«Afegeix … com a producte nou» a la dreta (com el micro i la càmera) */
 .addmore.top { padding: 6px 6px 6px 16px !important; }
 .addmore.top .aic { order: 2; }
+/* 30/11 (Albert): amb un menú obert (filtre, fitxes), el fons s'enfosqueix i es difumina; tocar-lo tanca el menú */
+#scrim { position: fixed; inset: 0; z-index: 12; background: rgba(20, 30, 25, .38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .18s; }
+#scrim.on { opacity: 1; pointer-events: auto; }
+#scrim.over { z-index: 35; }
+#lpsheet { border-radius: 22px 22px 0 0; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -877,6 +882,10 @@ let uiRestore = null;
 try { const u = JSON.parse(sessionStorage.getItem("ui") || "null"); if (u && Date.now() - u.t < 30 * 60000) { state.famFilter = u.f || ""; state.shopFilter = u.s || ""; uiRestore = u; } } catch (e) {}
 function uiSave() { try { sessionStorage.setItem("ui", JSON.stringify({ t: Date.now(), f: state.famFilter || "", s: state.shopFilter || "", m: UI_PANELS.includes(state.menu) ? state.menu : "", ms: state.menu ? $("menu").scrollTop : 0, lp: state.lp && state.lp.step === "fam" ? state.lp.tab || "fam" : "", y: window.scrollY })); } catch (e) {} }
 window.addEventListener("pagehide", uiSave);
+(() => { const sc = document.createElement("div"); sc.id = "scrim"; sc.setAttribute("aria-hidden", "true"); document.body.append(sc);
+  const sh = $("lpsheet"); const upd = () => { const on = !sh.hidden; sc.classList.toggle("on", on); sc.classList.toggle("over", on && sh.classList.contains("over")); };
+  sc.onclick = () => { if (!sh.hidden) { closeLp(); render(); } };
+  new MutationObserver(upd).observe(sh, { attributes: true, attributeFilter: ["hidden", "class"] }); upd(); })();
 window.addEventListener("scroll", () => document.body.classList.toggle("scrolled", window.scrollY > 4), { passive: true });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") uiSave(); });
 state.fs = 2; try { const f = +localStorage.getItem("fs"); if (f >= 1 && f <= 3) state.fs = f; } catch (e) {}
