@@ -1981,7 +1981,7 @@ async function readProduct(files) {
     "2) cat: la secció més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
     "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null. Sigues estricte amb el tipus: només és el mateix si es fa servir igual (p. ex. cafè soluble ≠ cafè molt/en pols ≠ càpsules; llet sencera ≠ semidesnatada; descafeïnat ≠ normal). Si el tipus no coincideix, null.\n" +
     "4) brand: la marca que es veu a l'envàs, també si és marca blanca (p. ex. «Hacendado», «Deliplus», «Milbona»). Si és d'un súper però no hi veus el nom de la marca, posa-hi la marca blanca habitual d'aquell súper (Mercadona → Hacendado). Només \"\" si no hi ha cap pista.\n" +
-    "5) size: el tipus d'envàs i la mida, en minúscules i SENSE «de» (p. ex. «pot 200 g», «paquet 500 g», «brik 1 l», «pack 6 × 1,5 l», «bossa 1 kg»); si no es veu, \"\".\n" +
+    "5) size: el tipus d'envàs, les UNITATS si el paquet en porta més d'una, i la mida, en minúscules i SENSE «de» (p. ex. «pot 200 g», «paquet 500 g», «brik 1 l», «bossa 1 kg»; amb unitats: «pack 6 × 1,5 l», «pack 4 × 125 g», «caixa 10 u», «paquet 12 rotllos», «pack 3 u»). Si a l'envàs hi diu quantes unitats porta (p. ex. «6 x 1,5 L», «4 iogurts», «12 rotllos», «30 càpsules»), inclou-ho sempre; si no es veu, \"\".\n" +
     "6) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
     '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","size":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","size":"","store":""}.';
   try {
@@ -2035,7 +2035,7 @@ function renderPhoto() {
     lvls.push(l);
   }
   if (!ph.lvlSet) { ph.lvlSet = true; const same = cur && lvls.find((l) => l > 0 && nf(fmtOf(l)) === nf(cur)); ph.lvl = same || (cur && lvls.includes(0) ? 0 : ph.lvl); if (!lvls.includes(ph.lvl)) ph.lvl = lvls[lvls.length - 1]; ph.fmt = fmtOf(ph.lvl); }
-  const LVLTXT = { 0: "Deixa-ho com està", 1: "Només el nom", 2: "Nom + envàs i mida", 3: "Nom + marca i mida" };
+  const LVLTXT = { 0: "Deixa-ho com està", 1: "Només el nom", 2: "Nom + envàs, unitats i mida", 3: "Nom + marca, unitats i mida" };
   const fmtRow = lvls.length > 1 ? el("div", { class: "lplvl" }, el("p", { class: "lpq" }, "Com l'apunto a la llista?"),
     ...lvls.map((l) => el("label", { class: "lpshop" }, el("input", { type: "radio", name: "lplvl", checked: ph.lvl === l ? "" : null, onchange: () => { ph.lvl = l; ph.fmt = fmtOf(l); } }),
       el("span", { class: "lppv" }, el("span", { class: "lpk" }, LVLTXT[l]), el("span", { class: "lpn" }, gen), (l === 0 ? cur : fmtOf(l)) ? el("span", { class: "lpsub" }, l === 0 ? cur : fmtOf(l)) : null)))) : null;
@@ -2319,7 +2319,7 @@ function openNewProduct(nm, it) {
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
   const lbl = (t) => el("label", { class: "lpl" }, t);
   const name = el("input", { type: "text", value: it ? it.name : cap(nm), "aria-label": "Nom del producte" });
-  const note = el("input", { type: "text", value: it ? it.note || "" : "", placeholder: "p. ex. Hacendado · pot 200 g", "aria-label": "Línia de sota" });
+  const note = el("input", { type: "text", value: it ? it.note || "" : "", placeholder: "p. ex. Hacendado · pack 6 × 1,5 l", "aria-label": "Línia de sota" });
   const pick = catPicker("new-cat", it ? it.cat || "Altres" : guessCat(nm, []));
   const cur = it && Array.isArray(it.shops) ? it.shops.slice() : [];
   const chips = shopChips(cur);
@@ -2349,7 +2349,7 @@ function openNewProduct(nm, it) {
   };
   if (!it) bar.classList.remove("over");
   bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it ? "Edita el producte" : "Producte nou"), x),
-    lbl("Nom"), name, lbl("Línia de sota (opcional)"), note, lbl("Secció"), pick,
+    lbl("Nom"), name, lbl("Línia de sota: marca · envàs, unitats i mida (opcional)"), note, lbl("Secció"), pick,
     lbl("On es compra (opcional)"), chips,
     lbl("Color de l'envàs (opcional)"), cols,
     el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, it ? "Desa i marca unitats" : "Afegeix i marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, it ? "Desa" : "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
