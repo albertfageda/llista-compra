@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1315",
+   "at": "2026-11-30T11:11+00:00",
+   "desc": "El selector d'unitats no es tanca mai sol: només amb el ✓ verd."
+  },
+  {
    "id": "20261130-1310",
    "at": "2026-11-30T11:05+00:00",
    "desc": "«On es compra» amb un primer botó ✕ = sense súper (genèric), com al color."
