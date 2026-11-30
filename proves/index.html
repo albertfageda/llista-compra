@@ -2161,7 +2161,9 @@ function render() {
   if (state.mode === "home" && state.famFilter) pool = pool.filter((i) => (i.cat || "Altres") === state.famFilter);
   if (state.mode === "home" && state.shopFilter) pool = pool.filter((i) => state.shopFilter === "-" ? !(i.shops || []).length : (i.shops || []).includes(state.shopFilter));
   /* 30/11 (Albert): amb 1 o 2 lletres, només els productes amb alguna paraula que comenci així (abans sortia gairebé tot) */
-  if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); pool = pool.filter((i) => q.length <= 2 ? norm(i.name).split(/[^a-z0-9]+/).some((w) => w.startsWith(q)) : norm(i.name).includes(q) || fz.has(i.id)); }
+  if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); /* 30/11 (Albert): també busca a la línia de sota (marca, envàs…): «Bimbo» troba el pa de motlle */
+    const txt = (i) => norm(i.name + " " + (i.note || ""));
+    pool = pool.filter((i) => q.length <= 2 ? txt(i).split(/[^a-z0-9]+/).some((w) => w.startsWith(q)) : txt(i).includes(q) || fz.has(i.id)); }
 
   if (!pool.length && !others.length && !q) {
     list.append(state.mode === "shop"

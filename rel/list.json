@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1335",
+   "at": "2026-11-30T11:45+00:00",
+   "desc": "La cerca també troba per la línia de sota (marca, envàs…): «Bimbo» troba el pa de motlle."
+  },
+  {
    "id": "20261130-1330",
    "at": "2026-11-30T11:38+00:00",
    "desc": "La línia de sota inclou les unitats del paquet (p. ex. pack 6 × 1,5 l); la IA de la foto les llegeix de l'envàs."
