@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1405",
+   "at": "2026-11-30T12:41+00:00",
+   "desc": "Secció «Pa i farina», llevat a Condiments i «Cafè / xocolata / melmelada» amb les melmelades i la mel."
+  },
+  {
    "id": "20261130-1400",
    "at": "2026-11-30T12:40+00:00",
    "desc": "Secció «Pa i farina» (farina, flocs i pa ratllat), llevat a Condiments i «Cafè / xocolata / melmelada» amb les melmelades."
