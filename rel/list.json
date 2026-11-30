@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1125",
+   "at": "2026-11-30T10:01+00:00",
+   "desc": "En afegir un producte, dos botons: «Afegeix» (a la llista, sense marcar) i «Unitats» (el marca i surt el comptador)."
+  },
+  {
    "id": "20261130-1115",
    "at": "2026-11-30T09:57+00:00",
    "desc": "En afegir un producte queda sense marcar (comptador a 0 amb el + destacat); amb + el marques i tries unitats."
