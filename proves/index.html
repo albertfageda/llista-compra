@@ -1133,13 +1133,14 @@ function toggleNeed(it) {
   else { write(it.id, { needed: true, bought: false }); openQty(it.id); if (state.q) { $("q").value = ""; state.q = ""; syncClr(); render(); } }
 }
 /* 30/11 (Albert): openQty(id, 0) = producte acabat d'afegir: surt a 0 (sense marcar) i amb el + destacat; si no toques res, queda sense marcar */
-function openQty(id, start) { const it = state.items.find((x) => x.id === id); state.qtyFor = id; state.qd = { q: start === 0 ? 0 : (it && it.qty) || 1, fresh: start === 0 }; renderQty(); }
+function openQty(id, start, sticky) { const it = state.items.find((x) => x.id === id); state.qtyFor = id; state.qd = { q: start === 0 ? 0 : (it && it.qty) || 1, fresh: start === 0, sticky: !!sticky }; renderQty(); }
 let qtyWrite = null;
 function closeQty() { state.qtyFor = null; state.qd = null; clearTimeout(qtyTimer); $("qtybar").hidden = true; }
 function renderQty() {
   const bar = $("qtybar"); const it = state.items.find((x) => x.id === state.qtyFor);
   if (!it || state.readOnly) { bar.hidden = true; return; }
-  clearTimeout(qtyTimer); qtyTimer = setTimeout(closeQty, state.qd && state.qd.fresh ? 8000 : 4000);
+  /* 30/11 (Albert): després de «… i marca unitats» el comptador no desapareix sol: es tanca amb el ✓ verd */
+  clearTimeout(qtyTimer); if (!(state.qd && state.qd.sticky)) qtyTimer = setTimeout(closeQty, state.qd && state.qd.fresh ? 8000 : 4000);
   const d = state.qd, q = d.q;
   /* 30/11 (Albert): es pot baixar a 0 → el producte queda a la llista però sense marcar (sense creu) */
   const set = (nq) => { nq = Math.max(0, nq); d.q = nq; d.fresh = false; renderQty(); clearTimeout(qtyWrite); const id = it.id; qtyWrite = setTimeout(() => write(id, nq === 0 ? { needed: false, bought: false, qty: null, unit: null } : { qty: nq, needed: true }), 350); };
@@ -1989,7 +1990,7 @@ async function readProduct(files) {
 /* 29/11: després d'afegir amb foto (també a «Al súper»): la llista es veu sencera («Tots») i surt la barra de quantitat */
 function afterPhotoAdd(id, start) {
   if (state.mode === "shop") { state.shopPick = null; render(); }
-  let n = 0; const tryQ = () => { if (state.items.some((x) => x.id === id)) { openQty(id, start); const r = document.querySelector('.row[data-id="' + id + '"]'); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); } else if (++n < 15) setTimeout(tryQ, 200); }; if (id) tryQ();
+  let n = 0; const tryQ = () => { if (state.items.some((x) => x.id === id)) { openQty(id, start, true); const r = document.querySelector('.row[data-id="' + id + '"]'); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); } else if (++n < 15) setTimeout(tryQ, 200); }; if (id) tryQ();
 }
 function renderPhoto() {
   const bar = $("lpsheet"); const ph = state.photo; if (!ph) return;

@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1300",
+   "at": "2026-11-30T10:48+00:00",
+   "desc": "Després de «… i marca unitats» el comptador no desapareix sol: es tanca amb el ✓ verd."
+  },
+  {
    "id": "20261130-1255",
    "at": "2026-11-30T10:45+00:00",
    "desc": "«Edita el producte» amb la mateixa fitxa que «Producte nou»; botons Cancel·la, Desa i «Desa i marca unitats»."
