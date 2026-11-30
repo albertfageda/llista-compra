@@ -294,6 +294,8 @@ body:not(.has-footer) #list { padding-bottom: 76px; }
 .summary .cnt .fsbtn .fsa { font-size: .95rem; } .summary .cnt .fsbtn .fsa.b { font-size: .62rem; margin-left: 1px; }
 body.fs1 .it .shp { font-size: 0; width: 7px; height: 7px; padding: 0; background: var(--accent); }
 .summary .cnt .fsbtn + .clrall { margin-left: 4px !important; }
+/* 30/11 (Albert): «treu les creus» a l'esquerra, lluny del dit índex; filtre i A/A queden a la dreta */
+.summary .cnt:not(.shopcnt) > .clrall:first-child { margin: 0 6px 0 0 !important; }
 .blk { break-inside: avoid; margin: 0 0 12px; }
 .blk h3 { font: 700 0.66rem var(--font-body); letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); border-bottom: 1.5px solid var(--accent); padding: 2px 0 3px; margin: 0 0 2px; }
 .it { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 26px; border: 0; background: none; padding: 3px 3px; font: 400 0.8rem/1.2 var(--font-body); color: var(--fg); text-align: left; cursor: pointer; border-radius: 4px; }
@@ -2007,11 +2009,13 @@ function render() {
         el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
-      sm.replaceChildren(el("div", { class: "cnt" }, el("span", { class: "sico num", "aria-hidden": "true" }, String(needed.length)), el("span", { class: "ct" }, el("span", { class: "sr" }, String(needed.length) + " "), needed.length === 1 ? "producte" : "productes", el("span", { class: "ctl" }, " a la llista")),
+      sm.replaceChildren(el("div", { class: "cnt" },
+        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return i; })())] : []),
+        el("span", { class: "sico num", "aria-hidden": "true" }, String(needed.length)), el("span", { class: "ct" }, el("span", { class: "sr" }, String(needed.length) + " "), needed.length === 1 ? "producte" : "productes", el("span", { class: "ctl" }, " a la llista")),
         state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter || state.shopFilter ? " on" : ""), "aria-label": state.famFilter || state.shopFilter ? "Filtrat. Toca per canviar-ho" : "Filtra per secció o súper", onclick: () => { state.lp = { step: "fam", tab: !state.famFilter && state.shopFilter ? "shop" : "fam" }; renderLp(); } }, sumIco("filter")) : null,
         state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
           el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
-        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return i; })())] : [])));
+        ...[]));
     }
     $("bar").hidden = true;
   } else {
