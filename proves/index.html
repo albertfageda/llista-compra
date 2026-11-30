@@ -780,6 +780,11 @@ body.lefty .add .addbtns { align-items: flex-start; }
 header { border-bottom-color: transparent !important; transition: box-shadow .2s; }
 body.scrolled header { box-shadow: 0 6px 10px -8px rgba(0,0,0,.25); }
 body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transparent !important; box-shadow: 0 -6px 10px -8px rgba(0,0,0,.25); }
+.lpsheet .lpl { display: block; margin: 10px 4px 4px; font: 600 .8rem var(--font-body); color: var(--muted); }
+.lpsheet .lphead + .lpl { margin-top: 2px; }
+.lpsheet .catpick { display: flex; flex-direction: column; gap: 6px; flex: none !important; height: auto !important; }
+.lpsheet .catpick select, .lpsheet .catpick input { width: 100%; }
+.lpsheet .catpick [hidden] { display: none !important; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2132,8 +2137,7 @@ function render() {
 
   if (q && !state.items.some((i) => norm(i.name) === q)) {
     /* 30/11 (Albert): l'opció d'afegir surt a dalt de tot, perquè es vegi encara que hi hagi molts resultats */
-    if (!pool.length || state.addOpen === q) list.prepend(addBox(state.q.trim()));
-    else list.prepend(el("button", { class: "addmore top", onclick: () => { state.addOpen = q; render(); } }, (() => { const i = el("span", { class: "aic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'; return i; })(), el("span", {}, "Afegeix «" + state.q.trim() + "» com a producte nou")));
+    if (!state.readOnly) list.prepend(el("button", { class: "addmore top", onclick: () => openNewProduct(state.q.trim()) }, (() => { const i = el("span", { class: "aic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'; return i; })(), el("span", {}, "Afegeix «" + state.q.trim() + "» com a producte nou")));
   }
   renderFooter(needed, bought);
 }
@@ -2249,6 +2253,38 @@ async function ensureCat(name) {
   name = (name || "").trim(); if (!name) return "Altres";
   if (name !== "Altres" && !state.cats.includes(name)) { try { const next = state.cats.concat(name); await db.doc("config/main").update({ categories: next }); state.cats = next; } catch (e) { showNote("No s'ha pogut crear la secció «" + name + "»."); } }
   return name;
+}
+/* 30/11 (Albert): «+ Afegeix … com a producte nou» obre un quadre amb tota la informació del producte, cada camp amb el seu nom,
+   i dos botons: «Afegeix» (a la llista, sense marcar) i «Unitats» (el marca i surt el comptador). */
+function openNewProduct(nm) {
+  if (state.readOnly) return;
+  closeQty(); const bar = $("lpsheet"); state.lp = { step: "new" };
+  const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
+  const lbl = (t) => el("label", { class: "lpl" }, t);
+  const name = el("input", { type: "text", value: cap(nm), "aria-label": "Nom del producte" });
+  const note = el("input", { type: "text", value: "", placeholder: "p. ex. Hacendado · pot 200 g", "aria-label": "Línia de sota" });
+  const pick = catPicker("new-cat", guessCat(nm, []));
+  const cur = [];
+  const chips = el("div", { class: "lpshopchips" }, ...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip", "aria-pressed": "false", onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; }));
+  let col = "";
+  const cols = el("div", { class: "lpcolors" }, ...[""].concat(PACK_COLORS.map((c) => c[0])).map((c) => { const b = el("button", { type: "button", class: "csw" + (c ? "" : " none on"), style: c ? "background:" + c : "", "aria-label": c ? "Color " + PACK_COLORS.find((k) => k[0] === c)[1] : "Sense color", onclick: () => { col = c; cols.querySelectorAll(".csw").forEach((k) => k.classList.toggle("on", k === b)); } }, c ? "" : "✕"); return b; }));
+  const go = async (mark) => {
+    const n = name.value.trim(); if (!n) { name.focus(); return; }
+    closeLp();
+    try {
+      const cat = await ensureCat(pick.get()); const nt = note.value.trim();
+      const ref = await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: mark, bought: false, order: 999 }, nt ? { note: nt } : {}, cur.length ? { shops: cur.slice() } : {}, col ? { dotColor: col } : {}));
+      state.q = ""; $("q").value = ""; state.addOpen = null; render();
+      if (mark) afterPhotoAdd(ref && ref.id); else showNote("«" + cap(n) + "» és a la llista, sense marcar.");
+    } catch (e) { showNote(e && e.code === "quota_exceeded" ? "La llista és plena. Esborra productes que ja no feu servir." : "No s'ha pogut afegir el producte."); }
+  };
+  bar.classList.remove("over");
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x),
+    lbl("Nom"), name, lbl("Línia de sota (opcional)"), note, lbl("Secció"), pick,
+    Object.keys(state.shops).length ? lbl("On es compra (opcional)") : null, Object.keys(state.shops).length ? chips : null,
+    lbl("Color de l'envàs (opcional)"), cols,
+    el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, "Unitats"), el("button", { class: "btn", onclick: () => go(false) }, "Afegeix"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+  bar.hidden = false;
 }
 function addBox(name) {
   if (state.readOnly) return null;
