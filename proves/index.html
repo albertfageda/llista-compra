@@ -767,6 +767,10 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .lpcolors .csw.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 #qtybar .qn .q0 { display: block; font: 400 .8rem var(--font-body); color: var(--muted); }
 #qtybar .qb[disabled] { opacity: .35; }
+.add .addbtns { flex: 1 1 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 8px; }
+.add .addbtns .btn { width: min(85%, 300px) !important; max-width: none !important; margin: 0 !important; white-space: nowrap; min-height: 44px; border-radius: 999px; justify-content: center; text-align: center; }
+body.lefty .add .addbtns { align-items: flex-start; }
+#qtybar .qn .qnm { display: block; margin-top: 4px; padding: 3px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent); font: 600 .8rem var(--font-body); cursor: pointer; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1082,7 +1086,7 @@ function renderQty() {
   const d = state.qd, q = d.q;
   /* 30/11 (Albert): es pot baixar a 0 → el producte queda a la llista però sense marcar (sense creu) */
   const set = (nq) => { nq = Math.max(0, nq); d.q = nq; renderQty(); clearTimeout(qtyWrite); const id = it.id; qtyWrite = setTimeout(() => write(id, nq === 0 ? { needed: false, bought: false, qty: null, unit: null } : { qty: nq, needed: true }), 350); };
-  bar.replaceChildren(el("span", { class: "qn" }, it.name, q === 0 ? el("small", { class: "q0" }, "sense marcar") : null), el("div", { class: "qc" },
+  bar.replaceChildren(el("span", { class: "qn" }, it.name, q === 0 ? el("small", { class: "q0" }, "sense marcar") : el("button", { class: "qnm", type: "button", onclick: () => set(0) }, "No el marquis")), el("div", { class: "qc" },
     el("button", { class: "qb", "aria-label": "Menys", disabled: q === 0 ? "" : null, onclick: () => set(q - 1) }, "−"), el("b", {}, String(q)),
     el("button", { class: "qb", "aria-label": "Més", onclick: () => set(q + 1) }, "+")),
     el("button", { class: "qok", "aria-label": "Fet", onclick: closeQty }, "✓"));
@@ -1967,14 +1971,15 @@ function renderPhoto() {
   if (it) {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.needed ? "«" + it.name + "» ja és a la llista" : "És «" + it.name + "»?"), x),
       el("p", { class: "lpmsg" }, it.needed ? "Ja el tens a la llista, a " + (it.cat || "Altres") + "." : "L'he trobat entre els teus productes, a " + (it.cat || "Altres") + "."), fmtRow, shopRow,
-      el("div", { class: "lpcol rev" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "D'acord") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); afterPhotoAdd(it.id); } }, "Afegeix a la llista"),
+      el("div", { class: "lpcol rev" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "D'acord") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); afterPhotoAdd(it.id); } }, "Marca'l per comprar"),
+        it.needed ? null : el("button", { class: "btn", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); showNote("«" + it.name + "» és a la llista, sense marcar."); } }, "Només desa'l, sense marcar"),
         el("button", { class: "btn", onclick: () => { ph.id = ""; ph.lvlSet = false; ph.lvl = ph.brand ? 3 : ph.size ? 2 : 1; ph.name = ph.name || it.name; renderPhoto(); } }, "Edita")));
   } else {
     const name = el("input", { type: "text", value: ph.name, "aria-label": "Nom del producte", oninput: (e) => { ph.name = e.target.value; bar.querySelectorAll(".lpn").forEach((n) => { n.textContent = ph.name; }); } });
     const sel = el("select", { "aria-label": "Secció" });
     for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === ph.cat) o.selected = true; sel.append(o); }
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x), name, sel, fmtRow, shopRow,
-      el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); try { const cat = await ensureCat(sel.value); const sh = withShop([]); const ref = await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: true, bought: false, order: 999 }, sh.length ? { shops: sh } : {}, ph.lvl > 1 && ph.fmt ? { note: ph.fmt } : {})); afterPhotoAdd(ref && ref.id); showNote("Afegit «" + cap(n) + "» a la llista."); } catch (e) { showNote("No s'ha pogut afegir el producte."); } } }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+      el("div", { class: "lpcol rev" }, ...[true, false].map((mark) => el("button", { class: mark ? "btn primary" : "btn", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); try { const cat = await ensureCat(sel.value); const sh = withShop([]); const ref = await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: mark, bought: false, order: 999 }, sh.length ? { shops: sh } : {}, ph.lvl > 1 && ph.fmt ? { note: ph.fmt } : {})); if (mark) { afterPhotoAdd(ref && ref.id); showNote("Afegit «" + cap(n) + "» i marcat per comprar."); } else showNote("«" + cap(n) + "» és a la llista, sense marcar."); } catch (e) { showNote("No s'ha pogut afegir el producte."); } } }, mark ? "Marca'l per comprar" : "Només desa'l, sense marcar")), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   }
   bar.hidden = false;
 }
@@ -2236,13 +2241,14 @@ function addBox(name) {
   if (state.readOnly) return null;
   const pick = catPicker("add-cat", guessCat(name, []));
   return el("div", { class: "add" }, el("p", {}, "«" + name + "» no és a la llista. Vols afegir-lo?"), pick,
-    el("button", { class: "btn primary", onclick: async () => {
+    /* 30/11 (Albert): dos botons clars: marcar-lo per comprar o només desar-lo a la llista (sense creu) */
+    el("div", { class: "addbtns" }, ...[false, true].map((mark) => el("button", { class: mark ? "btn primary" : "btn", onclick: async () => {
       try {
         const cat = await ensureCat(pick.get());
-        await db.collection("items").add({ name, cat, needed: true, bought: false, order: 999 });
-        state.q = ""; $("q").value = ""; render();
+        await db.collection("items").add({ name, cat, needed: mark, bought: false, order: 999 });
+        state.q = ""; $("q").value = ""; render(); showNote(mark ? "Afegit «" + name + "» i marcat per comprar." : "«" + name + "» és a la llista, sense marcar.");
       } catch (e) { showNote(e && e.code === "quota_exceeded" ? "La llista és plena. Esborra productes que ja no feu servir." : "No s'ha pogut afegir el producte."); }
-    } }, "Afegeix i posa la creu"));
+    } }, mark ? "Marca'l per comprar" : "Només desa'l, sense marcar"))));
 }
 
 function renderFooter(needed, bought) {
