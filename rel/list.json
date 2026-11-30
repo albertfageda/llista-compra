@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-1025",
+   "at": "2026-11-30T09:24+00:00",
+   "desc": "Amb filtre actiu, el botó del filtre porta una creueta per treure'l d'un toc; en refrescar, l'app es queda a la mateixa pantalla."
+  },
+  {
    "id": "20261130-0956",
    "at": "2026-11-30T08:51+00:00",
    "desc": "Barra inferior: la icona de treure les creus és la primera de les tres icones de la dreta (abans del filtre); el comptador no es mou."
