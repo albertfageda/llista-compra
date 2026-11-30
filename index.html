@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <style>
 /* Layout: at home a compact full-sheet grid like the fridge A4 (or a big list); in the shop a one-column checklist; sticky header with two modes (A casa / Al súper), products grouped by shelf category */
 :root {
@@ -55,7 +56,7 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .row2 { display: flex; gap: 6px; }
 .ibtn { flex: none; width: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
 .ibtn svg { width: 22px; height: 22px; }
-.ibtn[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.ibtn[aria-pressed="true"] { background: var(--fg); color: #fff; }
 #say { font: 400 1rem var(--font-body); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); width: 100%; }
 .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 h1 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0; letter-spacing: -0.01em; }
@@ -65,7 +66,7 @@ h1 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; marg
 .sync.off i { background: var(--cross); }
 .modes { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
 .modes button { font: 600 0.9rem var(--font-body); border: 0; border-radius: 8px; padding: 7px 6px; background: transparent; color: var(--muted); cursor: pointer; }
-.modes button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .row1 .modes button { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.88rem; font-weight: 700; white-space: nowrap; padding: 5px 4px; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .row1 .modes button { position: relative; overflow: visible; }
 .row1 .modes { overflow: visible; }
@@ -136,7 +137,7 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .editor input { flex: 1 1 160px; }
 .editor select { flex: 1 1 140px; }
 .btn { font: 600 0.92rem var(--font-body); border-radius: 10px; padding: 10px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.danger { color: var(--cross); border-color: var(--cross); }
 .btn.danger.solid { background: var(--cross); color: #fff; }
 .editor .delask { flex-basis: 100%; font-size: 0.9rem; font-weight: 600; color: var(--cross); }
@@ -155,7 +156,7 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; font: 500 0.82rem var(--font-body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
-.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip[aria-pressed="true"] { background: var(--fg); color: #fff; border-color: var(--fg); }
 .meta { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .sub { font-size: 0.8rem; color: var(--muted); }
 .tag { flex: none; font: 600 0.7rem var(--font-body); letter-spacing: 0.04em; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 2px 6px; margin-left: auto; }
@@ -164,7 +165,7 @@ li.bought .name { text-decoration: line-through; color: var(--muted); }
 .note { font-size: 0.85rem; color: var(--cross); margin: 8px 2px 0; }
 .voice { display: flex; flex-direction: column; gap: 8px; }
 .voice input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); }
-.mic { position: fixed; z-index: 8; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--accent); color: var(--surface); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .35), 0 2px 4px hsl(150 40% 10% / .25); transition: bottom .2s; }
+.mic { position: fixed; z-index: 8; right: calc(18px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .35), 0 2px 4px hsl(150 40% 10% / .25); transition: bottom .2s; }
 body.has-footer .mic { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .row1 .ibtn { height: 40px; width: 44px; }
 .row2.tools { display: flex; gap: 6px; }
@@ -186,7 +187,7 @@ body.has-footer .mic { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .catpick { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 200px; min-width: 0; }
 .catpick select, .catpick input { font: 400 0.95rem var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); min-width: 0; max-width: 100%; }
 .catrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.chip.alt[aria-pressed="true"] { color: var(--bg); }
+.chip.alt[aria-pressed="true"] { color: #fff; }
 .vrow select { font: 400 0.9rem var(--font-body); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); max-width: 100%; }
 .vrow .ok { font-weight: 600; }
 .vrow .new { color: var(--cross); font-weight: 600; }
@@ -228,11 +229,78 @@ body.sheet .vmsg { max-width: 560px; }
 body.sheet .wrap { max-width: 1500px; }
 body.sheet .row1, body.sheet .row2, body.sheet #say, body.sheet .search, body.sheet .vpanel { max-width: 560px; width: 100%; }
 .grid { columns: 165px; column-gap: 16px; margin-top: 6px; }
+body.fs1 .grid { columns: 105px; column-gap: 10px; }
+body.fs1 .it { font-size: .7rem; gap: 4px; }
+body.fs1 .it .b { width: 14px; height: 14px; font-size: 8px; }
+body.fs1 .blk h3 { font-size: .58rem; }
+body.fs3 .grid { columns: 300px; }
+body.fs3 .it { font-size: 1.05rem; min-height: 38px; gap: 10px; }
+body.fs3 .it .b { width: 24px; height: 24px; font-size: 13px; }
+body.fs3 .blk h3 { font-size: .8rem; }
+body.fs3 .it .shp { font-size: .75rem; padding: 4px 8px; }
+body.fs3 .it .n .nt { font-size: .85rem; }
+/* mateixa mida de lletra a totes les caixes de text (cercador, famílies, comptador, Buida); A casa/Al súper queden més grans */
+#q::placeholder { color: var(--muted); opacity: 1; }
+#q, .famtog, .summary .cnt .ct, .summary .cnt .clrall, .summary .cnt .ct b { font-size: .95rem !important; }
+.summary .cnt { gap: 6px !important; }
+.summary .cnt .clrall { padding-left: 4px !important; }
+/* Ja al carro: gris, discret, al final */
+section.cat.donecart { margin-top: 22px; opacity: .75; }
+section.cat.donecart h2 { color: var(--muted); }
+section.cat.donecart ul { background: #f4f5f4; }
+/* Al súper: cada família amb el seu color, com a casa (fons suau, capçalera de color, cercles del color) */
+section.cat.hue { background: var(--surface); border: 1.5px solid var(--c); border-radius: 18px; padding: 0 0 2px; overflow: hidden; margin-top: 14px; }
+section.cat.hue h2 { background: var(--c); color: var(--fg) !important; border-radius: 0; margin: 0 !important; padding: 4px 12px 4px 4px; min-height: 36px; font-weight: 700; }
+section.cat.hue ul { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+section.cat.hue li { background: transparent !important; border-color: var(--line) !important; }
+section.cat.hue li:first-child { border-top: 0 !important; }
+section.cat.hue li:not(.needed):not(.bought) .box, section.cat.hue .row:not(.on) .box { border-color: var(--cd) !important; }
+section.cat.hue li.needed { box-shadow: none !important; }
+/* barra del comptador (recompte + AA + Buida) fixada a baix de tot; si surt el peu «Acaba la compra», torna a dalt */
+body:not(.has-footer) header > .summary:not(:empty) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; background: var(--bg); border-top: 1px solid var(--line); padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); box-shadow: 0 -4px 14px hsl(150 30% 10% / .06); }
+body:not(.has-footer) #list { padding-bottom: 76px; }
+/* mòbil apaïsat: capçalera compacta en dues files (modes+cerca / comptador) per deixar lloc a la llista */
+@media (orientation: landscape) and (max-height: 560px) {
+  header { flex-direction: row !important; flex-wrap: wrap; align-items: center; column-gap: 10px !important; row-gap: 6px !important; padding-block: 6px !important; }
+  header > * { flex: 0 0 100%; }
+  header > .row1 { flex: 0 0 40%; min-width: 0; }
+  header > .search { flex: 1 1 0; min-width: 0; }
+  header > .sr, header > [hidden] { flex: none; }
+  header > .provesbar { flex: 0 0 calc(100% + 32px); }
+}
+.summary .cnt .fbtn .sico { width: 36px; height: 36px; margin: 0; background: none; }
+.summary .cnt .fbtn.on { box-shadow: 0 0 0 3px var(--accent-soft); }
+.summary .cnt .fsbtn + .fsbtn { margin-left: 0; }
+@media (max-width: 360px) { .summary .cnt .ctl { display: none; } }
+/* només les icones que fan alguna cosa van en color massís; la del comptador és informativa → només contorn */
+.summary .cnt > .sico.num { margin-right: 6px !important; width: 36px; height: 36px; font: 700 .95rem var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.summary .cnt > .sico { background: #fff !important; color: var(--accent) !important; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.summary .cnt .clrall { padding: 0 !important; }
+.summary .cnt .clrall .xic { width: 36px !important; height: 36px !important; }
+.lpsheet .famf { max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; margin: 0 -4px; }
+.lpsheet .famr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px; border: 0; border-bottom: 1px solid var(--line); background: none; font: 400 .95rem var(--font-body); color: var(--fg); text-align: left; cursor: pointer; }
+.lpsheet .famr:last-child { border-bottom: 0; }
+.lpsheet .famr .cic { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 1.05rem; }
+.lpsheet .famr .fn { flex: 1; }
+.lpsheet .famr .fc { color: var(--muted); font-size: .8rem; }
+.lpsheet .famr .fk { width: 20px; color: var(--accent); font-weight: 800; text-align: center; }
+.lpsheet .famr.on { font-weight: 700; }
+.lpsheet .ftabs { display: flex; gap: 6px; padding: 4px; margin: 2px 0 8px; background: var(--line); border-radius: 999px; }
+.lpsheet .ftab { flex: 1; height: 36px; border: 0; border-radius: 999px; background: none; font: 600 .95rem var(--font-body); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.lpsheet .ftab.on { background: var(--bg, #fff); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.lpsheet .ftab .fdot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.summary .cnt .ct { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.summary .cnt .fsbtn { margin-left: auto; flex: none; display: flex; align-items: baseline; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer; font-family: var(--font-body); font-weight: 700; line-height: 36px; }
+.summary .cnt .fsbtn .fsa { font-size: .95rem; } .summary .cnt .fsbtn .fsa.b { font-size: .62rem; margin-left: 1px; }
+body.fs1 .it .shp { font-size: 0; width: 7px; height: 7px; padding: 0; background: var(--accent); }
+.summary .cnt .fsbtn + .clrall { margin-left: 4px !important; }
 .blk { break-inside: avoid; margin: 0 0 12px; }
 .blk h3 { font: 700 0.66rem var(--font-body); letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); border-bottom: 1.5px solid var(--accent); padding: 2px 0 3px; margin: 0 0 2px; }
 .it { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 26px; border: 0; background: none; padding: 3px 3px; font: 400 0.8rem/1.2 var(--font-body); color: var(--fg); text-align: left; cursor: pointer; border-radius: 4px; }
 .it .b { flex: none; width: 15px; height: 15px; border: 1.5px solid var(--muted); border-radius: 3px; display: grid; place-items: center; font: 800 11px/1 var(--font-body); color: var(--cross); }
 .it .n { min-width: 0; overflow-wrap: anywhere; }
+.it .n { flex: 1; }
+.it .shp { flex: none; margin-left: auto; font-size: .62rem; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .it .s { flex: none; margin-left: auto; font: 700 0.62rem var(--font-body); color: var(--accent); }
 .it.on { background: var(--cross-soft); font-weight: 600; }
 .it.on .b { border-color: var(--cross); }
@@ -242,7 +310,7 @@ body.sheet .row1, body.sheet .row2, body.sheet #say, body.sheet .search, body.sh
 .pdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; box-shadow: 0 0 0 1px hsl(0 0% 50% / .45); flex: none; }
 /* Marcat inconfusible a qualsevol família: casella plena fosca amb creu blanca i fila clara amb vora */
 .it.on { background: var(--surface); box-shadow: inset 0 0 0 2px var(--fg); font-weight: 700; }
-.it.on .b, .blk.hue .it.on .b { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+.it.on .b, .blk.hue .it.on .b { background: var(--fg); border-color: var(--fg); color: #fff; }
 li.needed { background: var(--surface); box-shadow: inset 4px 0 0 var(--fg); }
 li.needed .box { border-color: var(--fg); background: var(--fg); }
 li.needed .box .x { stroke: var(--surface); }
@@ -273,7 +341,7 @@ li.needed .box .x { stroke: var(--surface); }
 .vhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .vq { display: inline-flex; align-items: center; gap: 4px; }
 .vq .ibtn { height: 34px; width: 34px; font-size: 1.1rem; }
-.vqv { border: 1px solid var(--fg); background: var(--fg); color: var(--surface); font: 700 .9rem var(--font-body); border-radius: 8px; padding: 6px 10px; min-width: 62px; cursor: pointer; }
+.vqv { border: 1px solid var(--fg); background: var(--fg); color: #fff; font: 700 .9rem var(--font-body); border-radius: 8px; padding: 6px 10px; min-width: 62px; cursor: pointer; }
 .chip.shopnow { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
 .chip.shopnow { display: inline-flex; align-items: center; gap: 4px; }
 .pin { display: inline-flex; color: var(--accent); }
@@ -281,9 +349,9 @@ li.needed .box .x { stroke: var(--surface); }
 .chip.shopnow .chg { color: var(--muted); font-weight: 400; }
 .qbtn { flex: none; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 600 .8rem var(--font-body); border-radius: 999px; padding: 4px 9px; margin-right: 2px; cursor: pointer; }
 .it .q { font-weight: 700; color: var(--cross); white-space: nowrap; }
-.qtag { display: inline-block; font: 700 .8rem var(--font-body); background: var(--fg); color: var(--surface); border-radius: 6px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
+.qtag { display: inline-block; font: 700 .8rem var(--font-body); background: var(--fg); color: #fff; border-radius: 6px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
 .pickfoot { display: flex; justify-content: flex-end; margin-top: -4px; }
-.roundadd { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--surface); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px hsl(150 40% 10% / .3); }
+.roundadd { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px hsl(150 40% 10% / .3); }
 .roundadd svg { width: 22px; height: 22px; }
 .pickshop { margin-top: 10px; background: var(--surface); border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .pickshop h4 { margin: 0; font: 600 1rem var(--font-body); }
@@ -323,6 +391,16 @@ section.cat.hue ul { border-left-width: 6px; }
 li.needed .box .x { display: none !important; }
 .it.on, .blk.hue .it.on { background: none !important; box-shadow: none !important; }
 .it .n, .it.bold .n { font-weight: 400; }
+/* Amb línia de sota: el cercle i la píndola queden centrats amb la primera línia (el nom), no amb el bloc. */
+@property --lh { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.it { --lh: 1.2em; --bs: 18px; }
+body.fs1 .it { --bs: 14px; } body.fs3 .it { --bs: 24px; }
+.it:has(.nt) { align-items: flex-start; }
+.it:has(.nt) .b { margin-top: calc((var(--lh) - var(--bs)) / 2); }
+.it:has(.nt) .shp { margin-top: calc((var(--lh) - 1em - 6px) / 2); }
+body.fs3 .it:has(.nt) .shp { margin-top: calc((var(--lh) - 1em - 8px) / 2); }
+body.fs1 .it:has(.nt) .shp { margin-top: calc((var(--lh) - 7px) / 2); }
+.it .n .nt { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); line-height: 1.2; margin-top: 1px; }
 .it.on .n { font-weight: 700 !important; }
 /* Punt ple i filet del color (fosc) de la família */
 .blk.hue .it.on .b { background: var(--cd) !important; border-color: var(--cd) !important; }
@@ -351,12 +429,64 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .lphead { display: flex; align-items: center; gap: 10px; }
 .lpsheet .qn { flex: 1; white-space: normal !important; }
 .lpsheet .lpx { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 700 1rem/1 var(--font-body); cursor: pointer; }
-.lpsheet .lpbtns { display: flex; gap: 28px; }
-.lpsheet .lpbtns .btn { flex: 1; justify-content: center; min-height: 44px; }
-.lpsheet .lpbtns .btn:last-child:not(:first-child) { margin-left: auto; }
+/* Criteri únic dels diàlegs: botons píndola de 44px, mateixa amplada, 12px entre ells.
+   L'acció secundària (Cancel·la, No, Tanca…) a l'esquerra i la principal (verda o vermella plena) a la dreta. */
+.lpsheet .lpbtns, .vbtns, .summary .clrask { display: flex; gap: 12px; flex-wrap: wrap; }
+.lpsheet .lpbtns .btn, .vbtns .btn, .summary .clrask .btn { flex: 1 1 0; min-width: 0; justify-content: center; align-items: center; display: inline-flex; min-height: 44px; margin: 0 !important; }
+.lpsheet .lpbtns .btn:not(.primary):not(.danger), .vbtns .btn:not(.primary):not(.danger), .summary .clrask .btn:not(.primary):not(.danger) { order: -1; }
+.vbtns .vhint, .summary .clrask span, .summary .clrask .cqt { flex: 1 1 100%; order: -2; }
+.summary .clrask { background: var(--surface) !important; border: 1px solid var(--line) !important; box-shadow: 0 -4px 18px rgba(0,0,0,.10); padding: 14px 16px !important; gap: 8px 12px !important; }
+.summary .clrask .cqt { order: -3; font: 700 1rem var(--font-body); color: var(--fg); }
+.summary .clrask span { color: var(--muted); font-size: .9rem !important; margin-bottom: 4px; }
 .lpsheet input, .lpsheet select { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
+.lpsheet .lpshop { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--fg); }
+.lpsheet .lplvl { display: flex; flex-direction: column; gap: 8px; }
+.lpsheet .lpshops .lpmsg { margin: 0 0 6px; }
+.revbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 0 0 12px; }
+.revbar span { display: block; height: 100%; background: var(--accent); }
+.revcard { border: 2px solid var(--c) !important; text-align: center; padding: 18px 16px !important; }
+.revcard .revfam { display: inline-flex; width: auto; align-items: center; gap: 6px; background: var(--c); border-radius: 999px; padding: 3px 12px 3px 3px; font: 700 .72rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 12px; }
+.revcard .revname { font: 700 1.35rem var(--font-body); margin: 0 0 2px; }
+.revcard .revnote { color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
+.revcard .revq { font-size: 1.05rem; margin: 14px 0 6px; }
+.revcard .revbtns { display: flex; gap: 10px; margin-top: 16px; }
+.revcard .revbtns .btn { flex: 1; min-height: 52px; font-size: 1rem; }
+.revcard .revno { border-color: var(--cross) !important; color: var(--cross) !important; }
+.revdone { text-align: center; } .revdone .big { font: 700 1.2rem var(--font-body); }
+.qtybar.lpsheet.over { z-index: 40 !important; }
+.bssel { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; font: inherit; background: #fff; color: var(--fg); margin-bottom: 6px; }
+.byshop h3 { margin: 0 0 4px; font-size: 1rem; }
+.byshop h3 .cnt { font-weight: 400; color: var(--muted); }
+.byshop .bsrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 9px 0; font: inherit; color: var(--fg); cursor: pointer; }
+.byshop .bsn .nt { display: block; font-size: .78rem; color: var(--muted); }
+.byshop .bsx { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.lpsheet .lpshopchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lpsheet .lpshopchips .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: .85rem; color: var(--fg); }
+.lpsheet .lpshopchips .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lpsheet .lppv { display: flex; flex-direction: column; line-height: 1.25; }
+.lpsheet .lppv .lpsub { font-size: .8rem; color: var(--muted, #6b7280); }
+.lpsheet .lpshop input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.lpsheet .lpthumbs { display: flex; gap: 8px; }
+.lpsheet .lpthumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); }
 .lpsheet .lpmsg { margin: 0; font-size: .88rem; color: var(--muted); }
 .it, .row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.clrw.hascam > input { padding-right: 128px !important; }
+.clrw.hascam .clrx { right: 86px; }
+.clrw .qcam { position: absolute; right: 46px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.clrw .qcam[hidden] { display: none; }
+.qcam svg { width: 20px; height: 20px; }
+/* tots els botons rodons: cercle de 36 px i dibuix de 20 px */
+#qMic svg, .qcam svg, .summary .cnt .fbtn svg, .summary .cnt .xic svg { width: 20px !important; height: 20px !important; }
+/* 28/11: ordre a la caixa de cerca → micro i, a la dreta de tot, la càmera */
+.clrw.hascam .qcam { right: 4px !important; }
+.clrw.hascam.hasmic .qmic { right: 46px !important; }
+.mcard.plan h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; }
+.mcard.plan .pn { font: 400 .85rem var(--font-body); color: var(--muted); }
+.mcard.plan .pr { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.mcard.plan .pt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mcard.plan .pnm { font-weight: 600; }
+.mcard.plan .pw { font-size: .78rem; color: var(--muted); }
+.mcard.plan select { flex: none; max-width: 130px; height: 36px; padding: 0 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 400 .85rem var(--font-body); }
 /* Selector de quantitat: cinta fixa a baix; nom a l'esquerra, − n + i ✓ a la dreta */
 .qtybar { left: 0 !important; right: 0 !important; bottom: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; border-radius: 0 !important; box-shadow: 0 -4px 14px hsl(150 30% 10% / .10) !important; flex-direction: row !important; align-items: center; gap: 10px !important; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) !important; z-index: 12 !important; }
 .qtybar .qn { flex: 1; min-width: 0; font-size: .95rem; }
@@ -387,6 +517,7 @@ li.needed .name { font-weight: inherit; }
   body.printing { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.printing #print { position: static; left: auto; }
 }
+.provesbar { margin: -8px -16px 2px; padding: 5px 16px; background: #f08a24; color: #fff; font: 800 .8rem var(--font-body); letter-spacing: .08em; text-align: center; text-transform: uppercase; }
 </style>
 
 <style>
@@ -407,6 +538,203 @@ html, body { margin: 0; }
 .mlist em { color: var(--muted); font-size: .85rem; }
 .madd { display: flex; gap: 8px; }
 .madd input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+/* 29/11: pla de compra a «Al súper» */
+.shopgrp { margin-bottom: 18px; }
+.shophead { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 4px 4px 14px; margin: 6px 0 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); }
+.shophead .pin svg { width: 18px; height: 18px; display: block; }
+.shophead .shn { font: 700 1.02rem var(--font-body); color: var(--fg); }
+.shophead .shc { color: var(--muted); font-size: .88rem; flex: 1; }
+.shophead.done { opacity: .6; }
+.shonly { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .85rem var(--font-body); cursor: pointer; }
+.planhint { margin: 2px 4px 8px; }
+details.cat.others > summary { cursor: pointer; font: 600 .8rem var(--font-body); color: var(--muted); padding: 8px 4px; }
+/* 29/11: «Cerca / afegeix producte» ha de cabre: sense text no cal reservar lloc per a la ✕ */
+.clrw.hascam > input:placeholder-shown { padding-right: 86px !important; padding-left: 14px !important; }
+.clrw.hascam > input::placeholder { letter-spacing: -0.01em; }
+@media (max-width: 380px) { .clrw.hascam > input::placeholder { font-size: .84rem; } }
+.shophead .shb { flex: none; font: 600 .68rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+.shophead .shb.ob { border-color: var(--accent); color: var(--accent); }
+.shophead .shc { min-width: 0; }
+.shophead { padding-top: 6px; padding-bottom: 6px; border-radius: 24px; }
+.shophead .shtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.shophead .shl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.shophead .shc { flex: none; font-size: .82rem; line-height: 1.2; }
+.shopsm { gap: 0; }
+.shopsm h3 { margin-bottom: 8px; }
+.smrow { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-top: 1px solid var(--line); }
+.smrow:first-child { border-top: 0; }
+.smrow .smn { flex: 1; display: flex; flex-direction: column; font: 600 1rem var(--font-body); }
+.smrow .smc { font: 400 .8rem var(--font-body); color: var(--muted); }
+.smx { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--cross); font: 600 .85rem var(--font-body); cursor: pointer; }
+.smrow.ask { flex-direction: column; align-items: stretch; padding: 10px 0; }
+.smrow.ask p { margin: 0 0 8px; font-size: .9rem; }
+.smadd { display: flex; gap: 8px; }
+.smadd input { flex: 1; min-width: 0; font: 400 1rem var(--font-body); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.smadd .btn { border-radius: 999px; }
+.smsug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.smrow.ask .lpbtns { display: flex; gap: 8px; } .smrow.ask .lpbtns .btn { flex: 1; border-radius: 999px; }
+.shopjump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; margin: 0 0 4px; }
+.shopjump::-webkit-scrollbar { display: none; }
+.sjp { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .9rem var(--font-body); cursor: pointer; white-space: nowrap; }
+.sjp .sjn { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: .8rem; }
+.sjp.done { opacity: .55; }
+/* 29/11: cinta més petita i fixa a la capçalera */
+#jumpBox:empty { display: none; }
+#jumpBox { width: 100%; order: 99; }
+.shopjump { gap: 4px; padding: 2px 0 0; margin: 0; }
+.sjp { height: 32px; gap: 4px; padding: 0 3px 0 9px; font-size: .76rem; }
+.sjp.on { background: var(--accent); color: #fff; } .sjp.on .sjn { background: #fff; color: var(--accent); }
+.sjp .sjn { min-width: 24px; height: 24px; padding: 0 5px; font-size: .72rem; }
+.lpcol { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 4px; }
+.lpcol .btn { width: min(62%, 240px); min-height: 44px; border-radius: 999px; justify-content: center; text-align: center; }
+.lplvl .lpq { margin: 0 0 4px; font: 600 .9rem var(--font-body); }
+.lppv .lpk { display: block; font: 600 .72rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.lpcol.rev { flex-direction: column-reverse; }
+/* 29/11 (Albert): botons d'acció a la zona còmoda del dit índex dret (terç inferior, meitat dreta): en columna, a la dreta; la principal a baix */
+.lpsheet .lpbtns, .vbtns, .summary .clrask, .smrow.ask .lpbtns, .revcard .revbtns { flex-direction: column !important; align-items: flex-end !important; flex-wrap: nowrap !important; gap: 8px !important; }
+.lpsheet .lpbtns .btn, .vbtns .btn, .summary .clrask .btn, .smrow.ask .lpbtns .btn, .revcard .revbtns .btn { flex: none !important; width: min(62%, 240px) !important; border-radius: 999px; }
+.smrow.ask .lpbtns .btn:not(.primary):not(.danger), .revcard .revbtns .revno { order: -1; }
+.vbtns .vhint, .summary .clrask span, .summary .clrask .cqt { align-self: stretch; }
+/* 29/11: mode fosc (Automàtic segons el mòbil, o Clar / Fosc triat al menú; es desa a cada mòbil) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1411; --surface: #17201b; --fg: #e4ece7; --muted: #9eb0a6; --line: #2b3832;
+  --accent: #2f8a55; --accent-soft: #1d3527; --cross: #e0604c; --cross-soft: #3a1f1a;
+  --cl: 28%; --cbg: 12%; --cs: 30%; --cdl: 76%;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0e1411; --surface: #17201b; --fg: #e4ece7; --muted: #9eb0a6; --line: #2b3832;
+  --accent: #2f8a55; --accent-soft: #1d3527; --cross: #e0604c; --cross-soft: #3a1f1a;
+  --cl: 28%; --cbg: 12%; --cs: 30%; --cdl: 76%;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] body, :root:not([data-theme="light"]) body { }
+.dk-bg { }
+.cic, .summary .cnt > .sico, .bssel, .lpsheet .lpshopchips .chip:not(.on) { background: var(--surface) !important; }
+body::after { background: var(--surface); }
+section.cat.donecart ul { background: var(--surface); }
+.sjp.on .sjn { background: var(--surface); }
+/* 29/11: esquerrans: els botons dels diàlegs van a l'esquerra */
+body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, body.lefty .smrow.ask .lpbtns, body.lefty .revcard .revbtns, body.lefty .lpcol { align-items: flex-start !important; }
+.prefseg { display: flex; gap: 6px; flex-wrap: wrap; }
+.prefseg .chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
+.prefseg .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .blk.hue .it.on .b, :root:not([data-theme="light"]) section.cat.hue li.needed .box { background: hsl(var(--h) 48% 40%) !important; border-color: hsl(var(--h) 48% 40%) !important; } }
+:root[data-theme="dark"] .blk.hue .it.on .b, :root[data-theme="dark"] section.cat.hue li.needed .box { background: hsl(var(--h) 48% 40%) !important; border-color: hsl(var(--h) 48% 40%) !important; }
+.mtabs { display: flex; gap: 6px; margin: 0 0 12px; }
+.mtabs .chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
+.mtabs .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.meta .also { display: block; font: 600 .72rem var(--font-body); color: var(--accent); margin-top: 1px; }
+/* 29/11: «Al súper» simple: targeta àmplia per súper, famílies discretes, tatxat clar */
+.scard { background: var(--surface); border: 1.5px solid var(--accent); border-radius: 22px; margin: 0 0 18px; overflow: hidden; }
+.scard .sch { display: flex; align-items: baseline; gap: 8px; padding: 12px 18px; background: var(--accent); color: #fff; }
+.scard .schn { font: 700 1.15rem var(--font-body); }
+.scard .schs { font-size: .8rem; opacity: .85; }
+.scard .schc { margin-left: auto; font: 600 .85rem var(--font-body); opacity: .95; }
+.scard.gen { border-color: var(--line); }
+.scard.gen .sch { background: var(--accent-soft); color: var(--fg); }
+.scard.alldone { opacity: .6; }
+.sfam { display: flex; align-items: center; gap: 6px; padding: 12px 18px 4px; font: 600 .68rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sfam i { width: 8px; height: 8px; border-radius: 50%; background: hsl(var(--h) 45% 50%); }
+.prw { display: flex; align-items: center; }
+.prw.done { background: color-mix(in srgb, var(--muted) 9%, transparent); }
+.prow { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 6px 8px 18px; border: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+.prow .pc { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; color: transparent; }
+.prow .pc svg { width: 16px; height: 16px; }
+.prow .pt { display: flex; flex-direction: column; min-width: 0; }
+.prow .pnm { font-size: 1.05rem; }
+.prow .pq { font-weight: 700; color: var(--accent); }
+.prow .pnote, .prow .palso { font-size: .8rem; color: var(--muted); }
+.prow .palso { color: var(--accent); font-weight: 600; }
+.prow.done .pc { background: var(--accent); border-color: var(--accent); color: #fff; }
+.prow.done .pnm { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+.prow.done .pnote, .prow.done .palso, .prow.done .pq { opacity: .6; }
+.pmore { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+/* 29/11: tic del filtre: cercle verd ple, de la mida de les icones i ben centrat */
+.lpsheet .famr .fk { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.lpsheet .famr .fk.on { background: var(--accent); }
+.lpsheet .famr .fk svg { width: 18px; height: 18px; display: block; }
+.sjp .sjn.sjk { display: grid; place-items: center; padding: 0; width: 24px; min-width: 24px; }
+.sjp .sjn.sjk svg { width: 14px; height: 14px; display: block; }
+/* 29/11: sense caixa de cerca a «Al súper» */
+.row1.hasmenu { position: relative; }
+.row1 #btnMenu { flex: none; height: 46px; width: 46px; border-radius: 999px; position: relative; }
+.row1 #btnMenu { overflow: visible; }
+.row1 #btnMenu .sync { position: absolute; top: -3px; right: -9px; pointer-events: none; }
+.row1 #btnMenu .sync i { width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--bg); }
+.search[hidden] { display: none !important; }
+/* 29/11: comptador del carro sempre a baix a «Al súper» */
+.footer .ccount { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.footer .ccount .cline .ct { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.footer .ccount .cline { min-width: 0; display: flex; align-items: center; gap: 8px; font-size: .95rem; color: var(--muted); white-space: nowrap; }
+.footer .ccount .cline b { color: var(--fg); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.footer .ccount .sico { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.footer .ccount .sico svg { width: 18px; height: 18px; }
+.footer .ccount .cbar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.footer .ccount .cbarf { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.footer .ccount .chint { font-size: .85rem; color: var(--accent); font-weight: 600; }
+.footer .cunmark { flex: none; width: 44px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.footer .cunmark .xic { width: 34px; height: 34px; border-radius: 50%; background: var(--cross); color: #fff; display: grid; place-items: center; }
+/* 29/11 (Albert): «Al súper» amb el mateix criteri gràfic que «A casa»:
+   filets prims i grisos, capçalera en píndola suau, cercles i lletra de la mateixa mida (segons la mida A/A triada) i color de família */
+body { --rowfs: 12.8px; --rowh: 34px; --bsz: 18px; }
+body.fs1 { --rowfs: 11px; --rowh: 30px; --bsz: 14px; }
+body.fs3 { --rowfs: 16.8px; --rowh: 40px; --bsz: 24px; }
+.scard { border: 1px solid var(--line) !important; border-radius: 18px; background: var(--surface); }
+.scard .sch { margin: 6px; border-radius: 999px; padding: 8px 14px; background: var(--accent-soft) !important; color: var(--fg) !important; align-items: center; }
+.scard .schn { font: 700 .8rem var(--font-body) !important; letter-spacing: .07em; text-transform: uppercase; }
+.scard .schs { font-size: .75rem; opacity: 1; color: var(--muted); }
+.scard .schc { font: 600 .78rem var(--font-body) !important; color: var(--muted); opacity: 1 !important; }
+.scard.gen .sch { background: color-mix(in srgb, var(--muted) 12%, var(--surface)) !important; }
+.sfam { padding: 8px 16px 2px; }
+.sfam i { background: var(--cd) !important; }
+.prow { min-height: var(--rowh); gap: 10px; padding: 4px 6px 4px 16px; }
+.prow .pnm { font-size: var(--rowfs) !important; }
+.prow .pnote, .prow .palso { font-size: calc(var(--rowfs) * .78); }
+.prow .pc { width: var(--bsz); height: var(--bsz); border: 1px solid var(--cd) !important; }
+.prow .pc svg { width: 62%; height: 62%; }
+.prow.done .pc { background: var(--cd) !important; border-color: var(--cd) !important; }
+.prw.done { background: none; }
+.pmore { width: 40px; height: var(--rowh); font-size: 1rem; }
+/* 29/11 (Albert): filets de caixes i targetes en verd fosc, com la cinta dels súpers */
+.scard { border-color: var(--accent) !important; }
+#q, .row1 .modes, .row1 #btnMenu, .summary .cnt { border: 1px solid var(--accent) !important; }
+/* 29/11: píndola del carro a «Al súper», igual que la d'A casa */
+.summary .cnt.shopcnt .ct { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
+.summary .cnt.shopcnt .chint { font-size: .78rem; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.summary .cnt.shopcnt .clrall { margin-left: auto !important; flex: none; }
+.summary .cnt.shopcnt .cacaba { flex: none; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 600 .95rem var(--font-body); cursor: pointer; white-space: nowrap; }
+#list > .scard:first-child { margin-top: 10px; }
+body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !important; }
+.summary .cnt.shopcnt { gap: 6px !important; }
+.summary .cnt.shopcnt > .sico.num { margin-right: 0 !important; }
+.summary .cnt.shopcnt .ct { padding-left: 0 !important; margin-left: 0 !important; color: var(--fg); }
+/* 30/11 (Albert): nom del súper més gran; Genèrics igual que la resta */
+.scard .schn { font-size: 1.05rem !important; }
+.scard .schc, .scard .schs { font-size: .85rem !important; }
+.scard.gen { border-color: var(--accent) !important; }
+.scard.gen .sch { background: var(--accent-soft) !important; }
+/* 30/11: Historial i estadístiques amb el criteri unificat */
+#menu .mcard, #menu .trip { border-color: var(--accent); border-radius: 18px; }
+#menu .mcard h3 { font-size: 1.1rem; }
+.trip summary { align-items: center; font-size: 1.02rem; }
+.trip summary .ts { font-size: .92rem; }
+.trip summary .tchev { flex: none; width: 22px; text-align: center; font: 700 1.3rem/1 var(--font-body); color: var(--accent); transition: transform .2s; }
+.trip[open] summary .tchev { transform: rotate(90deg); }
+.trip .tl { font-size: 1rem; }
+.kpi span { font-size: .82rem; }
+.brow { font-size: 1rem; grid-template-columns: minmax(0, 1.5fr) minmax(40px, 1fr) auto; }
+.brow .bl { white-space: normal; overflow: visible; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.brow .bv { font-size: .92rem; }
+#menu .vhint { font-size: .88rem; }
+/* 30/11: eina «Passa a l'app real» */
+.trrow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.trrow .trck { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.trrow .trn { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.trrow .trn b { font-weight: 600; }
+.trrow .trn small { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.trline { font-size: .92rem; }
+.trok { color: var(--accent) !important; font-weight: 600; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -430,6 +758,9 @@ html, body { margin: 0; }
       
       
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="prodFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="prodGal" accept="image/*" multiple hidden>
+      <button class="qcam" id="qCam" type="button" aria-label="Fes una foto al producte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ibtn" id="btnView" aria-label="Canvia a llista gran"><svg id="icoView" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
       <button class="ibtn" id="btnShare" aria-label="Comparteix el que falta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg></button>
       <button class="ibtn" id="btnPrint" aria-label="Imprimeix la llista o desa-la en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/></svg></button>
@@ -440,7 +771,7 @@ html, body { margin: 0; }
     <input id="say" type="text" placeholder="Ex: llet, ous i paper de cuina" autocomplete="off" enterkeyhint="done" aria-label="Digues o escriu què falta" hidden>
     <p class="vmsg" id="vmsg" role="status" hidden></p>
     <div class="search" id="searchRow">
-      <input id="q" type="search" placeholder="Cerca un producte" autocomplete="off" aria-label="Busca o afegeix un producte">
+      <input id="q" type="search" placeholder="Cerca / afegeix producte" autocomplete="off" aria-label="Busca o afegeix un producte">
       <button class="qmic" id="qMic" type="button" aria-label="Dicta el producte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
       <button class="ibtn sbtn" id="btnTicket" aria-label="Fes una foto al tiquet" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ibtn sbtn" id="btnMenu" aria-label="Més opcions" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -475,7 +806,10 @@ const ICONS = '<svg class="x" viewBox="0 0 16 16" fill="none" stroke-width="2.6"
 const state = { qtyFor: null, shopEdit: false, askTicket: false, prices: {}, ticket: null, items: [], cats: [], shops: {}, routes: {}, routeDraft: null, learn: {}, seqMem: {}, reorder: false, shop: "", mode: "home", view: "sheet", q: "", editing: null, confirmClose: false, readOnly: false, loaded: false };
 let db = null;
 const $ = (id) => document.getElementById(id);
-try { const m = localStorage.getItem("mode"); if (m === "shop" || m === "home") state.mode = m; state.shop = Date.now() - (+localStorage.getItem("shopAt") || 0) < 3 * 3600e3 ? (localStorage.getItem("shop") || "") : ""; const v = localStorage.getItem("view"); if (v === "list" || v === "sheet") state.view = v; } catch (e) {}
+try { const m = localStorage.getItem("mode"); if (m === "shop" || m === "home") state.mode = m; state.shop = ""; /* 29/11: en obrir l'app «Al súper» sempre mostra el pla sencer (no es recorda cap súper fixat) */ /* la «llista gran» a casa s'ha retirat (28/11): a casa sempre full sencer */ } catch (e) {}
+/* mida de lletra a casa: 1 petita (3 columnes) · 2 normal (2) · 3 gran (1); es recorda en aquest mòbil */
+state.fs = 2; try { const f = +localStorage.getItem("fs"); if (f >= 1 && f <= 3) state.fs = f; } catch (e) {}
+function setFs(f) { state.fs = f; try { localStorage.setItem("fs", String(f)); } catch (e) {} render(); }
 function setView(v) { state.view = v; state.editing = null; try { localStorage.setItem("view", v); } catch (e) {} render(); }
 function renderSheet(pool, list) {
   const grid = el("div", { class: "grid" });
@@ -486,7 +820,10 @@ function renderSheet(pool, list) {
     for (const it of items) {
       blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
         onclick: () => toggleNeed(it) },
-        el("span", { class: "b", "aria-hidden": "true" }, it.needed ? "✕" : ""), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null)));
+        (() => { const b = el("span", { class: "b", "aria-hidden": "true" }); if (it.needed) b.innerHTML = '<svg viewBox="0 0 10 10" width="62%" height="62%"><path d="M2 2l6 6M8 2l-6 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>'; return b; })(), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null),
+        Array.isArray(it.shops) && it.shops.length ? el("span", { class: "shp", role: "button", tabindex: "0", "aria-label": "Súper: " + it.shops.map((k) => state.shops[k] || k).join(", ") + ". Toca per canviar-lo",
+          onclick: (e) => { e.stopPropagation(); state.lp = { id: it.id, step: "shop" }; renderLp(); },
+          onpointerdown: (e) => e.stopPropagation() }, shopShort(it.shops[0]) + (it.shops.length > 1 ? " +" + (it.shops.length - 1) : "")) : null));
     }
     grid.append(blk);
   }
@@ -512,11 +849,12 @@ function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" 
 function pdot(it) { return it.dotColor ? el("span", { class: "pdot", style: "background:" + it.dotColor, "aria-hidden": "true" }) : null; }
 function forShop(i) { return !state.shop || !Array.isArray(i.shops) || !i.shops.length || i.shops.includes(state.shop); }
 function renderChips() {
+  { const cam = $("qCam"); let sf = null; try { sf = sampleFn; } catch (e) {} cam.hidden = !sf || !!state.readOnly; cam.parentNode.classList.toggle("hascam", !cam.hidden); }
   const c = $("chips"); c.replaceChildren();
   if (state.mode === "shop") {
     /* La botiga es tria a «On compres avui?»; aquí només es mostra la triada, i en tocar-la es pot canviar. */
-    c.hidden = !state.shop || state.shopEdit; c.setAttribute("aria-label", "Botiga d'avui");
-    if (state.shop) c.append(el("button", { class: "chip shopnow", onclick: () => { commitSeq(); state.shop = ""; state.reorder = false; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, pinIcon(), (state.shops[state.shop] || state.shop), el("span", { class: "chg" }, " · canvia")));
+    c.hidden = true; /* 29/11: el súper triat es mostra a la capçalera del pla */ c.setAttribute("aria-label", "Botiga d'avui");
+    if (state.shop) c.append(el("button", { class: "chip shopnow", onclick: () => { commitSeq(); state.shop = ""; state.reorder = false; try { localStorage.removeItem("shopAt"); } catch (e) {} render(); window.scrollTo({ top: 0 }); } }, pinIcon(), (state.shops[state.shop] || state.shop), el("span", { class: "chg" }, " · mostra-ho tot")));
   } else {
     const cats = catOrder().filter((ct) => state.items.some((i) => (i.cat || "Altres") === ct));
     c.hidden = !cats.length || !!state.q || state.view === "sheet"; c.setAttribute("aria-label", "Ves a la categoria");
@@ -530,6 +868,8 @@ function renderChips() {
 }
 
 function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
+/* 29/11: replaceChildren/append escrivien «null» quan una peça opcional no hi és (es veia «nullnull» a la fitxa de la foto) */
+for (const m of ["replaceChildren", "append"]) { const f = Element.prototype[m]; Element.prototype[m] = function (...k) { return f.apply(this, k.filter((x) => x != null)); }; }
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
   for (const k in attrs || {}) { if (k === "class") e.className = attrs[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] != null) e.setAttribute(k, attrs[k]); }
@@ -548,7 +888,7 @@ function baseOrder() {
 /* Al súper, si la botiga triada té un ordre de passadissos desat, les famílies van en aquell ordre. */
 function catOrder() {
   const known = baseOrder();
-  const route = state.mode === "shop" && state.shop ? (state.routeDraft || state.routes[state.shop]) : null;
+  const route = null; /* 29/11: recorregut per súper retirat; les famílies fan de passadissos */
   if (!Array.isArray(route) || !route.length) return known;
   const pos = (c) => { const i = route.indexOf(c); return i < 0 ? 1000 + known.indexOf(c) : i; };
   return known.slice().sort((a, b) => pos(a) - pos(b));
@@ -556,7 +896,7 @@ function catOrder() {
 /* Recorregut après per botiga: routes/{botiga}.pos = { idProducte: 0..1 } (0 = entrada, 1 = caixa). */
 function rk() { return state.shop || "_"; }
 function learned() { return state.learn[rk()] || {}; }
-function learnedOn() { return state.mode === "shop" && Object.keys(learned()).length > 0; }
+function learnedOn() { return false; } /* 29/11: aprenentatge del recorregut retirat */
 function seqKey() { return "seq:" + rk(); }
 function getSeq() { try { return JSON.parse(localStorage.getItem(seqKey()) || "[]"); } catch (e) { return state.seqMem[rk()] || []; } }
 function setSeq(a) { state.seqMem[rk()] = a; try { localStorage.setItem(seqKey(), JSON.stringify(a)); } catch (e) {} }
@@ -564,6 +904,7 @@ function trackTick(id, on) {
   const a = getSeq().filter((x) => x !== id); if (on) a.push(id); setSeq(a);
 }
 function commitSeq() {
+  setSeq([]); return; /* 29/11: ja no s'aprèn el recorregut */
   if (!db) return;
   const a = getSeq(); if (a.length < 2) return;
   const pos = Object.assign({}, learned());
@@ -612,6 +953,52 @@ async function addShop(name) {
   try { await db.doc("config/main").update({ shops }); } catch (e) { showNote("No s'ha pogut afegir el súper."); }
 }
 const SHOP_CANDIDATES = ["Aldi", "Ametller Origen", "Bonpreu", "Caprabo", "Carrefour", "Condis", "Consum", "Dia", "Esclat", "La Sirena", "Lidl", "Mercadona", "Plusfresc", "Spar", "Suma"];
+/* 29/11: menú ☰ → Súpers: afegir i treure súpers. Treure un súper NO toca els productes: el súper queda desat a config/main.shopsOff
+   i, si el tornes a afegir, els productes que el tenien apuntat el recuperen. */
+function shopUse(k) { return state.items.filter((i) => Array.isArray(i.shops) && i.shops.includes(k)).length; }
+async function saveShops(shops, off) {
+  state.shops = shops; state.cfg = Object.assign({}, state.cfg, { shops, shopsOff: off }); if (!shops[state.shop]) state.shop = "";
+  render(); renderMenu();
+  try { await db.doc("config/main").update({ shops, shopsOff: off }); } catch (e) { showNote("No s'han pogut desar els súpers."); }
+}
+function addShopNamed(name) {
+  name = cap((name || "").trim()); if (!name) return;
+  if (Object.values(state.shops).some((v) => norm(v) === norm(name))) { showNote("«" + name + "» ja hi és."); return; }
+  const off = Object.assign({}, state.cfg.shopsOff || {});
+  let k = Object.keys(off).find((x) => norm(off[x]) === norm(name));
+  if (k) delete off[k];
+  else {
+    const base = norm(name).replace(/[^a-z]/g, "").toUpperCase() || "S"; k = base.slice(0, 1);
+    for (let i = 2; (state.shops[k] || off[k]) && i <= base.length; i++) k = base.slice(0, i);
+    if (state.shops[k] || off[k]) k = base + (Date.now() % 1000);
+  }
+  saveShops(Object.assign({}, state.shops, { [k]: name }), off);
+}
+function renderShopsPanel(w) {
+  const keys = Object.keys(state.shops).sort((a, b) => state.shops[a].localeCompare(state.shops[b], "ca"));
+  w.append(el("p", { class: "vhint" }, "Els súpers on compreu. Els fa servir el pla de compra i la fitxa de cada producte."));
+  const card = el("section", { class: "mcard shopsm" });
+  if (!keys.length) card.append(el("p", { class: "mempty" }, "Encara no hi ha cap súper."));
+  for (const k of keys) {
+    const n = shopUse(k);
+    if (state.shopDel === k) {
+      card.append(el("div", { class: "smrow ask" }, el("p", {}, el("b", {}, "Treure " + state.shops[k] + "?"), " " + (n ? n + (n === 1 ? " producte el té apuntat. No es toca: si el tornes a afegir, el recupera." : " productes el tenen apuntat. No es toquen: si el tornes a afegir, el recuperen.") : "Cap producte el té apuntat.")),
+        el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: () => { state.shopDel = null; renderMenu(); } }, "No"),
+          el("button", { class: "btn danger solid", onclick: () => { state.shopDel = null; const shops = Object.assign({}, state.shops); const off = Object.assign({}, state.cfg.shopsOff || {}, { [k]: shops[k] }); delete shops[k]; saveShops(shops, off); } }, "Sí, treu-lo"))));
+      continue;
+    }
+    card.append(el("div", { class: "smrow" }, el("span", { class: "smn" }, state.shops[k], el("span", { class: "smc" }, n ? n + (n === 1 ? " producte" : " productes") : "cap producte")),
+      el("button", { class: "smx", "aria-label": "Treu " + state.shops[k], onclick: () => { state.shopDel = k; renderMenu(); } }, "Treu")));
+  }
+  w.append(card);
+  const inp = el("input", { placeholder: "Nom del súper", "aria-label": "Nom del súper nou", autocomplete: "off", onkeydown: (e) => { if (e.key === "Enter") { addShopNamed(inp.value); inp.value = ""; } } });
+  const add = el("section", { class: "mcard shopsm" }, el("h3", {}, "Afegeix un súper"),
+    el("div", { class: "smadd" }, inp, el("button", { class: "btn primary", onclick: () => { addShopNamed(inp.value); inp.value = ""; } }, "Afegeix")));
+  const off = state.cfg.shopsOff || {};
+  const sug = SHOP_CANDIDATES.concat(Object.values(off)).filter((c, i, a) => a.indexOf(c) === i && !Object.values(state.shops).some((v) => norm(v) === norm(c))).sort((a, b) => a.localeCompare(b, "ca"));
+  if (sug.length) add.append(el("div", { class: "smsug" }, ...sug.map((c) => el("button", { class: "chip", onclick: () => addShopNamed(c) }, "+ " + c))));
+  w.append(add);
+}
 function shopEditor() {
   const active = new Set(Object.values(state.shops).map(norm));
   const all = SHOP_CANDIDATES.slice(); for (const v of Object.values(state.shops)) if (!all.some((c) => norm(c) === norm(v))) all.push(v);
@@ -648,7 +1035,7 @@ let qtyWrite = null;
 function closeQty() { state.qtyFor = null; state.qd = null; clearTimeout(qtyTimer); $("qtybar").hidden = true; }
 function renderQty() {
   const bar = $("qtybar"); const it = state.items.find((x) => x.id === state.qtyFor);
-  if (!it || state.readOnly || state.mode !== "home") { bar.hidden = true; return; }
+  if (!it || state.readOnly) { bar.hidden = true; return; }
   clearTimeout(qtyTimer); qtyTimer = setTimeout(closeQty, 4000);
   const d = state.qd, q = d.q;
   const set = (nq) => { nq = Math.max(1, nq); d.q = nq; renderQty(); clearTimeout(qtyWrite); const id = it.id; qtyWrite = setTimeout(() => write(id, { qty: nq }), 350); };
@@ -671,8 +1058,35 @@ for (const ev of ["pointerup", "pointercancel", "pointerleave"]) $("list").addEv
 $("list").addEventListener("click", (e) => { if (lp.fired) { lp.fired = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $("list").addEventListener("contextmenu", (e) => { if (e.target.closest("[data-id]")) e.preventDefault(); });
 function openLp(id) { closeQty(); state.lp = { id, step: "menu" }; renderLp(); }
-function closeLp() { state.lp = null; $("lpsheet").hidden = true; }
+function closeLp() { state.lp = null; state.photo = null; $("lpsheet").hidden = true; $("lpsheet").classList.remove("over"); }
+function shopShort(k) { const n = String(state.shops[k] || k).replace(/^(La|El|Els|Les)\s+/i, ""); return n.length <= 7 ? n : n.slice(0, 5) + "."; }
+const TICK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+function tickEl(on, cls) { const t = el("span", { class: cls || "fk", "aria-hidden": "true" }); if (on) { t.classList.add("on"); t.innerHTML = TICK_SVG; } return t; }
+function renderFam() {
+  const bar = $("lpsheet");
+  const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
+  const tab = state.lp.tab || "fam";
+  const tabs = el("div", { class: "ftabs" }, ...[["fam", "Família"], ["shop", "Súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
+    (k === "fam" ? state.famFilter : state.shopFilter) ? el("span", { class: "fdot" }) : null)));
+  const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)), tickEl(on));
+  const done = () => { closeLp(); render(); window.scrollTo(0, 0); };
+  let list;
+  if (tab === "fam") {
+    const cats = catOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
+    list = [row(!state.famFilter, el("span", { class: "cic" }, "☰"), "Totes les famílies", null, () => { state.famFilter = ""; done(); }),
+      ...cats.map((c) => row(state.famFilter === c, catIcon(c), c, state.items.filter((i) => (i.cat || "Altres") === c).length, () => { state.famFilter = c; done(); }))];
+  } else {
+    const ks = Object.keys(state.shops || {}).filter((k) => state.items.some((i) => (i.shops || []).includes(k))).sort((a, b) => shopName(a).localeCompare(shopName(b), "ca"));
+    const none = state.items.filter((i) => !(i.shops || []).length).length;
+    list = [row(!state.shopFilter, el("span", { class: "cic" }, "☰"), "Tots els súpers", null, () => { state.shopFilter = ""; done(); }),
+      ...ks.map((k) => row(state.shopFilter === k, el("span", { class: "cic" }, "🛒"), shopName(k), state.items.filter((i) => (i.shops || []).includes(k)).length, () => { state.shopFilter = k; done(); })),
+      row(state.shopFilter === "-", el("span", { class: "cic" }, "🧺"), "Genèrics", none, () => { state.shopFilter = "-"; done(); })];
+  }
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Filtra"), x), tabs, el("div", { class: "famf" }, ...list));
+  bar.hidden = false;
+}
 function renderLp() {
+  if (state.lp && state.lp.step === "fam") return renderFam();
   const bar = $("lpsheet"); const L = state.lp; const it = L && state.items.find((x) => x.id === L.id);
   if (!it) { bar.hidden = true; return; }
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
@@ -680,16 +1094,26 @@ function renderLp() {
     const name = el("input", { type: "text", value: it.name, "aria-label": "Nom del producte" });
     const sel = el("select", { "aria-label": "Família" });
     for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === (it.cat || "Altres")) o.selected = true; sel.append(o); }
-    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Edita el producte"), x), name, sel,
-      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); await write(it.id, { name: n, cat: sel.value }); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+    const note = el("input", { type: "text", value: it.note || "", placeholder: "Línia de sota (p. ex. Hacendado · pot 200 g)", "aria-label": "Línia de sota" });
+    const cur = Array.isArray(it.shops) ? it.shops.slice() : [];
+    const shopBox = el("div", { class: "lpshops" }, el("p", { class: "lpmsg" }, "On es compra:"),
+      el("div", { class: "lpshopchips" }, ...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : ""), "aria-pressed": String(cur.includes(k)), onclick: () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", String(i < 0)); } }, state.shops[k]); return b; })));
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Edita el producte"), x), name, note, sel, shopBox,
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); const patch = { name: n, cat: sel.value }; const nt = note.value.trim(); if (nt !== (it.note || "")) patch.note = nt; const old = Array.isArray(it.shops) ? it.shops : []; if (cur.length !== old.length || cur.some((k) => !old.includes(k))) patch.shops = cur; await write(it.id, patch); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
     setTimeout(() => name.focus(), 50);
+  } else if (L.step === "shop") {
+    const cur = Array.isArray(it.shops) ? it.shops.slice() : [];
+    const chips = el("div", { class: "lpshopchips" }, ...Object.keys(state.shops).map((k) => { const b = el("button", { type: "button", class: "chip" + (cur.includes(k) ? " on" : "") }, state.shops[k]);
+      b.onclick = () => { const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k); b.classList.toggle("on", i < 0); }; return b; }));
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "On es compra «" + it.name + "»?"), x), chips,
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: async () => { closeLp(); await write(it.id, { shops: cur }); } }, "Desa"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   } else if (L.step === "del") {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Esborrar «" + it.name + "»?"), x),
       el("p", { class: "lpmsg" }, "S'esborra del tot de la llista, no només es desmarca. No es podrà recuperar."),
       el("div", { class: "lpbtns" }, el("button", { class: "btn danger solid", onclick: async () => { closeLp(); try { await db.collection("items").doc(it.id).delete(); } catch (e) { showNote("No s'ha pogut esborrar."); } } }, "Sí, esborra"), el("button", { class: "btn", onclick: closeLp }, "No")));
   } else {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.name), x),
-      el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: () => { L.step = "edit"; renderLp(); } }, "✎ Edita"), el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "🗑 Esborra del tot")));
+      el("div", { class: "lpbtns" }, el("button", { class: "btn danger", onclick: () => { L.step = "del"; renderLp(); } }, "Esborra del tot"), el("button", { class: "btn primary", onclick: () => { L.step = "edit"; renderLp(); } }, "Edita")));
   }
   bar.hidden = false;
 }
@@ -703,7 +1127,180 @@ function addShopBtn() {
 /* ---------- Menú: historial i estadístiques ---------- */
 const MES = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 const MESC = ["gen", "febr", "març", "abr", "maig", "juny", "jul", "ag", "set", "oct", "nov", "des"];
-function shopName(k) { return (state.shops && state.shops[k]) || k || "Sense botiga"; }
+/* Pla per súpers: on comprar cada producte de la llista.
+   1) Triat per tu (planShop) o un sol súper (marca pròpia / només allà) → aquell súper.
+   2) La resta: millor en un súper on ja has d'anar (menys viatges); entre aquests, el més barat si hi ha preus de tiquets.
+   3) Si no, el més barat conegut; si no hi ha preus, on compres més sovint. */
+function planList() {
+  const need = state.items.filter((i) => i.needed);
+  const all = Object.keys(state.shops || {});
+  const P = state.prices || {};
+  const price = (k, id) => (P[k] && P[k][id] ? P[k][id].eur : null);
+  const habit = {}; for (const t of state.trips || []) if (t.shop) habit[t.shop] = (habit[t.shop] || 0) + 1;
+  for (const it of state.items) for (const k of it.shops || []) habit[k] = (habit[k] || 0) + 0.01;
+  const res = {}, load = {};
+  const put = (it, k, why) => { res[it.id] = { shop: k, why }; if (k) load[k] = (load[k] || 0) + 1; };
+  const flex = [];
+  for (const it of need) {
+    if (it.planShop && all.includes(it.planShop)) put(it, it.planShop, "triat per tu");
+    else if (Array.isArray(it.shops) && it.shops.length === 1 && all.includes(it.shops[0])) put(it, it.shops[0], "només el tens apuntat en aquest súper");
+    else flex.push(it);
+  }
+  const fixed = Object.assign({}, load);
+  /* 29/11 (Albert): súpers obligatoris = on hi ha productes que només es venen allà; genèrics (sense súper apuntat) = llista a part;
+     la resta (venuts a més d'un súper) = recomanació, millor en un súper obligatori. */
+  flex.sort((a, b) => ((Array.isArray(a.shops) && a.shops.length) || 99) - ((Array.isArray(b.shops) && b.shops.length) || 99));
+  for (const it of flex) {
+    const cands = (Array.isArray(it.shops) ? it.shops : []).filter((k) => all.includes(k));
+    if (!cands.length) { put(it, "", "és genèric: el pots comprar a qualsevol súper"); continue; }
+    const cheapest = (ks) => ks.filter((k) => price(k, it.id) != null).sort((a, b) => price(a, it.id) - price(b, it.id))[0];
+    const visit = cands.filter((k) => load[k]);
+    const pnote = (k) => { const v = price(k, it.id); if (v == null) return ""; const c = cheapest(cands); return " · aquí val " + eur(v) + (c && c !== k && price(c, it.id) < v ? " (" + shopName(c) + ": " + eur(price(c, it.id)) + ")" : ""); };
+    if (visit.length) {
+      const c = cheapest(visit); const k = c || visit.sort((a, b) => (fixed[b] || 0) - (fixed[a] || 0) || load[b] - load[a])[0];
+      put(it, k, (fixed[k] ? "ja hi has d'anar per " + fixed[k] + (fixed[k] === 1 ? " producte" : " productes") : "hi aniràs igualment") + pnote(k));
+    } else {
+      const c = cheapest(cands);
+      if (c) put(it, c, "és on surt més barat" + pnote(c));
+      else { const k = cands.slice().sort((a, b) => (habit[b] || 0) - (habit[a] || 0))[0]; put(it, k, "és on compres més sovint"); }
+    }
+  }
+  return { need, res, price, fixed };
+}
+/* Revisió guiada: producte a producte, «Es compra a X?» → Sí, mantén / No, treu-ho */
+function startReview() {
+  const co = catOrder(); const list = [];
+  for (const it of state.items.slice().sort((a, b) => co.indexOf(a.cat || "Altres") - co.indexOf(b.cat || "Altres") || a.name.localeCompare(b.name, "ca")))
+    for (const k of (Array.isArray(it.shops) ? it.shops : [])) list.push({ id: it.id, k });
+  state.rev = { list, i: 0, log: [] };
+}
+function renderReview(w) {
+  const R = state.rev; if (!R) { startReview(); return renderReview(w); }
+  const n = R.list.length;
+  if (!n) { w.append(el("p", { class: "mempty" }, "Cap producte té cap súper apuntat.")); return; }
+  if (R.i >= n) {
+    const kept = R.log.filter((x) => x.keep).length, gone = R.log.length - kept;
+    w.append(el("section", { class: "mcard revdone" }, el("p", { class: "big" }, "✓ Revisió acabada"), el("p", { class: "vhint" }, kept + " mantinguts · " + gone + " trets."),
+      el("div", { class: "lpbtns" }, R.log.length ? el("button", { class: "btn", onclick: () => undoRev() }, "↶ Desfés l'últim") : null, el("button", { class: "btn primary", onclick: () => { state.rev = null; state.menu = null; renderMenu(); } }, "Tanca"))));
+    return;
+  }
+  const a = R.list[R.i]; const it = state.items.find((x) => x.id === a.id);
+  if (!it || !(it.shops || []).includes(a.k)) { R.i++; return renderReview(w); }
+  const decide = async (keep) => {
+    R.log.push({ id: a.id, k: a.k, keep }); R.i++;
+    if (!keep) { const sh = (it.shops || []).filter((x) => x !== a.k); it.shops = sh; await write(it.id, { shops: sh }); }
+    renderMenu();
+  };
+  const others = (it.shops || []).filter((x) => x !== a.k).map((x) => state.shops[x] || x);
+  w.append(el("p", { class: "vhint" }, (R.i + 1) + " de " + n),
+    el("div", { class: "revbar" }, el("span", { style: "width:" + Math.round(R.i / n * 100) + "%" })),
+    el("section", { class: "mcard revcard hue", style: hueStyle(it.cat || "Altres") },
+      el("p", { class: "revfam" }, catIcon(it.cat || "Altres"), it.cat || "Altres"),
+      el("p", { class: "revname" }, it.name), it.note ? el("p", { class: "revnote" }, it.note) : null,
+      el("p", { class: "revq" }, "Es compra a ", el("b", {}, state.shops[a.k] || a.k), "?"),
+      others.length ? el("p", { class: "vhint" }, "També apuntat a: " + others.join(", ")) : null,
+      el("div", { class: "revbtns" }, el("button", { class: "btn revno", onclick: () => decide(false) }, "✕ No, treu-ho"), el("button", { class: "btn primary revyes", onclick: () => decide(true) }, "✓ Sí, mantén"))),
+    ...(R.log.length ? [el("button", { class: "linkbtn", onclick: () => undoRev() }, "↶ Desfés l'últim")] : []));
+}
+async function undoRev() {
+  const R = state.rev; const last = R && R.log.pop(); if (!last) return;
+  R.i = Math.max(0, R.i - 1);
+  if (!last.keep) { const it = state.items.find((x) => x.id === last.id); if (it) { const sh = (it.shops || []).slice(); if (!sh.includes(last.k)) sh.push(last.k); it.shops = sh; await write(it.id, { shops: sh }); } }
+  renderMenu();
+}
+/* Productes per súper: veure i editar què es compra a cada botiga */
+function renderByShop(w) {
+  const co = catOrder();
+  const by = (a, b) => co.indexOf(a.cat || "Altres") - co.indexOf(b.cat || "Altres") || a.name.localeCompare(b.name, "ca");
+  const keys = Object.keys(state.shops).filter((k) => state.items.some((i) => Array.isArray(i.shops) && i.shops.includes(k)));
+  if (!keys.length) { w.append(el("p", { class: "mempty" }, "Encara no hi ha cap producte amb súper apuntat.")); return; }
+  /* desplegable per triar un súper; la tria queda fixada (es recorda) */
+  let pick = ""; try { pick = localStorage.getItem("byshopPick") || ""; } catch (e) {}
+  if (pick && !keys.includes(pick)) pick = "";
+  const sel = el("select", { class: "bssel", "aria-label": "Súper", onchange: (e) => { try { localStorage.setItem("byshopPick", e.target.value); } catch (er) {} renderMenu(); } },
+    el("option", { value: "" }, "Tots els súpers"), ...keys.map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === pick) o.selected = true; return o; }));
+  w.append(sel, el("p", { class: "vhint" }, "Toca un producte per canviar-ne el súper, el nom o la línia de sota."));
+  for (const k of keys.filter((k) => !pick || k === pick)) {
+    const list = state.items.filter((i) => Array.isArray(i.shops) && i.shops.includes(k)).sort(by);
+    const card = el("section", { class: "mcard byshop" }, el("h3", {}, state.shops[k], el("span", { class: "cnt" }, " · " + list.length)));
+    for (const it of list) card.append(el("button", { class: "bsrow", onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } },
+      el("span", { class: "bsn" }, it.name, it.note ? el("span", { class: "nt" }, it.note) : null),
+      it.shops.length > 1 ? el("span", { class: "bsx" }, "+ " + it.shops.filter((x) => x !== k).map((x) => state.shops[x] || x).join(", ")) : null));
+    w.append(card);
+  }
+}
+function renderPlan(w) {
+  const { need, res, price } = planList();
+  if (!need.length) { w.append(el("p", { class: "mempty" }, "La llista és buida. Quan hi posis productes, aquí veuràs a quin súper et recomano comprar cada cosa.")); return; }
+  w.append(el("p", { class: "vhint" }, "Recomanació per fer menys viatges i pagar menys. Pots canviar el súper de qualsevol producte."));
+  const groups = {}; for (const it of need) { const k = res[it.id].shop; (groups[k] = groups[k] || []).push(it); }
+  const order = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  for (const k of order) {
+    const list = groups[k].sort((a, b) => a.name.localeCompare(b.name, "ca"));
+    let sum = 0, n = 0; for (const it of list) { const v = price(k, it.id); if (v != null) { sum += v * (it.qty || 1); n++; } }
+    const card = el("section", { class: "mcard plan" }, el("h3", {}, k ? shopName(k) : "Genèrics (qualsevol súper)", el("span", { class: "pn" }, list.length + (list.length === 1 ? " producte" : " productes") + (n ? " · ~" + eur(sum) : ""))));
+    for (const it of list) {
+      const sel = el("select", { "aria-label": "Súper per a " + it.name, onchange: (e) => write(it.id, { planShop: e.target.value || null }) });
+      sel.append(el("option", { value: "" }, "Automàtic"));
+      for (const s of Object.keys(state.shops)) { const o = el("option", { value: s }, state.shops[s]); if (it.planShop === s) o.selected = true; sel.append(o); }
+      card.append(el("div", { class: "pr" }, el("div", { class: "pt" }, el("span", { class: "pnm" }, it.name + (it.qty > 1 ? " ×" + it.qty : "")), el("span", { class: "pw" }, res[it.id].why)), sel));
+    }
+    w.append(card);
+  }
+}
+// Canvis decidits per l'Albert el 28/11 (treure súper, o passar-lo a un altre). Només toca "shops".
+const REAL_SHOP_FIX = [
+  ["Favetes", ["A"]], ["Formatge Cottage", ["A", "E"]], ["Pit d'indiot", ["A"]], ["Agulles estendre", ["B"]],
+  ["Detergent Càpsules", ["B"]], ["Flocs arrebossar", ["B"]], ["Formatge Tranxetes", ["B"]], ["Pa vidre", ["B"]],
+  ["Pernil Daus", ["B"]], ["Vinagre Mòdena crema", ["B"]], ["Vi blanc", ["L"]], ["Vi negre", ["L"]], ["Deliplus cream", ["M"]],
+  ["Gelat Cappuccino", ["M"], ["L"]], ["Gelat Llimona", ["M"], ["L"]], ["Gelat Torró", ["M"], ["L"]]];
+function renderApplyReal(w) {
+  const A = state.applyReal;
+  if (!A) {
+    state.applyReal = { loading: true };
+    window.__realShops().then((r) => {
+      const nn = (x) => norm(String(x || "")).trim(); const ch = [];
+      for (const [name, rm, add] of REAL_SHOP_FIX) for (const it of r.items.filter((i) => nn(i.name) === nn(name))) {
+        const cur = it.shops || []; const nx = cur.filter((k) => !rm.includes(k)); for (const k of add || []) if (!nx.includes(k)) nx.push(k);
+        if (nx.join() !== cur.join()) ch.push({ id: it.id, name: it.name, cur, nx });
+      }
+      state.applyReal = { ch }; renderMenu();
+    }).catch(() => { state.applyReal = { err: true }; renderMenu(); });
+    w.append(el("p", { class: "vhint" }, "Llegint la llista real…")); return;
+  }
+  if (A.loading) { w.append(el("p", { class: "vhint" }, "Llegint la llista real…")); return; }
+  if (A.err) { w.append(el("p", { class: "vhint" }, "No s'ha pogut llegir la llista real. Torna-ho a provar amb connexió.")); return; }
+  const lab = (a) => a.length ? a.map(shopName).join(", ") : "cap súper";
+  if (A.done) { w.append(el("p", { class: "vhint" }, "Fet. S'han canviat " + A.done + " productes a la llista real. No s'ha tocat res més.")); return; }
+  if (!A.ch.length) { w.append(el("p", { class: "vhint" }, "La llista real ja està al dia. No cal canviar res.")); return; }
+  w.append(el("p", { class: "vhint" }, "Això canviarà només el súper d'aquests " + A.ch.length + " productes de la llista real. No s'esborra cap producte, ni creus, quantitats, historial ni preus."),
+    ...A.ch.map((c) => el("div", { class: "pchg" }, el("span", {}, c.name), el("span", {}, lab(c.cur) + " → " + lab(c.nx)))),
+    el("button", { class: "btn primary", disabled: A.busy ? "" : null, onclick: async () => {
+      if (A.busy) return; A.busy = true; renderMenu(); let n = 0;
+      try { for (const c of A.ch) { await window.__realSetShops(c.id, c.nx); n++; } state.applyReal = { done: n }; }
+      catch (e) { state.applyReal = { err: true }; }
+      renderMenu();
+    } }, A.busy ? "Aplicant…" : "Aplica " + A.ch.length + " canvis a la llista real"));
+}
+async function exportRealShops() {
+  try {
+    showNote("Llegint la llista real…");
+    const r = await window.__realShops();
+    const names = (r.config && r.config.shops) || state.shops || {};
+    const nm = (k) => (Array.isArray(names) ? ((names.find((x) => x && (x.k === k || x.id === k)) || {}).name) : names[k]) || k;
+    const by = {};
+    for (const it of r.items) for (const k of it.shops || []) (by[k] = by[k] || []).push(it);
+    const lines = ["SÚPERS DE LA LLISTA REAL (" + r.items.length + " productes)"];
+    for (const k of Object.keys(by).sort((a, b) => String(nm(a)).localeCompare(String(nm(b))))) {
+      lines.push("", "## " + nm(k) + " [" + k + "]");
+      for (const it of by[k].sort((a, b) => String(a.name).localeCompare(String(b.name), "ca"))) lines.push("- " + it.name + (it.note ? " (" + it.note + ")" : "") + " · id " + it.id);
+    }
+    const text = lines.join("\n");
+    try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    await navigator.clipboard.writeText(text); showNote("Copiat. Enganxa-ho al xat amb Claude.");
+  } catch (e) { showNote("No s'ha pogut llegir la llista real."); }
+}
+function shopName(k) { return (state.shops && state.shops[k]) || k || "Genèrics"; }
 function itemName(id) { const it = state.items.find((i) => i.id === id); return it ? it.name : "(producte esborrat)"; }
 function fmtDate(iso) { const d = new Date(iso); return d.getDate() + " " + MESC[d.getMonth()] + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function bars(rows, fmt) {
@@ -711,26 +1308,149 @@ function bars(rows, fmt) {
   return rows.map((r) => el("div", { class: "brow" }, el("span", { class: "bl" }, r.l), el("span", { class: "bt" }, (() => { const i = el("i"); i.style.width = (r.v / max * 100) + "%"; if (!r.v) i.style.minWidth = "0"; return i; })()), el("span", { class: "bv" }, fmt(r))));
 }
 function card(title, ...kids) { return el("section", { class: "mcard" }, el("h3", {}, title), ...kids); }
+/* 29/11: preferències d'aquest mòbil: aparença (Automàtic / Clar / Fosc) i mà (dreta / esquerra) */
+function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+function applyPrefs() {
+  const t = lsGet("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme");
+  document.body.classList.toggle("lefty", lsGet("hand") === "left");
+  const dark = t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0e1411" : "#ffffff"));
+}
+/* 30/11 (Albert): passa els productes nous o modificats de proves a la llista real.
+   Abans de res fa una còpia de seguretat de la llista real (fitxer al mòbil + còpia a proves/v2/backups).
+   No toca mai: creus, quantitats, historial ni preus. No esborra cap producte. Cada canvi es pot desmarcar. */
+const TOREAL_SKIP = new Set(["id", "needed", "bought", "qty", "unit", "planShop", "order"]);
+const TOREAL_LBL = { name: "nom", cat: "família", shops: "súpers", note: "nota", dotColor: "punt de color", bold: "negreta", nobox: "sense casella" };
+function trVal(k, v) {
+  if (v == null || v === "") return "—";
+  if (k === "shops") return (v || []).length ? v.map(shopName).join(", ") : "cap";
+  if (typeof v === "boolean") return v ? "sí" : "no";
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+function trDiff(real) {
+  const nn = (x) => norm(String(x || ""));
+  const same = (a, b) => JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+  const rById = {}, rByName = {};
+  for (const r of real.items) { rById[r.id] = r; const k = nn(r.name); (rByName[k] = rByName[k] || []).push(r); }
+  const add = [], upd = [], used = new Set();
+  for (const p of state.items) {
+    let r = rById[p.id];
+    if (!r) { const c = (rByName[nn(p.name)] || []).filter((x) => !used.has(x.id)); if (c.length === 1) r = c[0]; }
+    if (!r) {
+      const data = {}; for (const k in p) if (!TOREAL_SKIP.has(k) && p[k] !== undefined) data[k] = p[k];
+      data.needed = false; data.bought = false;
+      add.push({ id: rById[p.id] ? null : p.id, name: p.name, cat: p.cat || "Altres", data, on: true });
+      continue;
+    }
+    used.add(r.id);
+    const ch = [];
+    for (const k of new Set([...Object.keys(p), ...Object.keys(r)])) {
+      if (TOREAL_SKIP.has(k) || k.startsWith("_")) continue;
+      if (!same(p[k], r[k])) ch.push({ k, a: r[k], b: p[k] });
+    }
+    if (ch.length) upd.push({ id: r.id, name: r.name, ch, on: true });
+  }
+  const rCfg = real.config || {};
+  const rCats = Array.isArray(rCfg.categories) ? rCfg.categories : [];
+  const needCats = new Set([...state.cats, ...add.map((a) => a.cat), ...upd.flatMap((u) => u.ch.filter((c) => c.k === "cat").map((c) => c.b))]);
+  const newCats = [...needCats].filter((c) => c && !rCats.includes(c));
+  const rShops = rCfg.shops || {};
+  const newShops = Object.keys(state.shops || {}).filter((k) => !rShops[k]);
+  const gone = real.items.filter((r) => !used.has(r.id) && !state.items.some((p) => p.id === r.id));
+  return { add, upd, newCats, newShops, rCats, rShops, gone };
+}
+function trBackup(real) {
+  const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+  const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+  const json = JSON.stringify(Object.assign({ copia: d.toISOString() }, real));
+  try {
+    const a = el("a", { href: URL.createObjectURL(new Blob([json], { type: "application/json" })), download: "llista-real-copia-" + stamp + ".json" });
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  } catch (e) {}
+  return window.__saveBackup(stamp, json).then(() => stamp);
+}
+function renderToReal(w) {
+  const T = state.toReal;
+  const info = el("p", { class: "vhint" }, "No es toca: les creus, les quantitats, l'historial ni els preus de la llista real. No s'esborra cap producte.");
+  if (!T) {
+    w.append(el("section", { class: "mcard" }, el("h3", {}, "Passa els productes a la llista real"),
+      el("p", { class: "vhint" }, "Primer faig una còpia de seguretat de la llista real (es descarrega al mòbil i en queda una còpia a proves). Després et mostro quins productes s'afegirien o canviarien i tu decideixes."),
+      info, el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: () => {
+        state.toReal = { step: "read" }; renderMenu();
+        window.__realRead().then((real) => { state.toReal = { step: "backup", real }; renderMenu(); return trBackup(real).then((stamp) => { state.toReal = Object.assign({ step: "diff", stamp, real }, trDiff(real)); renderMenu(); }); })
+          .catch((e) => { state.toReal = { step: "err", msg: String((e && (e.code || e.message)) || "") }; renderMenu(); });
+      } }, "Fes la còpia i mostra els canvis"))));
+    return;
+  }
+  if (T.step === "read" || T.step === "backup") { w.append(el("p", { class: "vhint" }, T.step === "read" ? "Llegint la llista real…" : "Fent la còpia de seguretat…")); return; }
+  if (T.step === "err") { w.append(el("section", { class: "mcard" }, el("p", { class: "vhint" }, "No s'ha pogut fer (" + T.msg + "). No s'ha canviat res de la llista real. Torna-ho a provar amb connexió."), el("div", { class: "lpcol" }, el("button", { class: "btn", onclick: () => { state.toReal = null; renderMenu(); } }, "Torna-hi")))); return; }
+  if (T.step === "done") { w.append(el("section", { class: "mcard" }, el("h3", {}, "Fet"), el("p", { class: "vhint" }, "S'han aplicat " + T.n + " canvis a la llista real. Còpia de seguretat: " + T.stamp + "."), info)); return; }
+  const tog = (o) => el("input", { type: "checkbox", class: "trck", checked: o.on ? "" : null, onchange: (e) => { o.on = e.target.checked; renderMenu(); } });
+  w.append(el("p", { class: "vhint trok" }, "✓ Còpia de seguretat feta (" + T.stamp + ")."));
+  w.append(card("Productes nous (" + T.add.length + ")", T.add.length ? el("p", { class: "vhint" }, "S'afegeixen a la llista real sense creu.") : el("p", { class: "mempty" }, "Cap."),
+    ...T.add.map((a) => el("label", { class: "trrow" }, tog(a), el("span", { class: "trn" }, el("b", {}, a.name), el("small", {}, a.cat + (a.data.shops && a.data.shops.length ? " · " + a.data.shops.map(shopName).join(", ") : "")))))));
+  w.append(card("Productes modificats (" + T.upd.length + ")", T.upd.length ? el("p", { class: "vhint" }, "Desmarca els que no vulguis canviar (per exemple, si a la llista real algú ho ha canviat després)." ) : el("p", { class: "mempty" }, "Cap."),
+    ...T.upd.map((u) => el("label", { class: "trrow" }, tog(u), el("span", { class: "trn" }, el("b", {}, u.name),
+      ...u.ch.map((c) => el("small", {}, (TOREAL_LBL[c.k] || c.k) + ": " + trVal(c.k, c.a) + " → " + trVal(c.k, c.b))))))));
+  if (T.newCats.length || T.newShops.length) w.append(card("Famílies i súpers nous", ...T.newCats.map((c) => el("div", { class: "trline" }, "Família: " + c)), ...T.newShops.map((k) => el("div", { class: "trline" }, "Súper: " + shopName(k)))));
+  if (T.gone.length) w.append(card("Només a la llista real (" + T.gone.length + ")", el("p", { class: "vhint" }, "Aquests no són a proves. Es queden a la llista real tal com estan."), el("div", { class: "trline" }, T.gone.map((g) => g.name).join(", "))));
+  const n = T.add.filter((a) => a.on).length + T.upd.filter((u) => u.on).length;
+  w.append(info, el("div", { class: "lpcol" },
+    el("button", { class: "btn", onclick: () => { state.toReal = null; state.menu = null; renderMenu(); } }, "Ara no"),
+    el("button", { class: "btn primary", disabled: n && !T.busy ? null : "", onclick: async () => {
+      if (T.busy) return; T.busy = true; renderMenu();
+      const ops = { add: T.add.filter((a) => a.on).map((a) => ({ id: a.id, data: a.data })), upd: T.upd.filter((u) => u.on).map((u) => ({ id: u.id, patch: Object.fromEntries(u.ch.map((c) => [c.k, c.b === undefined ? null : c.b])) })), cfg: {} };
+      if (T.newCats.length) ops.cfg.categories = T.rCats.concat(T.newCats);
+      if (T.newShops.length) ops.cfg.shops = Object.assign({}, T.rShops, Object.fromEntries(T.newShops.map((k) => [k, state.shops[k]])));
+      try { await window.__realApply(ops); state.toReal = { step: "done", n, stamp: T.stamp }; }
+      catch (e) { state.toReal = { step: "err", msg: String((e && (e.code || e.message)) || "") }; }
+      renderMenu();
+    } }, T.busy ? "Aplicant…" : "Aplica " + n + " canvis a la llista real")));
+}
+function renderPrefs(w) {
+  const seg = (key, opts) => el("div", { class: "prefseg" }, ...opts.map(([v, label]) => el("button", { class: "chip" + (lsGet(key) === v ? " on" : ""), onclick: () => { lsSet(key, v); applyPrefs(); renderMenu(); } }, label)));
+  w.append(el("section", { class: "mcard" }, el("h3", {}, "Aparença"), el("p", { class: "vhint" }, "«Automàtic» segueix el mode clar o fosc del mòbil."), seg("theme", [["", "Automàtic"], ["light", "Clar"], ["dark", "Fosc"]])),
+    el("section", { class: "mcard" }, el("h3", {}, "Mà"), el("p", { class: "vhint" }, "Els botons dels diàlegs es posen al costat de la mà amb què toques la pantalla."), seg("hand", [["", "Dreta"], ["left", "Esquerra"]])),
+    el("p", { class: "vhint" }, "Només s'aplica a aquest mòbil."));
+}
 function renderMenu() {
   const m = $("menu");
   if (!state.menu) { m.hidden = true; document.body.style.overflow = ""; return; }
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { hist: "Historial", stats: "Estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Súpers", shops: "Súpers", print: "Imprimeix o PDF", prefs: "Aparença i mà", toreal: "Passa a l'app real", plan: "Pla per súpers", hist: "Historial i estadístiques", stats: "Historial i estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
+  /* pestanyes dins de «Súpers» i «Historial i estadístiques» */
+  const tabs = (list) => el("div", { class: "mtabs", role: "tablist" }, ...list.map(([k, t]) => el("button", { class: "chip" + (state.menu === k ? " on" : ""), role: "tab", "aria-selected": String(state.menu === k), onclick: () => { state.shopDel = null; state.menu = k; renderMenu(); } }, t)));
+  if ((state.menu === "shops" || state.menu === "byshop") && !state.readOnly) w.append(tabs([["shops", "Afegeix o treu"], ["byshop", "Productes per súper"]]));
+  if (state.menu === "hist" || state.menu === "stats") w.append(tabs([["hist", "Historial"], ["stats", "Estadístiques"]]));
+  if (state.menu === "print") {
+    w.append(el("section", { class: "mcard" }, el("p", { class: "vhint" }, "El full A4 amb tota la llista i les creus, com el de la nevera."),
+      el("div", { class: "lpcol" }, el("button", { class: "btn", onclick: () => { state.menu = null; renderMenu(); printSheet(); } }, "Imprimeix"),
+        el("button", { class: "btn primary", onclick: () => { state.menu = null; renderMenu(); pdfSheet(); } }, "Descarrega en PDF"))));
+    const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return;
+  }
   if (state.menu === "acc" && window.__llistaAccess) {
     const box = el("section", { class: "mcard access" });
     const inner = el("div", { class: "accin" }); box.append(inner); w.append(box);
     const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; window.__llistaAccess(inner); return;
   }
+  if (state.menu === "applyreal") { renderApplyReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "review") { renderReview(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "toreal") { renderToReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "prefs") { renderPrefs(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "shops") { renderShopsPanel(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
     if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
     for (const t of trips) {
       const q = t.qty || {};
       w.append(el("details", { class: "trip" },
-        el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.shop) + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null),
+        el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.shop) + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null, el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
         el("div", { class: "tl" }, ...(t.items || []).map((id) => el("div", {}, itemName(id) + (q[id] > 1 ? " ×" + q[id] : ""))).sort((a, b) => a.textContent.localeCompare(b.textContent, "ca")))));
     }
   } else {
@@ -744,7 +1464,8 @@ function renderMenu() {
         el("div", { class: "kpi" }, el("b", {}, withT.length ? eur(spent / withT.length) : "—"), el("span", {}, "per compra"))),
       el("p", { class: "vhint" }, "Només compten les compres amb foto del tiquet.")));
     const months = []; for (let i = 5; i >= 0; i--) { const k = cur - i; const ts = trips.filter((t) => ym(new Date(t.at)) === k); months.push({ l: MESC[((k % 12) + 12) % 12], v: ts.reduce((x, t) => x + (t.total || 0), 0), n: ts.length }); }
-    w.append(card("Despesa per mes", ...bars(months, (r) => r.v ? eur(r.v) : r.n ? r.n + " compres" : "—")));
+    const mUsed = months.filter((r) => r.n);
+    w.append(card("Despesa per mes", mUsed.length ? null : el("p", { class: "mempty" }, "Encara sense dades."), ...bars(mUsed, (r) => r.v ? eur(r.v) : r.n + " compres")));
     const by = {}; for (const t of trips) { const b = by[t.shop] = by[t.shop] || { l: shopName(t.shop), n: 0, e: 0 }; b.n++; b.e += t.total || 0; }
     const shopsR = Object.values(by).sort((a, b) => b.n - a.n).map((b) => ({ l: b.l, v: b.n, e: b.e }));
     w.append(card("Per súper", shopsR.length ? null : el("p", { class: "mempty" }, "Encara sense dades."), ...bars(shopsR, (r) => r.v + (r.v === 1 ? " compra" : " compres") + (r.e ? " · " + eur(r.e) : ""))));
@@ -757,14 +1478,7 @@ function renderMenu() {
     w.append(card("Canvis de preu", chg.length ? null : el("p", { class: "mempty" }, "Quan hi hagi dues fotos de tiquet del mateix súper, aquí veuràs què ha pujat o baixat de preu."),
       ...chg.slice(0, 15).map((c) => el("div", { class: "pchg" }, el("span", {}, itemName(c.id) + " · " + shopName(c.sh)), el("span", { class: c.b > c.a ? "up" : "down" }, (c.b > c.a ? "↑ " : "↓ ") + eur(c.b) + " (" + (c.pct > 0 ? "+" : "") + Math.round(c.pct) + "%)")))));
   }
-  if (!state.readOnly && isAdmin()) {
-    const nP = Object.keys(state.prices || {}).length, nR = Object.keys(state.learn || {}).length;
-    w.append(el("section", { class: "mcard mreset" }, el("h3", {}, "Dades de prova"),
-      el("p", { class: "vhint" }, "Esborra l'historial (" + (state.trips || []).length + " compres), els preus apresos (" + nP + " súpers) i els recorreguts apresos (" + nR + "). La llista de productes no es toca."),
-      state.resetAsk
-        ? el("div", { class: "vbtns" }, el("span", { class: "vhint mix" }, "Segur? No es pot desfer."), el("button", { class: "btn danger", onclick: resetTestData }, "Sí, esborra-ho"), el("button", { class: "btn", onclick: () => { state.resetAsk = false; renderMenu(); } }, "Cancel·la"))
-        : el("div", { class: "vbtns" }, el("button", { class: "btn danger", onclick: () => { state.resetAsk = true; renderMenu(); } }, "Esborra dades de prova"))));
-  }
+  /* 30/11 (Albert): retirat el quadre «Dades de prova» */
   const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep;
 }
 /* Full imprès: A4 apaïsat, totes les famílies en 6 columnes sense partir-ne cap, lletra ajustada perquè hi càpiga tot. */
@@ -978,6 +1692,120 @@ $("btnSkipTicket").onclick = () => { state.askTicket = false; renderAsk(); };
 $("camFab").onclick = () => { state.askTicket = false; renderAsk(); $("ticketFile").click(); };
 $("camFab").hidden = true;
 $("btnTicket").onclick = () => $("ticketFile").click();
+/* Afegir un producte fent-li una foto (la IA el reconeix i proposa nom i família; cal confirmar). */
+$("qCam").onclick = () => { if (sampleFn) { state.shots = []; $("prodFile").click(); } };
+$("prodGal").onchange = $("prodFile").onchange = (e) => { const fs = Array.from((e.target.files) || []); e.target.value = ""; if (!fs.length || !sampleFn) return; state.shots = (state.shots || []).concat(fs).slice(0, 3); renderShots(); };
+/* Fins a 3 fotos del mateix producte (davant, darrere, pes...) abans de reconèixer-lo. */
+function renderShots() {
+  closeQty(); state.lp = null; state.photo = null;
+  const bar = $("lpsheet"), n = (state.shots || []).length;
+  const thumbs = el("div", { class: "lpthumbs" }, ...state.shots.map((f) => { const im = el("img", { alt: "" }); im.src = URL.createObjectURL(f); return im; }));
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, n === 1 ? "1 foto" : n + " fotos"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: () => { state.shots = []; closeLp(); } }, "✕")), thumbs,
+    el("p", { class: "lpmsg" }, n < 3 ? "Si cal, fes-ne una altra (per exemple, on posa el pes o la mida)." : "Màxim 3 fotos."),
+    /* 29/11 (Albert): opcions en columna, a la dreta: una altra foto · galeria · reconeix-lo */
+    el("div", { class: "lpcol" }, n < 3 ? el("button", { class: "btn", onclick: () => $("prodFile").click() }, "+ Una altra foto") : null,
+      n < 3 ? el("button", { class: "btn", onclick: () => $("prodGal").click() }, "Tria de la galeria") : null,
+      el("button", { class: "btn primary", onclick: () => readProduct(state.shots) }, "Reconeix-lo")));
+  bar.hidden = false;
+}
+async function readProduct(files) {
+  closeQty(); closeLp();
+  files = Array.isArray(files) ? files : [files];
+  const bar = $("lpsheet");
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Mirant la foto…"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")), el("p", { class: "lpmsg", id: "lpwait" }, "Un moment, estic reconeixent el producte."));
+  bar.hidden = false;
+  setTimeout(() => { const w = $("lpwait"); if (w) w.textContent = "Està trigant més del normal (el servei de Google va lent). Espera uns segons més o tanca i torna-hi."; }, 10000);
+  const blobs = [];
+  for (const file of files) {
+    let blob = file;
+    try {
+      const bmp = await createImageBitmap(file); const sc = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || file;
+    } catch (er) {}
+    blobs.push(blob);
+  }
+  const cats = catOrder().filter((c) => c !== "Altres");
+  const names = state.items.map((it, i) => i + ": " + it.name + " (" + (it.cat || "Altres") + ")").join("\n");
+  const prompt = (blobs.length > 1 ? "Les " + blobs.length + " fotos són del MATEIX producte (cares diferents de l'envàs). " : "") + "A la foto hi ha un producte de supermercat (o el seu envàs). Identifica'l per afegir-lo a una llista de la compra d'una família de Catalunya.\n" +
+    "1) name: el nom GENÈRIC del producte en català, curt, com s'escriuria en una llista de la compra, SENSE marca i SENSE pes ni mida (p. ex. «Llet semidesnatada», «Cafè soluble», «Llaços», «Detergent rentaplats»).\n" +
+    "2) cat: la família més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
+    "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null. Sigues estricte amb el tipus: només és el mateix si es fa servir igual (p. ex. cafè soluble ≠ cafè molt/en pols ≠ càpsules; llet sencera ≠ semidesnatada; descafeïnat ≠ normal). Si el tipus no coincideix, null.\n" +
+    "4) brand: la marca que es veu a l'envàs, també si és marca blanca (p. ex. «Hacendado», «Deliplus», «Milbona»). Si és d'un súper però no hi veus el nom de la marca, posa-hi la marca blanca habitual d'aquell súper (Mercadona → Hacendado). Només \"\" si no hi ha cap pista.\n" +
+    "5) size: el tipus d'envàs i la mida, en minúscules i SENSE «de» (p. ex. «pot 200 g», «paquet 500 g», «brik 1 l», «pack 6 × 1,5 l», «bossa 1 kg»); si no es veu, \"\".\n" +
+    "6) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
+    '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","size":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","size":"","store":""}.';
+  try {
+    const r = await sampleFn.json(prompt, { images: blobs, modelTier: "fast" });
+    const it = r && Number.isInteger(r.match) ? state.items[r.match] : null;
+    const name = cap(String((r && r.name) || "").trim());
+    if (!it && !name) throw { code: "nothing" };
+    const st = norm((r && r.store) || "");
+    const shop = st ? Object.keys(state.shops).find((k) => norm(state.shops[k]).includes(st) || st.includes(norm(state.shops[k]))) || "" : "";
+    state.photo = { id: it ? it.id : "", name, cat: cats.includes(r && r.cat) ? r.cat : (it ? it.cat : "Altres"), store: (r && r.store) || "", brand: (r && r.brand) || "", size: String((r && r.size) || "").trim(), shop, useShop: !!shop };
+    state.photo.lvl = state.photo.brand ? 3 : state.photo.size ? 2 : 1;
+    renderPhoto();
+  } catch (er) {
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "No l'he pogut reconèixer"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")),
+      el("p", { class: "lpmsg" }, er && er.code === "not_enabled" ? "La lectura amb IA encara no està activada (Firebase → AI Logic)." : er && (er.code === "app_check" || /app.?check/i.test(String(er.detail || er.message || ""))) ? "Firebase bloqueja la IA per la Verificació d'aplicacions (App Check). Cal posar Firebase AI Logic en mode no aplicat." : er && er.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : er && er.code === "nothing" ? "No hi he vist cap producte. Prova amb l'etiqueta ben visible." : "Prova una altra foto, amb el producte ben centrat i l'etiqueta visible."),
+      ...((er && (er.detail || er.message || er.code)) ? [el("p", { class: "lpmsg", style: "font-size:.72rem;word-break:break-word" }, "Detall: " + (er.detail || er.message || er.code))] : []),
+      el("div", { class: "lpbtns" }, el("button", { class: "btn primary", onclick: () => { state.shots = []; $("prodFile").click(); } }, "Torna-hi"), el("button", { class: "btn", onclick: closeLp }, "Tanca")));
+  }
+}
+/* 29/11: després d'afegir amb foto (també a «Al súper»): la llista es veu sencera («Tots») i surt la barra de quantitat */
+function afterPhotoAdd(id) {
+  if (state.mode === "shop") { state.shopPick = null; render(); }
+  let n = 0; const tryQ = () => { if (state.items.some((x) => x.id === id)) { openQty(id); const r = document.querySelector('.row[data-id="' + id + '"]'); if (r) r.scrollIntoView({ block: "center", behavior: "smooth" }); } else if (++n < 15) setTimeout(tryQ, 200); }; if (id) tryQ();
+}
+function renderPhoto() {
+  const bar = $("lpsheet"); const ph = state.photo; if (!ph) return;
+  const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
+  const it = ph.id && state.items.find((i) => i.id === ph.id);
+  const hasShop = it && ph.shop && Array.isArray(it.shops) && it.shops.includes(ph.shop);
+  /* marca pròpia d'un súper: s'apunta directament, sense preguntar (es pot canviar després amb Edita) */
+  ph.useShop = !!ph.shop;
+  const shopRow = ph.store ? el("p", { class: "lpmsg" }, ph.shop ? "🏷 Es compra a " + ph.store + (ph.brand ? " (marca pròpia «" + ph.brand + "»)" : " (marca pròpia)") + "."
+    : "Marca pròpia de " + ph.store + ", però aquest súper no és a les teves botigues.") : null;
+  const withShop = (shops) => { const a = Array.isArray(shops) ? shops.slice() : []; if (ph.shop && ph.useShop && !a.includes(ph.shop)) a.push(ph.shop); return a; };
+  /* la línia de sota és «Marca · envàs mida»: si ja n'hi ha una, se substitueix (no s'hi afegeix al darrere) */
+  /* nivell de detall triat per l'usuari: 1 genèric · 2 + envàs i mida · 3 + marca */
+  const nf = (t) => norm(String(t || "").replace(/\s+de\s+/gi, " "));
+  const fmtOf = (l) => l === 2 ? ph.size : l === 3 ? [ph.brand, ph.size].filter(Boolean).join(" · ") : "";
+  ph.fmt = fmtOf(ph.lvl);
+  const gen = (it && it.name) || ph.name || "";
+  /* 29/11: si la marca ja forma part del nom (p. ex. «Dentifrici Licor del Polo»), no cal oferir-la a la línia de sota */
+  if (ph.brand && nf(gen).includes(nf(ph.brand))) ph.brand = "";
+  /* cada opció mostra NOMÉS el que quedarà escrit (nom + línia de sota) */
+  /* opcions sense repetits; 0 = deixar la línia que ja té (si no coincideix amb cap altra) */
+  const cur = (it && it.note) || "";
+  const lvls = [];
+  for (const l of [1].concat(ph.size ? [2] : [], ph.brand ? [3] : [], [0])) { /* de menys a més informació; la nota actual (si és diferent) al final */
+    const t = l === 0 ? cur : fmtOf(l);
+    if (l === 0 && !cur) continue;
+    if (lvls.some((k) => nf(k === 0 ? cur : fmtOf(k)) === nf(t))) continue;
+    lvls.push(l);
+  }
+  if (!ph.lvlSet) { ph.lvlSet = true; const same = cur && lvls.find((l) => l > 0 && nf(fmtOf(l)) === nf(cur)); ph.lvl = same || (cur && lvls.includes(0) ? 0 : ph.lvl); if (!lvls.includes(ph.lvl)) ph.lvl = lvls[lvls.length - 1]; ph.fmt = fmtOf(ph.lvl); }
+  const LVLTXT = { 0: "Deixa-ho com està", 1: "Només el nom", 2: "Nom + envàs i mida", 3: "Nom + marca i mida" };
+  const fmtRow = lvls.length > 1 ? el("div", { class: "lplvl" }, el("p", { class: "lpq" }, "Com l'apunto a la llista?"),
+    ...lvls.map((l) => el("label", { class: "lpshop" }, el("input", { type: "radio", name: "lplvl", checked: ph.lvl === l ? "" : null, onchange: () => { ph.lvl = l; ph.fmt = fmtOf(l); } }),
+      el("span", { class: "lppv" }, el("span", { class: "lpk" }, LVLTXT[l]), el("span", { class: "lpn" }, gen), (l === 0 ? cur : fmtOf(l)) ? el("span", { class: "lpsub" }, l === 0 ? cur : fmtOf(l)) : null)))) : null;
+  const saveFmt = () => { if (ph.lvl === 0 || !fmtRow) return; const v = fmtOf(ph.lvl); if (nf(v) !== nf(it.note)) write(it.id, { note: v }); };
+  if (it) {
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.needed ? "«" + it.name + "» ja és a la llista" : "És «" + it.name + "»?"), x),
+      el("p", { class: "lpmsg" }, it.needed ? "Ja el tens a la llista, a " + (it.cat || "Altres") + "." : "L'he trobat entre els teus productes, a " + (it.cat || "Altres") + "."), fmtRow, shopRow,
+      el("div", { class: "lpcol rev" }, it.needed ? el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); openQty(it.id); } }, "D'acord") : el("button", { class: "btn primary", onclick: () => { const sh = withShop(it.shops); if (sh.length !== (it.shops || []).length) write(it.id, { shops: sh }); saveFmt(); closeLp(); toggleNeed(it); afterPhotoAdd(it.id); } }, "Afegeix a la llista"),
+        el("button", { class: "btn", onclick: () => { ph.id = ""; ph.lvlSet = false; ph.lvl = ph.brand ? 3 : ph.size ? 2 : 1; ph.name = ph.name || it.name; renderPhoto(); } }, "Edita")));
+  } else {
+    const name = el("input", { type: "text", value: ph.name, "aria-label": "Nom del producte", oninput: (e) => { ph.name = e.target.value; bar.querySelectorAll(".lpn").forEach((n) => { n.textContent = ph.name; }); } });
+    const sel = el("select", { "aria-label": "Família" });
+    for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === ph.cat) o.selected = true; sel.append(o); }
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x), name, sel, fmtRow, shopRow,
+      el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); try { const cat = await ensureCat(sel.value); const sh = withShop([]); const ref = await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: true, bought: false, order: 999 }, sh.length ? { shops: sh } : {}, ph.lvl > 1 && ph.fmt ? { note: ph.fmt } : {})); afterPhotoAdd(ref && ref.id); showNote("Afegit «" + cap(n) + "» a la llista."); } catch (e) { showNote("No s'ha pogut afegir el producte."); } } }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
+  }
+  bar.hidden = false;
+}
 $("ticketFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readTicket(f); };
 (async () => { try { const s = window.claude ? await window.claude.use("sample") : null; if (!s) return; const lim = await s.limits().catch(() => null); if (!lim || !lim.images) return; sampleFn = s; render(); } catch (e) {} })();
 function routeBox() {
@@ -1018,11 +1846,18 @@ async function write(id, patch) {
 function render() {
   $("modeHome").setAttribute("aria-pressed", state.mode === "home");
   $("modeShop").setAttribute("aria-pressed", state.mode === "shop");
-  const list = $("list"); list.replaceChildren();
+  /* 29/11 (Albert): a «Al súper» no hi ha caixa de cerca; només queda el menú ☰ */
+  /* 29/11 (Albert): el menú ☰ sempre a la fila de les pestanyes, amb el puntet de connexió dins la icona */
+  { const r1 = document.querySelector(".row1"); $("searchRow").hidden = state.mode === "shop";
+    if ($("btnMenu").parentNode !== r1) { r1.classList.add("hasmenu"); r1.append($("btnMenu"), $("dd")); $("btnMenu").append($("sync")); } }
+  if (state.mode === "shop" && state.q) { state.q = ""; $("q").value = ""; }
+  const list = $("list"); list.replaceChildren(); jumpBox().replaceChildren();
   const q = norm(state.q);
   const sheet = state.mode === "home" && state.view === "sheet";
   document.body.classList.toggle("sheet", sheet);
-  $("btnView").hidden = state.mode !== "home";
+  for (const f of [1, 2, 3]) document.body.classList.toggle("fs" + f, state.fs === f);
+  document.body.classList.toggle("shopm", state.mode === "shop"); /* 29/11 (Albert): a «Al súper» una sola mida de lletra (la gran) */
+  $("btnView").hidden = true; state.view = "sheet";
   $("btnTicket").hidden = true; renderAsk();
   $("btnView").setAttribute("aria-label", state.view === "sheet" ? "Canvia a llista gran" : "Canvia a full sencer");
   $("icoView").innerHTML = state.view === "sheet" ? '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' : '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>';
@@ -1036,25 +1871,41 @@ function render() {
     $("summary").hidden = false;
     const sm = $("summary");
     if (state.clearAsk && needed.length) {
-      sm.replaceChildren(el("div", { class: "clrask" }, el("span", {}, "Segur que vols treure les " + needed.length + " creus? Els productes no s'esborren, només es desmarquen."),
+      sm.replaceChildren(el("div", { class: "clrask" }, el("b", { class: "cqt" }, "Buidar la llista?"), el("span", {}, "Es treuen les " + needed.length + " creus. Els productes no s'esborren, només es desmarquen."),
         el("button", { class: "btn danger solid", onclick: async () => { state.clearAsk = false; const ids = needed.map((i) => i.id); render(); try { await Promise.all(ids.map((id) => db.collection("items").doc(id).update({ needed: false, bought: false }))); } catch (e) { showNote("No s'ha pogut buidar la llista."); } } }, "Sí, buida-la"),
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
-      sm.replaceChildren(el("div", { class: "cnt" }, sumIco("write"), el("span", { class: "ct" }, el("b", {}, String(needed.length)), needed.length === 1 ? " producte a la llista" : " productes a la llista"),
-        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, "Buida", el("span", { class: "xic", "aria-hidden": "true" }, "✕"))] : [])));
+      sm.replaceChildren(el("div", { class: "cnt" }, el("span", { class: "sico num", "aria-hidden": "true" }, String(needed.length)), el("span", { class: "ct" }, el("span", { class: "sr" }, String(needed.length) + " "), needed.length === 1 ? "producte" : "productes", el("span", { class: "ctl" }, " a la llista")),
+        state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter || state.shopFilter ? " on" : ""), "aria-label": state.famFilter || state.shopFilter ? "Filtrat. Toca per canviar-ho" : "Filtra per família o súper", onclick: () => { state.lp = { step: "fam", tab: !state.famFilter && state.shopFilter ? "shop" : "fam" }; renderLp(); } }, sumIco("filter")) : null,
+        state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
+          el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
+        ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return i; })())] : [])));
     }
     $("bar").hidden = true;
   } else {
-    $("summary").hidden = false;
-    $("summary").replaceChildren(el("div", { class: "cnt" }, sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), " al carro")));
-    $("bar").hidden = needed.length === 0;
-    $("barFill").style.width = needed.length ? (100 * bought.length / needed.length) + "%" : "0";
+    /* 29/11 (Albert): a «Al súper» el comptador va sempre a baix, fix (també amb 0), dins el peu */
+    /* 29/11 (Albert): mateixa píndola que A casa (filet, cercle amb el número, mida de lletra) */
+    const sm = $("summary"); $("bar").hidden = true;
+    if (state.confirmClose || state.unmarkAsk || !needed.length) { sm.hidden = true; sm.replaceChildren(); }
+    else {
+      sm.hidden = false;
+      const can = bought.length && !state.readOnly;
+      const xi = el("span", { class: "xic", "aria-hidden": "true" }); xi.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>';
+      sm.replaceChildren(el("div", { class: "cnt shopcnt" },
+        el("span", { class: "sico num", "aria-hidden": "true" }, String(bought.length)),
+        el("span", { class: "ct" }, el("span", { class: "sr" }, bought.length + " "), "de " + needed.length + (bought.length ? " al carro" : " productes al carro"),
+          !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null),
+        can ? el("button", { class: "clrall", "aria-label": "Desmarca tots els productes del carro", onclick: () => { state.unmarkAsk = true; render(); } }, xi) : null,
+        can ? el("button", { class: "cacaba", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null));
+    }
   }
 
   if (!state.loaded) { list.append(el("div", { class: "empty" }, el("strong", {}, "Carregant la llista…"), "Els productes apareixeran aquí per categories.")); renderFooter(needed, bought); return; }
 
-  let pool = state.mode === "shop" ? needed.filter(forShop) : state.items;
-  const others = state.mode === "shop" && state.shop ? needed.filter((i) => !forShop(i)) : [];
+  let pool = state.mode === "shop" ? needed : state.items;
+  const others = [];
+  if (state.mode === "home" && state.famFilter) pool = pool.filter((i) => (i.cat || "Altres") === state.famFilter);
+  if (state.mode === "home" && state.shopFilter) pool = pool.filter((i) => state.shopFilter === "-" ? !(i.shops || []).length : (i.shops || []).includes(state.shopFilter));
   if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); pool = pool.filter((i) => norm(i.name).includes(q) || fz.has(i.id)); }
 
   if (!pool.length && !others.length && !q) {
@@ -1064,12 +1915,11 @@ function render() {
   }
 
   if (state.mode === "shop" && state.shopEdit) list.append(shopEditor());
-  else if (state.mode === "shop" && !state.shop && Object.keys(state.shops).length && needed.length) list.append(el("div", { class: "pickshop" }, el("h4", {}, "On compres avui?"), el("p", { class: "vhint" }, "Tria la botiga per poder marcar. Així l'app aprèn el recorregut de cada súper."),
-    el("div", { class: "shoplist" }, ...Object.keys(state.shops).sort((x, y) => state.shops[x].localeCompare(state.shops[y], "ca")).map((k) => { const e = estimate(needed)[k]; return el("button", { class: "btn", onclick: () => { state.shop = k; try { localStorage.setItem("shop", k); localStorage.setItem("shopAt", String(Date.now())); } catch (e) {} showNote(""); render(); } }, state.shops[k], e ? el("span", { class: "est" }, eur(e.sum) + (e.n < needed.length ? " · " + e.n + "/" + needed.length : "")) : null); })),
-    mixBox(needed), addShopBtn()));
-  else if (state.mode === "shop" && !state.readOnly && !q && pool.length) list.append(routeBox());
+  /* al súper: el que ja és al carro surt a part, al final («Ja al carro»), perquè les famílies només mostrin el que falta */
+  const doneCart = []; /* opció «Ja al carro» retirada (28/11): els comprats es queden a la seva família */
+  if (doneCart.length) pool = pool.filter((i) => !i.bought);
   if (sheet) renderSheet(pool, list);
-  else if (learnedOn()) routeList(pool, list);
+  else if (state.mode === "shop" && !state.shopEdit) renderShopPlan(pool, list, !!q);
   else for (const cat of catOrder()) {
     const items = pool.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
     if (!items.length) continue;
@@ -1077,9 +1927,13 @@ function render() {
     for (const it of items) ul.append(itemRow(it));
     list.append(el("section", { class: "cat hue", style: hueStyle(cat), "data-cat": cat }, el("h2", {}, catIcon(cat), cat), ul));
   }
+  if (doneCart.length) {
+    const dl = el("ul"); for (const it of doneCart.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) dl.append(itemRow(it));
+    list.append(el("section", { class: "cat donecart" }, el("h2", {}, "✓ Ja al carro · " + doneCart.length), dl));
+  }
   if (others.length) {
     const ul = el("ul"); for (const it of others.slice().sort((a, b) => a.name.localeCompare(b.name, "ca"))) ul.append(itemRow(it));
-    list.append(el("section", { class: "cat others" }, el("h2", {}, "Normalment d'una altra botiga"), ul));
+    list.append(el("section", { class: "cat others" }, el("h2", {}, "Es compren en un altre súper"), ul));
   }
 
   if (q && !state.items.some((i) => norm(i.name) === q)) {
@@ -1089,19 +1943,79 @@ function render() {
   renderFooter(needed, bought);
 }
 
+/* 29/11: «Al súper» és el pla de compra: productes agrupats pel súper recomanat (menys viatges, més barat segons tiquets).
+   Dins de cada súper, per famílies. Tocant «Només aquí» es veu només un súper; la resta queda plegada al final. */
+/* la cinta de súpers va dins la capçalera (fixa a dalt) */
+function jumpBox() { let b = $("jumpBox"); if (!b) { b = el("div", { id: "jumpBox" }); document.querySelector("header").append(b); } return b; }
+function renderShopPlan(pool, list, searching) {
+  /* 29/11 (Albert): pantalla simple, sense IA: una targeta àmplia per a cada súper amb els productes que hi tens apuntats
+     (si en té dos, surt als dos) i una targeta de Genèrics. Famílies discretes (etiqueta petita), i el que ja és al carro, ben tatxat. */
+  const groups = {};
+  for (const it of pool) { const tags = (Array.isArray(it.shops) ? it.shops : []).filter((k) => state.shops[k]); for (const k of (tags.length ? tags : [""])) (groups[k] = groups[k] || []).push(it); }
+  const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || groups[b].length - groups[a].length || shopName(a).localeCompare(shopName(b), "ca"));
+  if (!keys.length) return;
+  const pick = !searching && state.shopPick != null && keys.includes(state.shopPick) ? state.shopPick : null;
+  if (keys.length > 1 && !searching) {
+    const set = (k) => { state.shopPick = k; render(); window.scrollTo({ top: 0 }); };
+    const pill = (k, label, left, on) => el("button", { class: "sjp" + (left ? "" : " done") + (on ? " on" : ""), "aria-pressed": String(on), onclick: () => set(k) }, label, left ? el("span", { class: "sjn" }, String(left)) : tickEl(true, "sjn sjk"));
+    jumpBox().append(el("nav", { class: "shopjump", "aria-label": "Filtra per súper" },
+      pill(null, "Tots", pool.filter((i) => !i.bought).length, pick == null),
+      ...keys.map((k) => pill(k, k ? shopName(k) : "Genèrics", groups[k].filter((i) => !i.bought).length, pick === k))));
+  }
+  const row = (it, k) => {
+    const also = k ? (it.shops || []).filter((x) => x !== k && state.shops[x]) : [];
+    const ck = el("span", { class: "pc", "aria-hidden": "true" }); ck.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+    const b = el("button", { class: "prow" + (it.bought ? " done" : ""), "data-id": it.id, "aria-label": (it.bought ? "Desmarca " : "Marca com a comprat ") + it.name, onclick: () => { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); } },
+      ck, el("span", { class: "pt" }, el("span", { class: "pnm" }, it.name, fmtQty(it) ? el("span", { class: "pq" }, " " + fmtQty(it)) : null),
+        it.note ? el("span", { class: "pnote" }, it.note) : null, also.length ? el("span", { class: "palso" }, "També a " + also.map(shopName).join(", ")) : null));
+    const wrap = el("div", { class: "prw" + (it.bought ? " done" : "") }, b);
+    if (!state.readOnly) wrap.append(el("button", { class: "pmore", "aria-label": "Edita " + it.name, onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
+    return wrap;
+  };
+  const card = (k) => {
+    const items = groups[k]; const left = items.filter((i) => !i.bought).length;
+    const c = el("section", { class: "scard" + (k ? "" : " gen") + (left ? "" : " alldone") },
+      el("div", { class: "sch" }, el("span", { class: "schn" }, k ? shopName(k) : "Genèrics"), !k ? el("span", { class: "schs" }, "a qualsevol súper") : null,
+        el("span", { class: "schc" }, left ? "falten " + left : "✓ tot al carro")));
+    for (const cat of catOrder()) {
+      const its = items.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
+      if (!its.length) continue;
+      c.append(el("div", { class: "sfam hue", style: hueStyle(cat) }, el("i", { "aria-hidden": "true" }), cat));
+      for (const it of its) { const r = row(it, k); r.classList.add("hue"); r.setAttribute("style", hueStyle(cat)); c.append(r); }
+    }
+    return c;
+  };
+  for (const k of (pick != null ? [pick] : keys)) list.append(card(k));
+}
+/* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
+function openPlanPick(it) {
+  const { res } = planList(); const r = res[it.id] || {};
+  const bar = $("lpsheet");
+  const opt = (v, label) => el("label", { class: "lpshop" }, el("input", { type: "radio", name: "plpick", checked: (it.planShop || "") === v ? "" : null, onchange: () => { closeLp(); write(it.id, { planShop: v || null }); } }), el("span", {}, label));
+  bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "On compres «" + it.name + "»?"), el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕")),
+    el("p", { class: "lpmsg" }, "Ara: " + shopName(r.shop) + (r.why ? " (" + r.why + ")" : "") + "."),
+    el("div", { class: "lplvl" }, opt("", "Automàtic (el que recomana el pla)"), ...Object.keys(state.shops).sort((a, b) => state.shops[a].localeCompare(state.shops[b], "ca")).map((k) => opt(k, state.shops[k]))));
+  bar.hidden = false;
+}
+/* Súper de la compra acabada: el triat, o on hi ha més productes comprats segons el pla (el tiquet ho corregeix). */
+function tripShop(bought) {
+  const { res } = planList(); const c = {};
+  for (const it of bought) { const k = (res[it.id] || {}).shop; if (k) c[k] = (c[k] || 0) + 1; }
+  return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || "";
+}
 function itemRow(it) {
   const shop = state.mode === "shop";
   const cls = (shop ? (it.bought ? "bought" : "") : (it.needed ? "needed" : "")) + (it.bold ? " bold" : "");
   const box = el("span", { class: "box", "aria-hidden": "true" }); box.innerHTML = ICONS;
   const label = shop ? (it.bought ? "Desmarca " : "Marca com a comprat ") : (it.needed ? "Treu la creu de " : "Posa la creu a ");
   const row = el("button", { class: "row", "aria-label": label + it.name, "data-id": it.id, onclick: () => {
-    if (shop && !state.shop) { showNote("Tria primer a quina botiga ets (a dalt)."); window.scrollTo({ top: 0 }); return; }
     if (shop) { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); }
     else toggleNeed(it);
   } }, box, el("span", { class: "meta" }, el("span", { class: "name" }, it.needed && fmtQty(it) ? el("span", { class: "qtag" }, fmtQty(it)) : null, pdot(it), it.name), it.note ? el("span", { class: "sub" }, it.note) : null),
-    shop && Array.isArray(it.shops) && it.shops.length ? el("span", { class: "tag", title: it.shops.map((s) => state.shops[s] || s).join(", ") }, it.shops.map((s) => state.shops[s] || s).join(" · ")) : null);
+    null);
   const li = el("li", { class: cls }, row);
   if (!shop && !state.readOnly && it.needed) li.append(el("button", { class: "qbtn", "aria-label": "Quantitat de " + it.name, onclick: () => openQty(it.id) }, "×" + (it.qty || 1)));
+  if (shop && !state.readOnly && Object.keys(state.shops).length) li.append(el("button", { class: "edit", "aria-label": "Edita " + it.name + " (súpers, nom...)", onclick: () => { state.lp = { id: it.id, step: "edit" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
   if (!shop && !state.readOnly) {
     li.append(el("button", { class: "edit", "aria-label": "Edita " + it.name, onclick: () => { state.editing = state.editing === it.id ? null : it.id; state.delAsk = null; render(); } }, "⋯"));
   }
@@ -1156,20 +2070,36 @@ function addBox(name) {
 
 function renderFooter(needed, bought) {
   const f = $("footer"), inn = $("footerIn"); inn.replaceChildren();
-  if (state.mode !== "shop" || !bought.length || state.readOnly) { f.hidden = true; document.body.classList.remove("has-footer"); return; }
+  if (state.mode !== "shop" || !needed.length || (!state.confirmClose && !state.unmarkAsk)) { f.hidden = true; document.body.classList.remove("has-footer"); return; }
   f.hidden = false; document.body.classList.add("has-footer");
   inn.style.paddingRight = "0";
+  if (!bought.length) state.unmarkAsk = false;
+  if (state.unmarkAsk && !state.confirmClose) {
+    /* 29/11 (Albert): treure de cop tots els «al carro»; els productes es queden a la llista (no es toca la creu d'A casa) */
+    inn.append(el("span", { class: "hint full" }, (bought.length === 1 ? "Desmarco el producte del carro?" : "Desmarco els " + bought.length + " productes del carro?") + " Es queden a la llista."),
+      el("button", { class: "btn", onclick: () => { state.unmarkAsk = false; render(); } }, "Cancel·la"),
+      el("button", { class: "btn primary", onclick: async () => { state.unmarkAsk = false; render(); for (const it of bought) await write(it.id, { bought: false }); } }, "Sí, desmarca"));
+    return;
+  }
   if (!state.confirmClose) {
-    inn.append(el("span", { class: "hint" }, "Tens " + bought.length + (bought.length === 1 ? " producte" : " productes") + " al carro."),
-      el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra"));
+    const pct = Math.round(100 * bought.length / needed.length);
+    const fill = el("span", { class: "cbarf" }); fill.style.width = pct + "%";
+    inn.append(el("div", { class: "ccount" + (bought.length ? "" : " zero") },
+      el("div", { class: "cline" }, bought.length ? null : sumIco("cart"), el("span", { class: "ct" }, el("b", {}, bought.length + " de " + needed.length), bought.length ? " al carro" : " productes al carro")),
+      el("div", { class: "cbar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(needed.length), "aria-valuenow": String(bought.length) }, fill),
+      !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null,
+      null),
+      /* 29/11 (Albert): la mateixa icona vermella de «Buida» d'A casa, per desmarcar tot el carro */
+        bought.length && !state.readOnly ? (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return el("button", { class: "cunmark", type: "button", "aria-label": "Desmarca tots els productes del carro", onclick: () => { state.unmarkAsk = true; renderFooter(needed, bought); } }, i); })() : null,
+      bought.length && !state.readOnly ? el("button", { class: "btn primary", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null);
   } else {
-    inn.append(el("span", { class: "hint full" }, "Es trauran " + bought.length + " productes comprats. El que falti es queda a la llista."),
+    inn.append(el("span", { class: "hint full" }, (bought.length === 1 ? "Es traurà 1 producte comprat." : "Es trauran " + bought.length + " productes comprats.") + " El que falti es queda a la llista."),
       el("button", { class: "btn", onclick: () => { state.confirmClose = false; render(); } }, "Cancel·la"),
       el("button", { class: "btn primary", onclick: async () => {
         state.confirmClose = false;
         commitSeq();
         /* Historial: cada compra acabada queda desada a trips/ per a futures estadístiques */
-        try { db.collection("trips").add({ at: new Date().toISOString(), shop: state.shop || "", items: bought.map((i) => i.id), qty: Object.fromEntries(bought.filter((i) => (i.qty || 1) > 1).map((i) => [i.id, i.qty])) }).then((r) => { state.lastTrip = r && r.id; }).catch(() => {}); } catch (e) {}
+        try { db.collection("trips").add({ at: new Date().toISOString(), shop: state.shopPick || tripShop(bought), items: bought.map((i) => i.id), qty: Object.fromEntries(bought.filter((i) => (i.qty || 1) > 1).map((i) => [i.id, i.qty])) }).then((r) => { state.lastTrip = r && r.id; }).catch(() => {}); } catch (e) {}
         if (sampleFn) { state.askTicket = true; renderAsk(); }
         for (const it of bought) await write(it.id, { needed: false, bought: false, qty: null, unit: null });
       } }, "Sí, acaba"));
@@ -1420,7 +2350,7 @@ for (const id of ["say", "q"]) {
   new MutationObserver(syncClr).observe(i, { attributes: true, attributeFilter: ["hidden"] });
 }
 setInterval(syncClr, 500);
-{ const w = $("q").parentNode; if (w.classList.contains("clrw")) { w.classList.add("hasmic"); w.append($("qMic")); } }
+{ const w = $("q").parentNode; if (w.classList.contains("clrw")) { w.classList.add("hasmic"); w.append($("qCam"), $("qMic")); } }
 /* A la web, l'administrador és qui va crear la llista; a l'artifact (privat) sempre ho és el propietari */
 function isAdmin() { return window.__llistaAdmin !== false; }
 $("btnPrint").onclick = () => printSheet();
@@ -1447,12 +2377,15 @@ const DDI = {
   share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
   print: '<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6H7z"/>',
   pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 10v7M9 14l3 3 3-3"/>',
+  plan: '<path d="M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
   hist: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  theme: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   stats: '<path d="M4 20h16"/><path d="M7 20v-6M12 20V6M17 20v-9"/>',
   users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.5.7 2.6 2.3 3 4.7"/>'
 };
 const SUMI = {
   write: '<path d="M15 4.5l4.5 4.5L9.5 19H5v-4.5z"/><path d="M13 6.5l4.5 4.5"/>',
+  filter: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
   cart: '<path d="M3 4h2.5l2.2 10.5h10l1.8-7.5H6.3"/><circle cx="9" cy="19.2" r="1.3"/><circle cx="16.5" cy="19.2" r="1.3"/>'
 };
 function sumIco(k) { const i = el("span", { class: "sico", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + SUMI[k] + "</svg>"; return i; }
@@ -1462,14 +2395,17 @@ $("btnMenu").onclick = (e) => {
   const dd = $("dd"); if (!dd.hidden) { closeDd(); return; }
   const home = state.mode === "home";
   dd.replaceChildren(...[
-    home ? ddItem(state.view === "sheet" ? "list" : "grid", state.view === "sheet" ? "Vista en llista gran" : "Vista de full sencer", () => setView(state.view === "sheet" ? "list" : "sheet")) : null,
+    null,
+    /* 29/11 (Albert): menú net, 6 opcions en 3 grups */
     ddItem("share", "Comparteix la llista", () => $("btnShare").click()),
-    ddItem("print", "Imprimeix", () => printSheet()),
-    ddItem("pdf", "Descarrega en PDF", () => pdfSheet()),
+    ddItem("print", "Imprimeix o PDF", () => openPanel("print")),
     el("hr"),
-    ddItem("hist", "Historial", () => openPanel("hist")),
-    ddItem("stats", "Estadístiques", () => openPanel("stats")),
-    window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));
+    ddItem("plan", "Súpers", () => { state.shopDel = null; openPanel(state.readOnly ? "byshop" : "shops"); }),
+    ddItem("stats", "Historial i estadístiques", () => openPanel("hist")),
+    el("hr"),
+    ddItem("theme", "Aparença i mà", () => openPanel("prefs")),
+    window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null,
+    window.__realRead && isAdmin() && !state.readOnly ? ddItem("share", "Passa a l'app real", () => { state.toReal = null; openPanel("toreal"); }) : null].filter(Boolean));
   dd.hidden = false; $("btnMenu").setAttribute("aria-expanded", "true");
 };
 document.addEventListener("click", (e) => { if (!$("dd").hidden && !$("dd").contains(e.target)) closeDd(); });
@@ -1478,6 +2414,7 @@ $("btnView").onclick = () => setView(state.view === "sheet" ? "list" : "sheet");
 $("say").addEventListener("blur", () => setTimeout(() => { if (!$("say").value.trim() && !(voice.d && voice.d.active())) { $("say").hidden = true; vmsg(""); } }, 200));
 $("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
 
+applyPrefs(); try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyPrefs); } catch (e) {}
 render();
 
 (async () => {
