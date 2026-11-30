@@ -727,6 +727,14 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .brow .bl { white-space: normal; overflow: visible; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
 .brow .bv { font-size: .92rem; }
 #menu .vhint { font-size: .88rem; }
+/* 30/11: eina «Passa a l'app real» */
+.trrow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.trrow .trck { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.trrow .trn { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.trrow .trn b { font-weight: 600; }
+.trrow .trn small { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.trline { font-size: .92rem; }
+.trok { color: var(--accent) !important; font-weight: 600; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1311,6 +1319,97 @@ function applyPrefs() {
   const dark = t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0e1411" : "#ffffff"));
 }
+/* 30/11 (Albert): passa els productes nous o modificats de proves a la llista real.
+   Abans de res fa una còpia de seguretat de la llista real (fitxer al mòbil + còpia a proves/v2/backups).
+   No toca mai: creus, quantitats, historial ni preus. No esborra cap producte. Cada canvi es pot desmarcar. */
+const TOREAL_SKIP = new Set(["id", "needed", "bought", "qty", "unit", "planShop", "order"]);
+const TOREAL_LBL = { name: "nom", cat: "família", shops: "súpers", note: "nota", dotColor: "punt de color", bold: "negreta", nobox: "sense casella" };
+function trVal(k, v) {
+  if (v == null || v === "") return "—";
+  if (k === "shops") return (v || []).length ? v.map(shopName).join(", ") : "cap";
+  if (typeof v === "boolean") return v ? "sí" : "no";
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+function trDiff(real) {
+  const nn = (x) => norm(String(x || ""));
+  const same = (a, b) => JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+  const rById = {}, rByName = {};
+  for (const r of real.items) { rById[r.id] = r; const k = nn(r.name); (rByName[k] = rByName[k] || []).push(r); }
+  const add = [], upd = [], used = new Set();
+  for (const p of state.items) {
+    let r = rById[p.id];
+    if (!r) { const c = (rByName[nn(p.name)] || []).filter((x) => !used.has(x.id)); if (c.length === 1) r = c[0]; }
+    if (!r) {
+      const data = {}; for (const k in p) if (!TOREAL_SKIP.has(k) && p[k] !== undefined) data[k] = p[k];
+      data.needed = false; data.bought = false;
+      add.push({ id: rById[p.id] ? null : p.id, name: p.name, cat: p.cat || "Altres", data, on: true });
+      continue;
+    }
+    used.add(r.id);
+    const ch = [];
+    for (const k of new Set([...Object.keys(p), ...Object.keys(r)])) {
+      if (TOREAL_SKIP.has(k) || k.startsWith("_")) continue;
+      if (!same(p[k], r[k])) ch.push({ k, a: r[k], b: p[k] });
+    }
+    if (ch.length) upd.push({ id: r.id, name: r.name, ch, on: true });
+  }
+  const rCfg = real.config || {};
+  const rCats = Array.isArray(rCfg.categories) ? rCfg.categories : [];
+  const needCats = new Set([...state.cats, ...add.map((a) => a.cat), ...upd.flatMap((u) => u.ch.filter((c) => c.k === "cat").map((c) => c.b))]);
+  const newCats = [...needCats].filter((c) => c && !rCats.includes(c));
+  const rShops = rCfg.shops || {};
+  const newShops = Object.keys(state.shops || {}).filter((k) => !rShops[k]);
+  const gone = real.items.filter((r) => !used.has(r.id) && !state.items.some((p) => p.id === r.id));
+  return { add, upd, newCats, newShops, rCats, rShops, gone };
+}
+function trBackup(real) {
+  const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+  const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+  const json = JSON.stringify(Object.assign({ copia: d.toISOString() }, real));
+  try {
+    const a = el("a", { href: URL.createObjectURL(new Blob([json], { type: "application/json" })), download: "llista-real-copia-" + stamp + ".json" });
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  } catch (e) {}
+  return window.__saveBackup(stamp, json).then(() => stamp);
+}
+function renderToReal(w) {
+  const T = state.toReal;
+  const info = el("p", { class: "vhint" }, "No es toca: les creus, les quantitats, l'historial ni els preus de la llista real. No s'esborra cap producte.");
+  if (!T) {
+    w.append(el("section", { class: "mcard" }, el("h3", {}, "Passa els productes a la llista real"),
+      el("p", { class: "vhint" }, "Primer faig una còpia de seguretat de la llista real (es descarrega al mòbil i en queda una còpia a proves). Després et mostro quins productes s'afegirien o canviarien i tu decideixes."),
+      info, el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: () => {
+        state.toReal = { step: "read" }; renderMenu();
+        window.__realRead().then((real) => { state.toReal = { step: "backup", real }; renderMenu(); return trBackup(real).then((stamp) => { state.toReal = Object.assign({ step: "diff", stamp, real }, trDiff(real)); renderMenu(); }); })
+          .catch((e) => { state.toReal = { step: "err", msg: String((e && (e.code || e.message)) || "") }; renderMenu(); });
+      } }, "Fes la còpia i mostra els canvis"))));
+    return;
+  }
+  if (T.step === "read" || T.step === "backup") { w.append(el("p", { class: "vhint" }, T.step === "read" ? "Llegint la llista real…" : "Fent la còpia de seguretat…")); return; }
+  if (T.step === "err") { w.append(el("section", { class: "mcard" }, el("p", { class: "vhint" }, "No s'ha pogut fer (" + T.msg + "). No s'ha canviat res de la llista real. Torna-ho a provar amb connexió."), el("div", { class: "lpcol" }, el("button", { class: "btn", onclick: () => { state.toReal = null; renderMenu(); } }, "Torna-hi")))); return; }
+  if (T.step === "done") { w.append(el("section", { class: "mcard" }, el("h3", {}, "Fet"), el("p", { class: "vhint" }, "S'han aplicat " + T.n + " canvis a la llista real. Còpia de seguretat: " + T.stamp + "."), info)); return; }
+  const tog = (o) => el("input", { type: "checkbox", class: "trck", checked: o.on ? "" : null, onchange: (e) => { o.on = e.target.checked; renderMenu(); } });
+  w.append(el("p", { class: "vhint trok" }, "✓ Còpia de seguretat feta (" + T.stamp + ")."));
+  w.append(card("Productes nous (" + T.add.length + ")", T.add.length ? el("p", { class: "vhint" }, "S'afegeixen a la llista real sense creu.") : el("p", { class: "mempty" }, "Cap."),
+    ...T.add.map((a) => el("label", { class: "trrow" }, tog(a), el("span", { class: "trn" }, el("b", {}, a.name), el("small", {}, a.cat + (a.data.shops && a.data.shops.length ? " · " + a.data.shops.map(shopName).join(", ") : "")))))));
+  w.append(card("Productes modificats (" + T.upd.length + ")", T.upd.length ? el("p", { class: "vhint" }, "Desmarca els que no vulguis canviar (per exemple, si a la llista real algú ho ha canviat després)." ) : el("p", { class: "mempty" }, "Cap."),
+    ...T.upd.map((u) => el("label", { class: "trrow" }, tog(u), el("span", { class: "trn" }, el("b", {}, u.name),
+      ...u.ch.map((c) => el("small", {}, (TOREAL_LBL[c.k] || c.k) + ": " + trVal(c.k, c.a) + " → " + trVal(c.k, c.b))))))));
+  if (T.newCats.length || T.newShops.length) w.append(card("Famílies i súpers nous", ...T.newCats.map((c) => el("div", { class: "trline" }, "Família: " + c)), ...T.newShops.map((k) => el("div", { class: "trline" }, "Súper: " + shopName(k)))));
+  if (T.gone.length) w.append(card("Només a la llista real (" + T.gone.length + ")", el("p", { class: "vhint" }, "Aquests no són a proves. Es queden a la llista real tal com estan."), el("div", { class: "trline" }, T.gone.map((g) => g.name).join(", "))));
+  const n = T.add.filter((a) => a.on).length + T.upd.filter((u) => u.on).length;
+  w.append(info, el("div", { class: "lpcol" },
+    el("button", { class: "btn", onclick: () => { state.toReal = null; state.menu = null; renderMenu(); } }, "Ara no"),
+    el("button", { class: "btn primary", disabled: n && !T.busy ? null : "", onclick: async () => {
+      if (T.busy) return; T.busy = true; renderMenu();
+      const ops = { add: T.add.filter((a) => a.on).map((a) => ({ id: a.id, data: a.data })), upd: T.upd.filter((u) => u.on).map((u) => ({ id: u.id, patch: Object.fromEntries(u.ch.map((c) => [c.k, c.b === undefined ? null : c.b])) })), cfg: {} };
+      if (T.newCats.length) ops.cfg.categories = T.rCats.concat(T.newCats);
+      if (T.newShops.length) ops.cfg.shops = Object.assign({}, T.rShops, Object.fromEntries(T.newShops.map((k) => [k, state.shops[k]])));
+      try { await window.__realApply(ops); state.toReal = { step: "done", n, stamp: T.stamp }; }
+      catch (e) { state.toReal = { step: "err", msg: String((e && (e.code || e.message)) || "") }; }
+      renderMenu();
+    } }, T.busy ? "Aplicant…" : "Aplica " + n + " canvis a la llista real")));
+}
 function renderPrefs(w) {
   const seg = (key, opts) => el("div", { class: "prefseg" }, ...opts.map(([v, label]) => el("button", { class: "chip" + (lsGet(key) === v ? " on" : ""), onclick: () => { lsSet(key, v); applyPrefs(); renderMenu(); } }, label)));
   w.append(el("section", { class: "mcard" }, el("h3", {}, "Aparença"), el("p", { class: "vhint" }, "«Automàtic» segueix el mode clar o fosc del mòbil."), seg("theme", [["", "Automàtic"], ["light", "Clar"], ["dark", "Fosc"]])),
@@ -1323,7 +1422,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Súpers", shops: "Súpers", print: "Imprimeix o PDF", prefs: "Aparença i mà", plan: "Pla per súpers", hist: "Historial i estadístiques", stats: "Historial i estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Súpers", shops: "Súpers", print: "Imprimeix o PDF", prefs: "Aparença i mà", toreal: "Passa a l'app real", plan: "Pla per súpers", hist: "Historial i estadístiques", stats: "Historial i estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   /* pestanyes dins de «Súpers» i «Historial i estadístiques» */
@@ -1343,6 +1442,7 @@ function renderMenu() {
   }
   if (state.menu === "applyreal") { renderApplyReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "review") { renderReview(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "toreal") { renderToReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "prefs") { renderPrefs(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "shops") { renderShopsPanel(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
@@ -2306,7 +2406,8 @@ $("btnMenu").onclick = (e) => {
     ddItem("stats", "Historial i estadístiques", () => openPanel("hist")),
     el("hr"),
     ddItem("theme", "Aparença i mà", () => openPanel("prefs")),
-    window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null].filter(Boolean));
+    window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null,
+    window.__realRead && isAdmin() && !state.readOnly ? ddItem("share", "Passa a l'app real", () => { state.toReal = null; openPanel("toreal"); }) : null].filter(Boolean));
   dd.hidden = false; $("btnMenu").setAttribute("aria-expanded", "true");
 };
 document.addEventListener("click", (e) => { if (!$("dd").hidden && !$("dd").contains(e.target)) closeDd(); });

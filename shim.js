@@ -87,6 +87,19 @@
   // Només a proves: lectura (sense escriure res) dels súpers associats a la llista real.
   // Només a proves: canvia ÚNICAMENT el camp "shops" d'un producte de la llista real (ho fa l'Albert amb un botó, confirmat).
   if (NS) window.__realSetShops = async (id, shops) => { await ready; await fdb.collection("items").doc(id).update({ shops }); };
+  // Només a proves (30/11): «Passa a l'app real». Llegeix tota la llista real, en desa còpia a proves/v2/backups i hi aplica
+  // els productes nous o modificats que l'Albert confirma. Mai toca creus, quantitats, historial ni preus, i mai esborra productes.
+  if (NS) window.__realRead = async () => { await ready; const g = async (c) => (await fdb.collection(c).get()).docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    const cfg = await fdb.doc("config/main").get(); return { config: cfg.data() || {}, items: await g("items"), trips: await g("trips"), prices: await g("prices") }; };
+  if (NS) window.__saveBackup = async (stamp, json) => { await ready; await fdb.doc(P("backups/" + stamp)).set({ at: new Date().toISOString(), json }); };
+  if (NS) window.__realApply = async (ops) => {
+    await ready; const del = firebase.firestore.FieldValue.delete(); const keep = ["needed", "bought", "qty", "unit"];
+    const jobs = [];
+    for (const a of ops.add || []) { const d = Object.assign({}, a.data, { needed: false, bought: false }); jobs.push((b) => b.set(a.id ? fdb.collection("items").doc(a.id) : fdb.collection("items").doc(), d)); }
+    for (const u of ops.upd || []) { const p = {}; for (const k in u.patch) if (!keep.includes(k)) p[k] = u.patch[k] === null ? del : u.patch[k]; if (Object.keys(p).length) jobs.push((b) => b.update(fdb.collection("items").doc(u.id), p)); }
+    if (ops.cfg && Object.keys(ops.cfg).length) jobs.push((b) => b.update(fdb.doc("config/main"), ops.cfg));
+    for (let i = 0; i < jobs.length; i += 400) { const b = fdb.batch(); jobs.slice(i, i + 400).forEach((f) => f(b)); await b.commit(); }
+  };
   if (NS) window.__realShops = async () => { await ready; const cfg = await fdb.doc("config/main").get(); const its = await fdb.collection("items").get(); return { config: cfg.data() || {}, items: its.docs.map((d) => Object.assign({ id: d.id }, d.data())) }; };
   window.claude = {
     use: async (name) => {
