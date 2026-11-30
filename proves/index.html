@@ -1075,12 +1075,12 @@ function renderFam() {
   let list;
   if (tab === "fam") {
     const cats = catOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
-    list = [row(!state.famFilter, el("span", { class: "cic" }, "☰"), "Totes les famílies", null, () => { state.famFilter = ""; done(); }),
+    list = [row(!state.famFilter, el("span", { class: "cic" }, "☰"), "Totes les famílies", state.items.length, () => { state.famFilter = ""; done(); }),
       ...cats.map((c) => row(state.famFilter === c, catIcon(c), c, state.items.filter((i) => (i.cat || "Altres") === c).length, () => { state.famFilter = c; done(); }))];
   } else {
     const ks = Object.keys(state.shops || {}).filter((k) => state.items.some((i) => (i.shops || []).includes(k))).sort((a, b) => shopName(a).localeCompare(shopName(b), "ca"));
     const none = state.items.filter((i) => !(i.shops || []).length).length;
-    list = [row(!state.shopFilter, el("span", { class: "cic" }, "☰"), "Tots els súpers", null, () => { state.shopFilter = ""; done(); }),
+    list = [row(!state.shopFilter, el("span", { class: "cic" }, "☰"), "Tots els súpers", state.items.length, () => { state.shopFilter = ""; done(); }),
       ...ks.map((k) => row(state.shopFilter === k, el("span", { class: "cic" }, "🛒"), shopName(k), state.items.filter((i) => (i.shops || []).includes(k)).length, () => { state.shopFilter = k; done(); })),
       row(state.shopFilter === "-", el("span", { class: "cic" }, "🧺"), "Genèrics", none, () => { state.shopFilter = "-"; done(); })];
   }
