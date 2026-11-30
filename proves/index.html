@@ -915,7 +915,7 @@ function renderSheet(pool, list) {
 const GROUPS = [
   { n: "Fruita i verdura", h: 84, s: 60, c: ["Fruita", "Verdura"] },
   { n: "Làctics i ous", h: 172, s: 45, c: ["Làctics / ous"] },
-  { n: "Carn i xarcuteria", h: 6, s: 70, c: ["Carn", "Xarcuteria"] },
+  { n: "Carn, peix i xarcuteria", h: 6, s: 70, c: ["Carn", "Peix", "Xarcuteria"] },
   { n: "Farinacis", h: 46, s: 85, c: ["Pa", "Galetes / cereals", "Pasta / arròs"] },
   { n: "Rebost", h: 24, s: 75, c: ["Llegums", "Conserves / rebost", "Condiments / salses", "Precuinats"] },
   { n: "Esmorzar i picar", h: 25, s: 30, c: ["Cafè / infusió / xocolata", "Fruits secs - snacks"] },
@@ -925,7 +925,7 @@ const GROUPS = [
   { n: "Cura personal", h: 322, s: 55, c: ["Higiene personal", "Farmàcia"] }
 ];
 const GROUP_OF = {}; for (const g of GROUPS) for (const c of g.c) GROUP_OF[c] = g;
-const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Carn": "🥩", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
+const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Carn": "🥩", "Peix": "🐟", "Xarcuteria": "🥓", "Pa": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
 function hueOf(cat) { const g = GROUP_OF[cat]; if (g) return g.h; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 function hueStyle(cat) { const g = GROUP_OF[cat]; return "--h:" + hueOf(cat) + ";--cs:" + (g ? g.s : 25) + "%"; }
 function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" }, CAT_ICONS[cat] || "🛒"); }
@@ -1536,7 +1536,7 @@ function renderToReal(w) {
     el("button", { class: "btn primary", disabled: n && !T.busy ? null : "", onclick: async () => {
       if (T.busy) return; T.busy = true; renderMenu();
       const ops = { add: T.add.filter((a) => a.on).map((a) => ({ id: a.id, data: a.data })), upd: T.upd.filter((u) => u.on).map((u) => ({ id: u.id, patch: Object.fromEntries(u.ch.map((c) => [c.k, c.b === undefined ? null : c.b])) })), cfg: {} };
-      if (T.newCats.length) ops.cfg.categories = T.rCats.concat(T.newCats);
+      if (T.newCats.length) { const out = T.rCats.slice(); for (const c of T.newCats) { const pc = state.cats.slice(0, Math.max(0, state.cats.indexOf(c))).reverse().find((x) => out.includes(x)); out.splice(pc ? out.indexOf(pc) + 1 : out.length, 0, c); } ops.cfg.categories = out; } /* 30/11: la secció nova va al mateix lloc que a proves (p. ex. Peix després de Carn) */
       if (T.newShops.length) ops.cfg.shops = Object.assign({}, T.rShops, Object.fromEntries(T.newShops.map((k) => [k, state.shops[k]])));
       try { await window.__realApply(ops); state.toReal = { step: "done", n, stamp: T.stamp }; }
       catch (e) { state.toReal = { step: "err", msg: String((e && (e.code || e.message)) || "") }; }
@@ -1817,6 +1817,19 @@ async function migrateV4() {
     await Promise.all(jobs);
   } catch (e) {}
   migBusy = false;
+}
+/* 30/11 (Albert), NOMÉS A PROVES: secció «Peix» (després de Carn) amb els productes més habituals, sense creu.
+   No duplica cap nom que ja existeixi. Es passa a la real amb ☰ «Passa a l'app real». */
+const FISH = ["Lluç (filets)", "Salmó (filets)", "Bacallà fresc", "Dorada", "Llobarro", "Rap", "Sardines", "Seitons", "Verat", "Gambes", "Llagostins", "Musclos", "Cloïsses", "Calamars", "Sípia", "Pop", "Tonyina fresca", "Emperador"];
+async function addFish() {
+  try {
+    const have = new Set(state.items.map((i) => norm(i.name)));
+    const jobs = FISH.filter((n) => !have.has(norm(n))).map((n) => db.collection("items").add({ name: n, cat: "Peix", needed: false, bought: false, order: 999 }));
+    const cats = (state.cfg.categories || state.cats || []).slice();
+    if (!cats.includes("Peix")) { const k = cats.indexOf("Carn"); cats.splice(k < 0 ? cats.length : k + 1, 0, "Peix"); }
+    jobs.push(db.doc("config/main").update({ categories: cats, fish: true }));
+    await Promise.all(jobs);
+  } catch (e) {}
 }
 async function migrateV2() {
   if (migBusy || state.readOnly || !state.cfg || !state.items.length) return;
@@ -2761,6 +2774,7 @@ render();
     state.loaded = true;
     if (!snap.metadata.fromCache) { clearTimeout(timer); setSync("live", "En directe"); setTimeout(migrateV2, 1500); }
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && !state.cfg.milkDots) { state.cfg.milkDots = true; setTimeout(milkDots, 2000); }
+    if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && !state.cfg.fish) { state.cfg.fish = true; setTimeout(addFish, 2500); }
     render();
     if (uiRestore) { const u = uiRestore; uiRestore = null;
       if (u.m) { openPanel(u.m); setTimeout(() => { $("menu").scrollTop = u.ms || 0; }, 50); }
