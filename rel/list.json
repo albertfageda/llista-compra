@@ -1,0 +1,15 @@
+{
+ "default": "20261130-0107",
+ "versions": [
+  {
+   "id": "20261130-0840",
+   "at": "2026-11-30T07:34+00:00",
+   "desc": "Total de productes al filtre «Tots»; botons «Copia de l'app real» i «Passa el disseny a l'app real» (només administrador)."
+  },
+  {
+   "id": "20261130-0107",
+   "at": "2026-11-30T00:07+00:00",
+   "desc": "La versió que hi ha ara a l'app real (passada el 30/11 a la 1 de la nit)."
+  }
+ ]
+}

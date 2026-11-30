@@ -100,6 +100,9 @@
     if (ops.cfg && Object.keys(ops.cfg).length) jobs.push((b) => b.update(fdb.doc("config/main"), ops.cfg));
     for (let i = 0; i < jobs.length; i += 400) { const b = fdb.batch(); jobs.slice(i, i + 400).forEach((f) => f(b)); await b.commit(); }
   };
+  // Només a proves (30/11): quina versió del disseny fa servir l'app real (config/main.release) i canviar-la. No toca cap altra dada.
+  if (NS) window.__realRelease = async () => { await ready; const c = await fdb.doc("config/main").get(); return (c.data() || {}).release || ""; };
+  if (NS) window.__realSetRelease = async (id) => { await ready; await fdb.doc("config/main").update({ release: id, releaseAt: new Date().toISOString() }); };
   if (NS) window.__realShops = async () => { await ready; const cfg = await fdb.doc("config/main").get(); const its = await fdb.collection("items").get(); return { config: cfg.data() || {}, items: its.docs.map((d) => Object.assign({ id: d.id }, d.data())) }; };
   window.claude = {
     use: async (name) => {

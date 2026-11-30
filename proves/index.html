@@ -735,6 +735,11 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .trrow .trn small { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .trline { font-size: .92rem; }
 .trok { color: var(--accent) !important; font-weight: 600; }
+.relrow { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.relrow .trn { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.relrow .trn small { color: var(--muted); font-size: .85rem; }
+.relrow .btn { flex: none; }
+.relrow .relask { display: flex; gap: 6px; flex: none; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1311,6 +1316,19 @@ function bars(rows, fmt) {
 }
 function card(title, ...kids) { return el("section", { class: "mcard" }, el("h3", {}, title), ...kids); }
 /* 29/11: preferències d'aquest mòbil: aparença (Automàtic / Clar / Fosc) i mà (dreta / esquerra) */
+/* 30/11 (Albert): versions del disseny. L'app real carrega la versió que l'administrador marca a config/main.release
+   (des de proves, ☰ «Passa el disseny a l'app real»). Si la que s'està mostrant no és la marcada, la recorda i, si l'app
+   s'acaba d'obrir, es recarrega per mostrar-la. Si aquella versió no s'ha pogut carregar, no ho torna a intentar (evita bucles). */
+let relSeen = false;
+function relCheck(d) {
+  const mine = window.LLISTA_REL; if (!mine) return;
+  const want = d && d.release, first = !relSeen; relSeen = true;
+  if (!want || want === mine) return;
+  let failed = ""; try { failed = sessionStorage.getItem("relfail") || ""; } catch (e) {}
+  if (failed === want) return;
+  try { localStorage.setItem("rel", want); } catch (e) { return; }
+  if (first) location.reload();
+}
 function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
 function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
 function applyPrefs() {
@@ -1476,6 +1494,41 @@ function renderFromReal(w) {
       renderMenu(); render();
     } }, T.busy ? "Aplicant…" : "Aplica " + n + " canvis a proves")));
 }
+/* 30/11 (Albert): «Passa el disseny a l'app real». Cada versió del codi queda guardada a rel/ (no es canvia mai);
+   aquí l'administrador tria quina fa servir l'app real, i pot tornar a una d'anterior. No toca cap producte ni creu. */
+function relDate(iso) { try { const d = new Date(iso); return d.getDate() + " " + MESC[d.getMonth()] + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); } catch (e) { return ""; } }
+function renderToRel(w) {
+  const T = state.toRel;
+  if (!T) {
+    state.toRel = { loading: true };
+    Promise.all([fetch("../rel/list.json", { cache: "no-cache" }).then((r) => r.json()), window.__realRelease()])
+      .then(([list, cur]) => { state.toRel = { list, cur: cur || list.default }; renderMenu(); })
+      .catch((e) => { state.toRel = { err: String((e && (e.code || e.message)) || "") }; renderMenu(); });
+    w.append(el("p", { class: "vhint" }, "Mirant quina versió fa servir l'app real…")); return;
+  }
+  if (T.loading) { w.append(el("p", { class: "vhint" }, "Mirant quina versió fa servir l'app real…")); return; }
+  if (T.err) { w.append(el("section", { class: "mcard" }, el("p", { class: "vhint" }, "No s'ha pogut consultar (" + T.err + "). No s'ha canviat res. Torna-ho a provar amb connexió."), el("div", { class: "lpcol" }, el("button", { class: "btn", onclick: () => { state.toRel = null; renderMenu(); } }, "Torna-hi")))); return; }
+  const vs = T.list.versions || [], cur = vs.find((v) => v.id === T.cur), idx = vs.findIndex((v) => v.id === T.cur);
+  const info = el("p", { class: "vhint" }, "Només canvia el disseny i el funcionament. Els productes, les creus, l'historial i els preus no es toquen. L'app real es posa al dia la propera vegada que s'obri.");
+  const set = (v) => { T.busy = true; renderMenu(); window.__realSetRelease(v.id).then(() => { state.toRel = { list: T.list, cur: v.id, done: v }; renderMenu(); }).catch((e) => { state.toRel = { err: String((e && (e.code || e.message)) || "") }; renderMenu(); }); };
+  if (T.done) w.append(el("p", { class: "vhint trok" }, "✓ Fet. Tanca i torna a obrir l'app real per veure-ho."));
+  w.append(card("Ara a l'app real", el("div", { class: "trline" }, el("b", {}, cur ? relDate(cur.at) : "Versió " + T.cur)), cur ? el("p", { class: "vhint" }, cur.desc) : null));
+  const newer = idx < 0 ? vs.slice(0, 1) : vs.slice(0, idx);
+  if (newer.length) {
+    const v = newer[0];
+    w.append(card("Versió nova de proves", el("div", { class: "trline" }, el("b", {}, relDate(v.at))), el("p", { class: "vhint" }, v.desc),
+      T.ask === v.id
+        ? el("div", { class: "lpcol" }, el("span", { class: "vhint" }, "Segur? L'app real passarà a tenir aquest disseny."), el("button", { class: "btn", onclick: () => { T.ask = null; renderMenu(); } }, "Cancel·la"), el("button", { class: "btn primary", disabled: T.busy ? "" : null, onclick: () => set(v) }, T.busy ? "Passant…" : "Sí, passa-la"))
+        : el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: () => { T.ask = v.id; renderMenu(); } }, "Passa-la a l'app real"))));
+  } else w.append(el("p", { class: "vhint" }, "L'app real ja té la versió més nova de proves."));
+  const older = vs.filter((v) => v.id !== T.cur && !newer.includes(v)).concat(newer.slice(1));
+  if (older.length) w.append(card("Altres versions", el("p", { class: "vhint" }, "Per si cal tornar enrere."),
+    ...older.map((v) => el("div", { class: "relrow" }, el("span", { class: "trn" }, el("b", {}, relDate(v.at)), el("small", {}, v.desc)),
+      T.ask === v.id
+        ? el("span", { class: "relask" }, el("button", { class: "btn", onclick: () => { T.ask = null; renderMenu(); } }, "No"), el("button", { class: "btn primary", disabled: T.busy ? "" : null, onclick: () => set(v) }, "Sí"))
+        : el("button", { class: "btn", onclick: () => { T.ask = v.id; renderMenu(); } }, "Torna a aquesta")))));
+  w.append(info);
+}
 function renderPrefs(w) {
   const seg = (key, opts) => el("div", { class: "prefseg" }, ...opts.map(([v, label]) => el("button", { class: "chip" + (lsGet(key) === v ? " on" : ""), onclick: () => { lsSet(key, v); applyPrefs(); renderMenu(); } }, label)));
   w.append(el("section", { class: "mcard" }, el("h3", {}, "Aparença"), el("p", { class: "vhint" }, "«Automàtic» segueix el mode clar o fosc del mòbil."), seg("theme", [["", "Automàtic"], ["light", "Clar"], ["dark", "Fosc"]])),
@@ -1488,7 +1541,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Súpers", shops: "Súpers", print: "Imprimeix o PDF", prefs: "Aparença i mà", toreal: "Passa a l'app real", fromreal: "Copia de l'app real", plan: "Pla per súpers", hist: "Historial i estadístiques", stats: "Historial i estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Súpers", shops: "Súpers", print: "Imprimeix o PDF", prefs: "Aparença i mà", toreal: "Passa a l'app real", fromreal: "Copia de l'app real", torel: "Passa el disseny a l'app real", plan: "Pla per súpers", hist: "Historial i estadístiques", stats: "Historial i estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   /* pestanyes dins de «Súpers» i «Historial i estadístiques» */
@@ -1508,6 +1561,7 @@ function renderMenu() {
   }
   if (state.menu === "applyreal") { renderApplyReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "review") { renderReview(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "torel") { renderToRel(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "fromreal") { renderFromReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "toreal") { renderToReal(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "prefs") { renderPrefs(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
@@ -2477,7 +2531,8 @@ $("btnMenu").onclick = (e) => {
     ddItem("theme", "Aparença i mà", () => openPanel("prefs")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null,
     window.__realRead && isAdmin() && !state.readOnly ? ddItem("fromreal", "Copia de l'app real", () => { state.fromReal = null; openPanel("fromreal"); }) : null,
-    window.__realRead && isAdmin() && !state.readOnly ? ddItem("toreal", "Passa a l'app real", () => { state.toReal = null; openPanel("toreal"); }) : null].filter(Boolean));
+    window.__realRead && isAdmin() && !state.readOnly ? ddItem("toreal", "Passa a l'app real", () => { state.toReal = null; openPanel("toreal"); }) : null,
+    window.__realSetRelease && isAdmin() && !state.readOnly ? ddItem("toreal", "Passa el disseny a l'app real", () => { state.toRel = null; openPanel("torel"); }) : null].filter(Boolean));
   dd.hidden = false; $("btnMenu").setAttribute("aria-expanded", "true");
 };
 document.addEventListener("click", (e) => { if (!$("dd").hidden && !$("dd").contains(e.target)) closeDd(); });
@@ -2493,7 +2548,7 @@ render();
   db = window.claude ? await window.claude.use("db") : null;
   if (!db) { setSync("off", "Sense connexió"); state.loaded = true; showNote("No s'ha pogut connectar amb la llista."); render(); return; }
   const timer = setTimeout(() => setSync("off", "Sense connexió"), 10000);
-  db.doc("config/main").onSnapshot((s) => { const d = s.data(); state.cfg = d || {}; state.cats = (d && Array.isArray(d.categories)) ? d.categories : []; state.shops = (d && d.shops && typeof d.shops === "object") ? d.shops : {}; state.routes = (d && d.routes && typeof d.routes === "object") ? d.routes : {}; render(); }, () => {});
+  db.doc("config/main").onSnapshot((s) => { const d = s.data(); state.cfg = d || {}; relCheck(d); state.cats = (d && Array.isArray(d.categories)) ? d.categories : []; state.shops = (d && d.shops && typeof d.shops === "object") ? d.shops : {}; state.routes = (d && d.routes && typeof d.routes === "object") ? d.routes : {}; render(); }, () => {});
   db.collection("prices").onSnapshot((snap) => { const P = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.p && typeof v.p === "object") P[d.id] = v.p; } state.prices = P; render(); }, () => {});
   db.collection("trips").onSnapshot((snap) => { state.trips = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
   db.collection("routes").onSnapshot((snap) => { const L = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.pos && typeof v.pos === "object") L[d.id] = v.pos; } state.learn = L; render(); }, () => {});
