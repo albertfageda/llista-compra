@@ -773,6 +773,7 @@ body.lefty .add .addbtns { align-items: flex-start; }
 #qtybar .qn .qnm { display: block; margin-top: 4px; padding: 3px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent); font: 600 .8rem var(--font-body); cursor: pointer; }
 #qtybar .qb.hot { background: var(--accent) !important; color: #fff !important; animation: qhot 1.2s ease-in-out 3; }
 @keyframes qhot { 50% { transform: scale(1.15); } }
+.addmore.top { margin: 0 0 10px; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2091,7 +2092,8 @@ function render() {
   const others = [];
   if (state.mode === "home" && state.famFilter) pool = pool.filter((i) => (i.cat || "Altres") === state.famFilter);
   if (state.mode === "home" && state.shopFilter) pool = pool.filter((i) => state.shopFilter === "-" ? !(i.shops || []).length : (i.shops || []).includes(state.shopFilter));
-  if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); pool = pool.filter((i) => norm(i.name).includes(q) || fz.has(i.id)); }
+  /* 30/11 (Albert): amb 1 o 2 lletres, només els productes amb alguna paraula que comenci així (abans sortia gairebé tot) */
+  if (q) { const fz = q.length >= 3 ? new Set(findMatches(q).map((x) => x.it.id)) : new Set(); pool = pool.filter((i) => q.length <= 2 ? norm(i.name).split(/[^a-z0-9]+/).some((w) => w.startsWith(q)) : norm(i.name).includes(q) || fz.has(i.id)); }
 
   if (!pool.length && !others.length && !q) {
     list.append(state.mode === "shop"
@@ -2122,8 +2124,9 @@ function render() {
   }
 
   if (q && !state.items.some((i) => norm(i.name) === q)) {
-    if (!pool.length || state.addOpen === q) list.append(addBox(state.q.trim()));
-    else list.append(el("button", { class: "addmore", onclick: () => { state.addOpen = q; render(); } }, "No és cap d'aquests? + Afegeix «" + state.q.trim() + "»"));
+    /* 30/11 (Albert): l'opció d'afegir surt a dalt de tot, perquè es vegi encara que hi hagi molts resultats */
+    if (!pool.length || state.addOpen === q) list.prepend(addBox(state.q.trim()));
+    else list.prepend(el("button", { class: "addmore top", onclick: () => { state.addOpen = q; render(); } }, "+ Afegeix «" + state.q.trim() + "» com a producte nou"));
   }
   renderFooter(needed, bought);
 }
