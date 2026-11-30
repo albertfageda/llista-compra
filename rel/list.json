@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-0956",
+   "at": "2026-11-30T08:51+00:00",
+   "desc": "Barra inferior: la icona de treure les creus és la primera de les tres icones de la dreta (abans del filtre); el comptador no es mou."
+  },
+  {
    "id": "20261130-0955",
    "at": "2026-11-30T08:50+00:00",
    "desc": "Barra inferior: la icona de treure les creus passa a l'esquerra; filtre i mida de lletra queden a la dreta."
