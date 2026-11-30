@@ -875,7 +875,7 @@ function renderChips() {
     const cats = catOrder().filter((ct) => state.items.some((i) => (i.cat || "Altres") === ct));
     c.hidden = !cats.length || !!state.q || state.view === "sheet"; c.setAttribute("aria-label", "Ves a la categoria");
     /* Desplegable: plegat per defecte; en triar una família es torna a plegar i hi salta. */
-    c.append(el("button", { class: "famtog", "aria-expanded": String(!!state.catsOpen), onclick: () => { state.catsOpen = !state.catsOpen; renderChips(); } }, el("span", {}, "Ves a una família"), el("span", { class: "fchev", "aria-hidden": "true" }, state.catsOpen ? "▴" : "▾")));
+    c.append(el("button", { class: "famtog", "aria-expanded": String(!!state.catsOpen), onclick: () => { state.catsOpen = !state.catsOpen; renderChips(); } }, el("span", {}, "Ves a una secció"), el("span", { class: "fchev", "aria-hidden": "true" }, state.catsOpen ? "▴" : "▾")));
     if (state.catsOpen) {
       const box = el("div", { class: "famchips" }); c.append(box);
       for (const ct of cats) box.append(el("button", { class: "chip hue", style: hueStyle(ct), onclick: () => { state.catsOpen = false; renderChips(); const s = document.querySelector('[data-cat="' + CSS.escape(ct) + '"]'); if (s) { const y = s.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8; window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } } }, ct));
@@ -1082,14 +1082,14 @@ function renderFam() {
   const bar = $("lpsheet");
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
   const tab = state.lp.tab || "fam";
-  const tabs = el("div", { class: "ftabs" }, ...[["fam", "Per família"], ["shop", "Per súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
+  const tabs = el("div", { class: "ftabs" }, ...[["fam", "Per secció"], ["shop", "Per súper"]].map(([k, t]) => el("button", { type: "button", class: "ftab" + (tab === k ? " on" : ""), onclick: () => { state.lp.tab = k; renderFam(); } }, t,
     (k === "fam" ? state.famFilter : state.shopFilter) ? el("span", { class: "fdot" }) : null)));
   const row = (on, ico, name, n, fn) => el("button", { type: "button", class: "famr" + (on ? " on" : ""), onclick: fn }, ico, el("span", { class: "fn" }, name), n == null ? null : el("span", { class: "fc" }, String(n)));
   const done = () => { closeLp(); render(); window.scrollTo(0, 0); };
   let list;
   if (tab === "fam") {
     const cats = catOrder().filter((c) => state.items.some((i) => (i.cat || "Altres") === c));
-    list = [row(!state.famFilter, el("span", { class: "cic" }, "☰"), "Totes les famílies", state.items.length, () => { state.famFilter = ""; done(); }),
+    list = [row(!state.famFilter, el("span", { class: "cic" }, "☰"), "Totes les seccions", state.items.length, () => { state.famFilter = ""; done(); }),
       ...cats.map((c) => row(state.famFilter === c, catIcon(c), c, state.items.filter((i) => (i.cat || "Altres") === c).length, () => { state.famFilter = c; done(); }))];
   } else {
     const ks = Object.keys(state.shops || {}).filter((k) => state.items.some((i) => (i.shops || []).includes(k))).sort((a, b) => shopName(a).localeCompare(shopName(b), "ca"));
@@ -1108,7 +1108,7 @@ function renderLp() {
   const x = el("button", { class: "lpx", "aria-label": "Tanca", onclick: closeLp }, "✕");
   if (L.step === "edit") {
     const name = el("input", { type: "text", value: it.name, "aria-label": "Nom del producte" });
-    const sel = el("select", { "aria-label": "Família" });
+    const sel = el("select", { "aria-label": "Secció" });
     for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === (it.cat || "Altres")) o.selected = true; sel.append(o); }
     const note = el("input", { type: "text", value: it.note || "", placeholder: "Línia de sota (p. ex. Hacendado · pot 200 g)", "aria-label": "Línia de sota" });
     const cur = Array.isArray(it.shops) ? it.shops.slice() : [];
@@ -1350,7 +1350,7 @@ function applyPrefs() {
    Abans de res fa una còpia de seguretat de la llista real (fitxer al mòbil + còpia a proves/v2/backups).
    No toca mai: creus, quantitats, historial ni preus. No esborra cap producte. Cada canvi es pot desmarcar. */
 const TOREAL_SKIP = new Set(["id", "needed", "bought", "qty", "unit", "planShop", "order"]);
-const TOREAL_LBL = { name: "nom", cat: "família", shops: "súpers", note: "nota", dotColor: "punt de color", bold: "negreta", nobox: "sense casella" };
+const TOREAL_LBL = { name: "nom", cat: "secció", shops: "súpers", note: "nota", dotColor: "punt de color", bold: "negreta", nobox: "sense casella" };
 function trVal(k, v) {
   if (v == null || v === "") return "—";
   if (k === "shops") return (v || []).length ? v.map(shopName).join(", ") : "cap";
@@ -1422,7 +1422,7 @@ function renderToReal(w) {
   w.append(card("Productes modificats (" + T.upd.length + ")", T.upd.length ? el("p", { class: "vhint" }, "Desmarca els que no vulguis canviar (per exemple, si a la llista real algú ho ha canviat després)." ) : el("p", { class: "mempty" }, "Cap."),
     ...T.upd.map((u) => el("label", { class: "trrow" }, tog(u), el("span", { class: "trn" }, el("b", {}, u.name),
       ...u.ch.map((c) => el("small", {}, (TOREAL_LBL[c.k] || c.k) + ": " + trVal(c.k, c.a) + " → " + trVal(c.k, c.b))))))));
-  if (T.newCats.length || T.newShops.length) w.append(card("Famílies i súpers nous", ...T.newCats.map((c) => el("div", { class: "trline" }, "Família: " + c)), ...T.newShops.map((k) => el("div", { class: "trline" }, "Súper: " + shopName(k)))));
+  if (T.newCats.length || T.newShops.length) w.append(card("Seccions i súpers nous", ...T.newCats.map((c) => el("div", { class: "trline" }, "Secció: " + c)), ...T.newShops.map((k) => el("div", { class: "trline" }, "Súper: " + shopName(k)))));
   if (T.gone.length) w.append(card("Només a la llista real (" + T.gone.length + ")", el("p", { class: "vhint" }, "Aquests no són a proves. Es queden a la llista real tal com estan."), el("div", { class: "trline" }, T.gone.map((g) => g.name).join(", "))));
   const n = T.add.filter((a) => a.on).length + T.upd.filter((u) => u.on).length;
   w.append(info, el("div", { class: "lpcol" },
@@ -1456,7 +1456,7 @@ function frDiff(real) {
   }
   const del = state.items.filter((p) => !rIds.has(p.id)).map((p) => ({ id: p.id, name: p.name, cat: p.cat || "Altres", on: true }));
   const rc = real.config || {}, cfg = {}, cfgCh = [];
-  if (Array.isArray(rc.categories) && !same(rc.categories, state.cfg.categories)) { cfg.categories = rc.categories; cfgCh.push("Famílies i el seu ordre"); }
+  if (Array.isArray(rc.categories) && !same(rc.categories, state.cfg.categories)) { cfg.categories = rc.categories; cfgCh.push("Seccions i el seu ordre"); }
   if (rc.shops && !same(rc.shops, state.cfg.shops)) { cfg.shops = rc.shops; cfgCh.push("Súpers: " + Object.values(rc.shops).join(", ")); }
   if (!same(rc.shopsOff || null, state.cfg.shopsOff || null)) cfg.shopsOff = rc.shopsOff || {};
   return { add, upd, del, cfg, cfgCh };
@@ -1466,7 +1466,7 @@ function renderFromReal(w) {
   const info = el("p", { class: "vhint" }, "Només es llegeix la llista real: no s'hi escriu res. A proves no es toquen les creus ni les quantitats dels productes que ja hi són.");
   if (!T) {
     w.append(el("section", { class: "mcard" }, el("h3", {}, "Posa proves igual que la real"),
-      el("p", { class: "vhint" }, "Agafa de l'app real els productes, els noms, les famílies i els súpers. Abans d'aplicar-ho et mostro què canviaria a proves."),
+      el("p", { class: "vhint" }, "Agafa de l'app real els productes, els noms, les seccions i els súpers. Abans d'aplicar-ho et mostro què canviaria a proves."),
       info, el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: () => {
         state.fromReal = { step: "read" }; renderMenu();
         window.__realRead().then((real) => { state.fromReal = Object.assign({ step: "diff" }, frDiff(real)); renderMenu(); })
@@ -1476,10 +1476,10 @@ function renderFromReal(w) {
   }
   if (T.step === "read") { w.append(el("p", { class: "vhint" }, "Llegint la llista real…")); return; }
   if (T.step === "err") { w.append(el("section", { class: "mcard" }, el("p", { class: "vhint" }, "No s'ha pogut llegir la llista real (" + T.msg + "). No s'ha canviat res. Torna-ho a provar amb connexió."), el("div", { class: "lpcol" }, el("button", { class: "btn", onclick: () => { state.fromReal = null; renderMenu(); } }, "Torna-hi")))); return; }
-  if (T.step === "done") { w.append(el("section", { class: "mcard" }, el("h3", {}, "Fet"), el("p", { class: "vhint" }, "Proves ja té els productes, les famílies i els súpers de la real (" + T.n + " canvis)."))); return; }
+  if (T.step === "done") { w.append(el("section", { class: "mcard" }, el("h3", {}, "Fet"), el("p", { class: "vhint" }, "Proves ja té els productes, les seccions i els súpers de la real (" + T.n + " canvis)."))); return; }
   const tog = (o) => el("input", { type: "checkbox", class: "trck", checked: o.on ? "" : null, onchange: (e) => { o.on = e.target.checked; renderMenu(); } });
   const n = T.add.filter((a) => a.on).length + T.upd.filter((u) => u.on).length + T.del.filter((d) => d.on).length + (Object.keys(T.cfg).length ? 1 : 0);
-  if (!n && !T.add.length && !T.upd.length && !T.del.length) { w.append(el("section", { class: "mcard" }, el("h3", {}, "Ja estan iguals"), el("p", { class: "vhint" }, "Proves ja té els mateixos productes, noms, famílies i súpers que la real."))); return; }
+  if (!n && !T.add.length && !T.upd.length && !T.del.length) { w.append(el("section", { class: "mcard" }, el("h3", {}, "Ja estan iguals"), el("p", { class: "vhint" }, "Proves ja té els mateixos productes, noms, seccions i súpers que la real."))); return; }
   w.append(card("Productes nous a proves (" + T.add.length + ")", T.add.length ? null : el("p", { class: "mempty" }, "Cap."),
     ...T.add.map((a) => el("label", { class: "trrow" }, tog(a), el("span", { class: "trn" }, el("b", {}, a.name), el("small", {}, a.cat))))));
   w.append(card("Productes que canvien (" + T.upd.length + ")", T.upd.length ? null : el("p", { class: "mempty" }, "Cap."),
@@ -1487,7 +1487,7 @@ function renderFromReal(w) {
       ...u.ch.map((c) => el("small", {}, (TOREAL_LBL[c.k] || c.k) + ": " + trVal(c.k, c.a) + " → " + trVal(c.k, c.b))))))));
   w.append(card("Només a proves (" + T.del.length + ")", T.del.length ? el("p", { class: "vhint" }, "No són a la llista real. Es treuen de proves; desmarca els que vulguis conservar.") : el("p", { class: "mempty" }, "Cap."),
     ...T.del.map((d) => el("label", { class: "trrow" }, tog(d), el("span", { class: "trn" }, el("b", {}, d.name), el("small", {}, d.cat))))));
-  if (T.cfgCh.length) w.append(card("Famílies i súpers", ...T.cfgCh.map((t) => el("div", { class: "trline" }, t))));
+  if (T.cfgCh.length) w.append(card("Seccions i súpers", ...T.cfgCh.map((t) => el("div", { class: "trline" }, t))));
   w.append(info, el("div", { class: "lpcol" },
     el("button", { class: "btn", onclick: () => { state.fromReal = null; state.menu = null; renderMenu(); } }, "Ara no"),
     el("button", { class: "btn primary", disabled: n && !T.busy ? null : "", onclick: async () => {
@@ -1860,9 +1860,9 @@ async function readProduct(files) {
   }
   const cats = catOrder().filter((c) => c !== "Altres");
   const names = state.items.map((it, i) => i + ": " + it.name + " (" + (it.cat || "Altres") + ")").join("\n");
-  const prompt = (blobs.length > 1 ? "Les " + blobs.length + " fotos són del MATEIX producte (cares diferents de l'envàs). " : "") + "A la foto hi ha un producte de supermercat (o el seu envàs). Identifica'l per afegir-lo a una llista de la compra d'una família de Catalunya.\n" +
+  const prompt = (blobs.length > 1 ? "Les " + blobs.length + " fotos són del MATEIX producte (cares diferents de l'envàs). " : "") + "A la foto hi ha un producte de supermercat (o el seu envàs). Identifica'l per afegir-lo a una llista de la compra d'una secció de Catalunya.\n" +
     "1) name: el nom GENÈRIC del producte en català, curt, com s'escriuria en una llista de la compra, SENSE marca i SENSE pes ni mida (p. ex. «Llet semidesnatada», «Cafè soluble», «Llaços», «Detergent rentaplats»).\n" +
-    "2) cat: la família més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
+    "2) cat: la secció més adequada d'aquesta llista: " + cats.join(" | ") + ".\n" +
     "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null. Sigues estricte amb el tipus: només és el mateix si es fa servir igual (p. ex. cafè soluble ≠ cafè molt/en pols ≠ càpsules; llet sencera ≠ semidesnatada; descafeïnat ≠ normal). Si el tipus no coincideix, null.\n" +
     "4) brand: la marca que es veu a l'envàs, també si és marca blanca (p. ex. «Hacendado», «Deliplus», «Milbona»). Si és d'un súper però no hi veus el nom de la marca, posa-hi la marca blanca habitual d'aquell súper (Mercadona → Hacendado). Només \"\" si no hi ha cap pista.\n" +
     "5) size: el tipus d'envàs i la mida, en minúscules i SENSE «de» (p. ex. «pot 200 g», «paquet 500 g», «brik 1 l», «pack 6 × 1,5 l», «bossa 1 kg»); si no es veu, \"\".\n" +
@@ -1931,7 +1931,7 @@ function renderPhoto() {
         el("button", { class: "btn", onclick: () => { ph.id = ""; ph.lvlSet = false; ph.lvl = ph.brand ? 3 : ph.size ? 2 : 1; ph.name = ph.name || it.name; renderPhoto(); } }, "Edita")));
   } else {
     const name = el("input", { type: "text", value: ph.name, "aria-label": "Nom del producte", oninput: (e) => { ph.name = e.target.value; bar.querySelectorAll(".lpn").forEach((n) => { n.textContent = ph.name; }); } });
-    const sel = el("select", { "aria-label": "Família" });
+    const sel = el("select", { "aria-label": "Secció" });
     for (const c of catOrder()) { const o = el("option", { value: c }, c); if (c === ph.cat) o.selected = true; sel.append(o); }
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Producte nou"), x), name, sel, fmtRow, shopRow,
       el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: async () => { const n = name.value.trim(); if (!n) return; closeLp(); try { const cat = await ensureCat(sel.value); const sh = withShop([]); const ref = await db.collection("items").add(Object.assign({ name: cap(n), cat, needed: true, bought: false, order: 999 }, sh.length ? { shops: sh } : {}, ph.lvl > 1 && ph.fmt ? { note: ph.fmt } : {})); afterPhotoAdd(ref && ref.id); showNote("Afegit «" + cap(n) + "» a la llista."); } catch (e) { showNote("No s'ha pogut afegir el producte."); } } }, "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
@@ -1948,9 +1948,9 @@ function routeBox() {
       el("p", { class: "vhint" }, has ? "Ordre del recorregut que l'app ha après (" + name + ")." : "L'app aprèn el recorregut: marca cada cosa quan la posis al carro i la propera vegada la llista sortirà en aquest ordre."),
       has ? el("button", { class: "linkbtn", "aria-pressed": String(state.reorder), onclick: () => { state.reorder = !state.reorder; render(); } }, state.reorder ? "✓ Ja està" : "↕ Mou un producte") : null,
       /* ordre manual de famílies retirat: l'Albert el troba tediós; només aprenentatge automàtic */ null && el("button", { class: "linkbtn", onclick: () => { state.routeDraft = catOrder(); render(); } },
-      state.routes[state.shop] ? "↕ Ordre de les famílies a " + name : "↕ Posa les famílies en l'ordre dels passadissos de " + name));
+      state.routes[state.shop] ? "↕ Ordre de les seccions a " + name : "↕ Posa les seccions en l'ordre dels passadissos de " + name));
   }
-  const box = el("div", { class: "route" }, el("h4", {}, "Ordre dels passadissos a " + name), el("p", { class: "vhint" }, "Puja o baixa cada família fins que quedi com el recorregut que fas a la botiga."));
+  const box = el("div", { class: "route" }, el("h4", {}, "Ordre dels passadissos a " + name), el("p", { class: "vhint" }, "Puja o baixa cada secció fins que quedi com el recorregut que fas a la botiga."));
   const ol = el("ol", { class: "rlist" });
   const d = state.routeDraft;
   d.forEach((c, i) => {
@@ -2008,7 +2008,7 @@ function render() {
         el("button", { class: "btn", onclick: () => { state.clearAsk = false; render(); } }, "No")));
     } else {
       sm.replaceChildren(el("div", { class: "cnt" }, el("span", { class: "sico num", "aria-hidden": "true" }, String(needed.length)), el("span", { class: "ct" }, el("span", { class: "sr" }, String(needed.length) + " "), needed.length === 1 ? "producte" : "productes", el("span", { class: "ctl" }, " a la llista")),
-        state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter || state.shopFilter ? " on" : ""), "aria-label": state.famFilter || state.shopFilter ? "Filtrat. Toca per canviar-ho" : "Filtra per família o súper", onclick: () => { state.lp = { step: "fam", tab: !state.famFilter && state.shopFilter ? "shop" : "fam" }; renderLp(); } }, sumIco("filter")) : null,
+        state.mode === "home" ? el("button", { class: "fsbtn fbtn" + (state.famFilter || state.shopFilter ? " on" : ""), "aria-label": state.famFilter || state.shopFilter ? "Filtrat. Toca per canviar-ho" : "Filtra per secció o súper", onclick: () => { state.lp = { step: "fam", tab: !state.famFilter && state.shopFilter ? "shop" : "fam" }; renderLp(); } }, sumIco("filter")) : null,
         state.mode === "home" ? el("button", { class: "fsbtn", "aria-label": "Mida de la lletra: " + ["petita (3 columnes)", "normal (2 columnes)", "gran (1 columna)"][state.fs - 1] + ". Toca per canviar-la", onclick: () => setFs(state.fs % 3 + 1) },
           el("span", { class: "fsa" }, "A"), el("span", { class: "fsa b" }, "A")) : null,
         ...(needed.length && !state.readOnly ? [el("button", { class: "clrall", "aria-label": "Buida la llista (treu totes les creus)", onclick: () => { state.clearAsk = true; render(); } }, (() => { const i = el("span", { class: "xic", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M15 14l5 5M20 14l-5 5"/></svg>'; return i; })())] : [])));
@@ -2172,10 +2172,10 @@ function itemRow(it) {
 function catPicker(id, cur, onChange) {
   const cats = catOrder();
   const isNew = cur && !cats.includes(cur);
-  const sel = el("select", { id, "aria-label": "Família" });
+  const sel = el("select", { id, "aria-label": "Secció" });
   for (const c of cats) { const o = el("option", { value: c }, c); if (c === cur) o.selected = true; sel.append(o); }
-  const nw = el("option", { value: "__newcat" }, "+ Família nova…"); if (isNew) nw.selected = true; sel.append(nw);
-  const inp = el("input", { id: id + "-new", placeholder: "Nom de la família nova", "aria-label": "Nom de la família nova", autocomplete: "off" });
+  const nw = el("option", { value: "__newcat" }, "+ Secció nova…"); if (isNew) nw.selected = true; sel.append(nw);
+  const inp = el("input", { id: id + "-new", placeholder: "Nom de la secció nova", "aria-label": "Nom de la secció nova", autocomplete: "off" });
   inp.value = isNew ? cur : ""; inp.hidden = !isNew;
   const get = () => sel.value === "__newcat" ? cap(inp.value.trim()) : sel.value;
   sel.onchange = () => { inp.hidden = sel.value !== "__newcat"; if (!inp.hidden) inp.focus(); if (onChange) onChange(get()); };
@@ -2184,7 +2184,7 @@ function catPicker(id, cur, onChange) {
 }
 async function ensureCat(name) {
   name = (name || "").trim(); if (!name) return "Altres";
-  if (name !== "Altres" && !state.cats.includes(name)) { try { const next = state.cats.concat(name); await db.doc("config/main").update({ categories: next }); state.cats = next; } catch (e) { showNote("No s'ha pogut crear la família «" + name + "»."); } }
+  if (name !== "Altres" && !state.cats.includes(name)) { try { const next = state.cats.concat(name); await db.doc("config/main").update({ categories: next }); state.cats = next; } catch (e) { showNote("No s'ha pogut crear la secció «" + name + "»."); } }
   return name;
 }
 function addBox(name) {
@@ -2380,7 +2380,7 @@ function renderVoice() {
     }
     const vq = () => { const q = row.q || 1; const setq = (nq) => { row.q = Math.max(1, nq); renderVoice(); };
       return el("span", { class: "vq" }, el("button", { class: "ibtn", "aria-label": "Menys", onclick: () => setq(q - 1) }, "−"), el("b", { class: "vqv" }, String(q)), el("button", { class: "ibtn", "aria-label": "Més", onclick: () => setq(q + 1) }, "+")); };
-    pnl.append(el("div", { class: "vrow" }, el("div", { class: "vhead" }, el("span", { class: "said" }, "«" + row.said + "»" + label), row.pick === "__skip" ? null : vq()), chips, catSel ? el("label", { class: "vhint catrow" }, "Família: ", catSel) : null));
+    pnl.append(el("div", { class: "vrow" }, el("div", { class: "vhead" }, el("span", { class: "said" }, "«" + row.said + "»" + label), row.pick === "__skip" ? null : vq()), chips, catSel ? el("label", { class: "vhint catrow" }, "Secció: ", catSel) : null));
   });
   pnl.append(el("div", { class: "vbtns" },
     el("button", { class: "btn primary", onclick: applyVoice }, "Apunta-ho"),
