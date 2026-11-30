@@ -925,13 +925,13 @@ const GROUPS = [
   { n: "Cura personal", h: 322, s: 55, c: ["Higiene personal", "Farmàcia"] }
 ];
 const GROUP_OF = {}; for (const g of GROUPS) for (const c of g.c) GROUP_OF[c] = g;
-const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Làctics": "🥛", "Ous": "🥚", "Carn": "🥩", "Peix": "🐟", "Xarcuteria": "🥓", "Pa": "🥖", "Pa i farina": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Cafè / xocolata / infusió": "☕", "Cafè / xocolata / melmelada": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🧼", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
+const CAT_ICONS = { "Fruita": "🍎", "Verdura": "🥦", "Làctics / ous": "🥛", "Làctics": "🥛", "Ous": "🥚", "Carn": "🥩", "Peix": "🐟", "Xarcuteria": "🥓", "Pa": "🥖", "Pa i farina": "🥖", "Galetes / cereals": "🍪", "Pasta / arròs": "🍝", "Llegums": "🫘", "Conserves / rebost": "🥫", "Condiments / salses": "🧂", "Precuinats": "🍕", "Cafè / infusió / xocolata": "☕", "Cafè / xocolata / infusió": "☕", "Cafè / xocolata / melmelada": "☕", "Fruits secs - snacks": "🥜", "Congelats": "🧊", "Begudes": "🍷", "Neteja": "🫧", "Paper": "🧻", "Bosses escombraries": "🗑️", "Piles": "🔋", "Higiene personal": "🧴", "Farmàcia": "💊", "Altres": "🛒" };
 /* 30/11 (Albert): cada secció amb el seu to dins del grup (h, s, ±lluminositat); Peix blau marí, Congelats blau glaç */
 const CAT_TONE = { "Làctics": [172, 45, -4], "Ous": [172, 45, 6], "Fruita": [70, 65, 4], "Verdura": [110, 45, -6], "Carn": [356, 65, -8], "Peix": [218, 60, 0], "Xarcuteria": [14, 75, 4], "Pa": [46, 85, 4], "Pa i farina": [46, 85, 4], "Galetes / cereals": [38, 85, 0], "Pasta / arròs": [52, 80, -6], "Llegums": [24, 75, 4], "Condiments / salses": [24, 75, -5], "Precuinats": [24, 75, -10], "Cafè / infusió / xocolata": [25, 30, -7], "Cafè / xocolata / infusió": [25, 30, -7], "Cafè / xocolata / melmelada": [25, 30, -7], "Fruits secs - snacks": [25, 30, 4], "Congelats": [193, 55, 4], "Neteja": [210, 12, 4], "Bosses escombraries": [210, 12, -5], "Piles": [210, 12, -10], "Higiene personal": [322, 55, 2], "Farmàcia": [322, 55, -7] };
 function hueOf(cat) { if (CAT_TONE[cat]) return CAT_TONE[cat][0]; const g = GROUP_OF[cat]; if (g) return g.h; let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
 function hueStyle(cat) { const g = GROUP_OF[cat], t = CAT_TONE[cat]; return "--h:" + hueOf(cat) + ";--cs:" + (t ? t[1] : g ? g.s : 25) + "%" + (t && t[2] ? ";--dl:" + t[2] + "%" : ""); }
 /* 30/11 (Albert): el sabó de Neteja es veia vermell com la carn; es gira a blau. */
-const CAT_ICON_FX = { "Neteja": "filter:hue-rotate(190deg) saturate(1.2)" };
+const CAT_ICON_FX = {}; /* 30/11: Neteja passa a 🫧 (només bombolles), ja no cal girar el color */
 function catIconInner(cat) { const fx = CAT_ICON_FX[cat]; return fx ? el("span", { style: fx + ";display:inline-block" }, CAT_ICONS[cat] || "🛒") : (CAT_ICONS[cat] || "🛒"); }
 function catIcon(cat) { return el("span", { class: "cic", "aria-hidden": "true" }, catIconInner(cat)); }
 const PACK_COLORS = [["#FF0000", "vermell"], ["#D99694", "rosa"], ["#8a6fbf", "lila"], ["#1E6FD9", "blau"], ["#00B050", "verd"], ["#FFC000", "groc"], ["#F28C28", "taronja"], ["#8B5A2B", "marró"], ["#632523", "granat"], ["#F4E380", "crema"], ["#000000", "negre"]];
@@ -1907,6 +1907,22 @@ async function moveBosses() {
     await Promise.all(jobs);
   } catch (e) {}
 }
+/* 30/11 (Albert), NOMÉS A PROVES: bosses → «Bosses escombraries …» amb la mida a la línia de sota; normals negre, cubell alt blau. */
+async function renameBosses() {
+  try {
+    const jobs = [];
+    for (const i of state.items) {
+      const n = i.name || ""; if (!/^bosses\b/i.test(n) || /escombrar/i.test(n)) continue; let patch = null;
+      if (/cubell/i.test(n)) patch = { name: "Bosses escombraries cubell alt", note: "30 l · 50×75 cm", dotColor: "#1E6FD9" };
+      else if (/normal/i.test(n)) patch = { name: "Bosses escombraries normals", note: "30 l · 55×60 cm", dotColor: "#000000" };
+      else if (/\b100\s*l/i.test(n)) patch = { name: "Bosses escombraries grans", note: "100 l" };
+      else if (/\b10\s*l/i.test(n)) patch = { name: "Bosses escombraries petites", note: "10 l" };
+      if (patch) { if (i.note && i.note !== patch.note) delete patch.note; if (i.dotColor) delete patch.dotColor; jobs.push(db.collection("items").doc(i.id).update(patch)); }
+    }
+    jobs.push(db.doc("config/main").update({ bosses2: true }));
+    await Promise.all(jobs);
+  } catch (e) {}
+}
 async function migrateV2() {
   if (migBusy || state.readOnly || !state.cfg || !state.items.length) return;
   if (state.cfg.mig >= 2) { if (state.cfg.mig < 3) return migrateV3(); if (state.cfg.mig < 4) return migrateV4(); return; }
@@ -2856,6 +2872,7 @@ render();
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && state.cfg.cafe2 && !state.cfg.rebost) { state.cfg.rebost = true; setTimeout(rebost, 5500); }
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && state.cfg.rebost && !state.cfg.mel) { state.cfg.mel = true; setTimeout(moveMel, 7000); }
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && state.cfg.mel && !state.cfg.bosses) { state.cfg.bosses = true; setTimeout(moveBosses, 8000); }
+    if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && state.cfg.bosses && !state.cfg.bosses2) { state.cfg.bosses2 = true; setTimeout(renameBosses, 9000); }
     render();
     if (uiRestore) { const u = uiRestore; uiRestore = null;
       if (u.m) { openPanel(u.m); setTimeout(() => { $("menu").scrollTop = u.ms || 0; }, 50); }
