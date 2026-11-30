@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261130-2305",
+   "at": "2026-11-30T21:45+00:00",
+   "desc": "Tiquet: els productes del catàleg comprats fora de llista s'afegeixen a la compra amb el preu; els que no hi són només es creen si els marques; foto, total editable i refer tiquet."
+  },
+  {
    "id": "20261130-2300",
    "at": "2026-11-30T21:44+00:00",
    "desc": "Tiquet: els productes del tiquet s'afegeixen a la compra; els que no són al catàleg es creen sols (revisables); foto desada, total editable i refer tiquet des de l'historial."

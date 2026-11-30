@@ -2032,7 +2032,7 @@ async function readTicket(file) {
     const lines = Array.isArray(r && r.lines) ? r.lines : [];
     const shopName = norm(r && r.shop || "");
     let shop = Object.keys(state.shops).find((k) => shopName && (norm(state.shops[k]).includes(shopName) || shopName.includes(norm(state.shops[k])))) || state.shop || "";
-    state.ticket = { shop, shopName: (r && r.shop) || "", total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres" })).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = !l.id && !!l.nn; return l; }) };
+    state.ticket = { shop, shopName: (r && r.shop) || "", total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres" })).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
     renderTicket();
   } catch (e) {
     pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir el tiquet"), el("p", { class: "vhint" }, e && e.code === "not_granted" ? "Cal permetre que l'app faci servir Claude per llegir-lo." : e && e.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : e && e.code === "not_enabled" ? "La lectura de tiquets encara no està activada (Firebase → AI Logic)." : "Prova amb una foto més nítida i amb tot el tiquet dins."),
@@ -2061,7 +2061,7 @@ function renderTicket() {
       const ck = el("input", { type: "checkbox", "aria-label": "Crea el producte" }); ck.checked = !!l.create; ck.onchange = () => { l.create = ck.checked; box.classList.toggle("off", !ck.checked); };
       const nm = el("input", { type: "text", value: l.nn, "aria-label": "Nom del producte nou" }); nm.oninput = () => { l.nn = nm.value; };
       const cs = el("select", { "aria-label": "Secció del producte nou" }, ...catOrder().map((c) => { const o = el("option", { value: c }, c); if (c === l.nc) o.selected = true; return o; })); cs.onchange = () => { l.nc = cs.value; };
-      const box = el("div", { class: "tnew" + (l.create ? "" : " off") }, el("label", { class: "tnewh" }, ck, " Producte nou"), nm, cs);
+      const box = el("div", { class: "tnew" + (l.create ? "" : " off") }, el("label", { class: "tnewh" }, ck, " Afegeix-lo al catàleg"), nm, cs);
       nw = box;
     }
     ul.append(el("div", { class: "tline" + (l.id || (l.nn && l.create) ? "" : " off") }, el("span", { class: "tt" }, l.text), el("b", {}, eur(l.eur)), s2, nw));
