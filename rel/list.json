@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261201-1314",
+   "at": "2026-12-01T12:14+00:00",
+   "desc": "Tiquets Bonpreu/Esclat: la IA entén les línies de detall (N unitats x preu, kg NET X €/kg), separa els euros bescanviats i la foto del tiquet es desa amb més qualitat."
+  },
+  {
    "id": "20261201-1311",
    "at": "2026-12-01T12:11+00:00",
    "desc": "Foto de l'envàs: llegeix etiquetes de balança (pes, €/kg i total) i corregeix el preu de la línia."
