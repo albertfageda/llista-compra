@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261201-1310",
+   "at": "2026-12-01T12:10+00:00",
+   "desc": "Tiquets: productes a pes (meló) amb pes × €/kg = import, correcció automàtica si la IA confon el €/kg amb el preu, i avís si la suma de línies no quadra amb el total."
+  },
+  {
    "id": "20261201-0735",
    "at": "2026-12-01T06:35+00:00",
    "desc": "Tiquets: €/l i €/kg ben calculats en packs (6 × 1,5 l), tiquets de l'historial es poden revisar i corregir o tornar a llegir des de la foto, fins a 2 fotos de l'envàs i missatge «Llegint…» mentre treballa la IA."
