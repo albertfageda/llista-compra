@@ -1456,7 +1456,7 @@ async function exportRealShops() {
 }
 function shopName(k) { return (state.shops && state.shops[k]) || k || "Genèrics"; }
 function itemName(id) { const it = state.items.find((i) => i.id === id); return it ? it.name : "(producte esborrat)"; }
-function fmtDate(iso) { const d = new Date(iso); return d.getDate() + " " + MESC[d.getMonth()] + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function fmtDate(iso) { const d = new Date(iso); return d.getDate() + " " + MESC[d.getMonth()] + " " + d.getFullYear() + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function bars(rows, fmt) {
   const max = Math.max(1e-9, ...rows.map((r) => r.v));
   return rows.map((r) => el("div", { class: "brow" }, el("span", { class: "bl" }, r.l), el("span", { class: "bt" }, (() => { const i = el("i"); i.style.width = (r.v / max * 100) + "%"; if (!r.v) i.style.minWidth = "0"; return i; })()), el("span", { class: "bv" }, fmt(r))));
@@ -1726,6 +1726,7 @@ function renderMenu() {
       w.append(el("details", { class: "trip" },
         el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.ticketShop || t.shop) + (t.ticketTown ? " " + t.ticketTown : "") + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null, el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
         (t.ticketDate || t.ticketAddr) ? el("p", { class: "vhint" }, "🧾 " + [t.ticketDate ? fmtTkDate(t.ticketDate, t.ticketTime) : "", t.ticketAddr, t.ticketTown].filter(Boolean).join(" · ")) : null,
+        (t.pay || t.discount || t.vat || t.units || t.ticketNo) ? el("p", { class: "vhint" }, [t.units ? t.units + " articles" : "", t.pay ? "pagat amb " + t.pay : "", t.discount ? "estalvi " + eur(t.discount) : "", t.vat ? "IVA " + eur(t.vat) : "", t.ticketNo ? "tiquet núm. " + t.ticketNo : ""].filter(Boolean).join(" · ")) : null,
         el("div", { class: "tacts" }, t.hasImg ? el("button", { class: "btn tview", onclick: () => showTicketImg(t.id) }, "🧾 Veure el tiquet") : null,
           /* 30/11 (Albert): tornar a llegir el tiquet d'una compra ja feta (foto nova o de la galeria); actualitza total, preus i foto d'aquesta compra */
           !state.readOnly && sampleFn ? el("button", { class: "btn tview", onclick: () => { state.lastTrip = t.id; state.menu = null; renderMenu(); $("ticketGal").click(); } }, t.hasImg ? "📷 Refés el tiquet" : "📷 Afegeix la foto del tiquet") : null,
@@ -2026,17 +2027,18 @@ async function readTicket(file) {
     "1) Digues de quina botiga és (nom comercial, p. ex. Mercadona, Bonpreu, Consum, Aldi, Lidl, Tió, Esclat, Caprabo, Carrefour...).\n" +
     "2) Per a cada línia de producte, dona el text, la quantitat i el PREU PER UNITAT en euros (si hi ha 2 x 1,20 = 2,40, el preu per unitat és 1,20; si és a pes, el preu total de la línia).\n" +
     "1b) Llegeix també la POBLACIÓ on és el súper (town, p. ex. Olot, Ripoll, L'Escala), l'ADREÇA (address, carrer i número si hi és), i la DATA (date, AAAA-MM-DD) i l'HORA (time, HH:MM) de la compra impreses al tiquet. Si no hi són, \"\".\n" +
+    "1c) Per a estadístiques, llegeix també si hi són: número de tiquet o factura (ticketNo), forma de pagament (pay: \"targeta\", \"efectiu\", \"mòbil\" o \"\"), estalvi total en descomptes i ofertes (discount, en euros, positiu), IVA total (vat, en euros) i nombre total d'articles (units). Si no hi són, \"\" o null.\n" +
     "2b) Llegeix també el TOTAL A PAGAR imprès al tiquet (després de descomptes i ofertes), i per a cada línia l'import total de la línia (line).\n" +
     "2c) Per a cada línia, proposa també «name»: el nom del producte en català, clar i genèric, com el posaria una família a la llista (sense marca ni mida, amb majúscula inicial, p. ex. «LECHE SEMI HCDO 1L» → «Llet semidesnatada»), i «cat»: la secció més adient d'aquesta llista: " + catOrder().filter((c) => c !== "Altres").join(", ") + ". Si la línia no és un producte (bossa de plàstic del súper, descompte, envàs retornable...), posa name null.\n" +
     "3) Relaciona cada línia amb el producte equivalent d'aquesta llista de casa (pel número), o null si no hi ha cap producte equivalent. Les abreviatures del tiquet poden ser en castellà.\n\nLlista de casa:\n" + names +
-    '\n\nRespon NOMÉS amb JSON: {"shop":"...","town":"Olot","address":"C. Exemple 12","date":"2026-11-30","time":"18:25","total":12.34,"lines":[{"text":"...","qty":1,"unit":1.23,"line":1.23,"match":12,"name":"Llet semidesnatada","cat":"Làctics"}]}';
+    '\n\nRespon NOMÉS amb JSON: {"shop":"...","town":"Olot","address":"C. Exemple 12","date":"2026-11-30","time":"18:25","ticketNo":"1234-567-890","pay":"targeta","discount":0.80,"vat":1.12,"units":14,"total":12.34,"lines":[{"text":"...","qty":1,"unit":1.23,"line":1.23,"match":12,"name":"Llet semidesnatada","cat":"Làctics"}]}';
   try {
     const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
     const lines = Array.isArray(r && r.lines) ? r.lines : [];
     const shopName = norm(r && r.shop || "");
     let shop = Object.keys(state.shops).find((k) => shopName && (norm(state.shops[k]).includes(shopName) || shopName.includes(norm(state.shops[k])))) || state.shop || "";
     const sv = (k) => r && typeof r[k] === "string" ? r[k].trim() : "";
-    state.ticket = { shop, shopName: (r && r.shop) || "", town: sv("town"), address: sv("address"), date: /^\d{4}-\d{2}-\d{2}$/.test(sv("date")) ? sv("date") : "", time: /^\d{1,2}:\d{2}$/.test(sv("time")) ? sv("time") : "", total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres" })).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
+    state.ticket = { shop, shopName: (r && r.shop) || "", town: sv("town"), address: sv("address"), date: /^\d{4}-\d{2}-\d{2}$/.test(sv("date")) ? sv("date") : "", time: /^\d{1,2}:\d{2}$/.test(sv("time")) ? sv("time") : "", ticketNo: sv("ticketNo"), pay: ["targeta", "efectiu", "mòbil"].includes(sv("pay")) ? sv("pay") : "", discount: r && typeof r.discount === "number" && r.discount > 0 ? Math.round(r.discount * 100) / 100 : null, vat: r && typeof r.vat === "number" && r.vat > 0 ? Math.round(r.vat * 100) / 100 : null, units: r && Number.isInteger(r.units) && r.units > 0 ? r.units : null, total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres" })).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
     renderTicket();
   } catch (e) {
     pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir el tiquet"), el("p", { class: "vhint" }, e && e.code === "not_granted" ? "Cal permetre que l'app faci servir Claude per llegir-lo." : e && e.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : e && e.code === "not_enabled" ? "La lectura de tiquets encara no està activada (Firebase → AI Logic)." : "Prova amb una foto més nítida i amb tot el tiquet dins."),
@@ -2084,7 +2086,8 @@ async function showTicketImg(id) {
   } catch (e) { ov.lastChild.textContent = "No s'ha pogut carregar la foto."; }
 }
 /* 30/11 (Albert): data i hora del tiquet, en format curt */
-function fmtTkDate(d, tm) { const [y, m, dd] = d.split("-").map(Number); return dd + " " + MESC[m - 1] + " " + y + (tm ? ", " + tm : ""); }
+const DIES = ["diumenge", "dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte"];
+function fmtTkDate(d, tm) { const [y, m, dd] = d.split("-").map(Number); return DIES[new Date(y, m - 1, dd).getDay()] + " " + dd + " " + MESC[m - 1] + " " + y + (tm ? ", " + tm : ""); }
 async function saveTicket() {
   const t = state.ticket; if (!t.shop) { showNote("Tria de quina botiga és el tiquet."); return; }
   const today = new Date().toISOString().slice(0, 10);
@@ -2103,7 +2106,7 @@ async function saveTicket() {
   const tr = state.lastTrip && (state.trips || []).find((x) => x.id === state.lastTrip);
   const allIds = [...new Set([...((tr && tr.items) || []), ...t.lines.filter((l) => l.id).map((l) => l.id)])];
   const tq = Object.assign({}, (tr && tr.qty) || {}); for (const l of t.lines) if (l.id && Number.isInteger(l.qty) && l.qty > 1 && !tq[l.id]) tq[l.id] = l.qty;
-  if (state.lastTrip) db.collection("trips").doc(state.lastTrip).update(Object.assign({ items: allIds, qty: tq, total, ticketShop: t.shop, ticketTown: t.town || "", ticketAddr: t.address || "", ticketDate: t.date || "", ticketTime: t.time || "", prices: Object.fromEntries(t.lines.filter((l) => l.id).map((l) => [l.id, l.eur])) }, img ? { hasImg: true } : {})).catch(() => {});
+  if (state.lastTrip) db.collection("trips").doc(state.lastTrip).update(Object.assign({ items: allIds, qty: tq, total, ticketShop: t.shop, ticketTown: t.town || "", ticketAddr: t.address || "", ticketDate: t.date || "", ticketTime: t.time || "", ticketWeekday: t.date ? new Date(t.date + "T12:00").getDay() : null, ticketNo: t.ticketNo || "", pay: t.pay || "", discount: t.discount, vat: t.vat, units: t.units, prices: Object.fromEntries(t.lines.filter((l) => l.id).map((l) => [l.id, l.eur])) }, img ? { hasImg: true } : {})).catch(() => {});
   if (img) { const d = { img, at: new Date().toISOString(), shop: t.shop, trip: state.lastTrip || null }; (state.lastTrip ? db.collection("tickets").doc(state.lastTrip).set(d) : db.collection("tickets").add(d)).catch(() => showNote("No s'ha pogut desar la foto del tiquet.")); }
   state.prices[t.shop] = p; state.ticket = null;
   const pnl = $("tpanel"); pnl.replaceChildren(el("h4", {}, "Preus desats"), el("p", { class: "vhint" }, n + " preus de " + (state.shops[t.shop] || t.shop) + " guardats" + (created ? " i " + created + (created === 1 ? " producte nou" : " productes nous") + " al catàleg" : "") + ". Quan triïs botiga, veuràs quant et costaria la llista a cada súper."), el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "D'acord")));
