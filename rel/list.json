@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261201-0735",
+   "at": "2026-12-01T06:35+00:00",
+   "desc": "Tiquets: €/l i €/kg ben calculats en packs (6 × 1,5 l), tiquets de l'historial es poden revisar i corregir o tornar a llegir des de la foto, fins a 2 fotos de l'envàs i missatge «Llegint…» mentre treballa la IA."
+  },
+  {
    "id": "20261201-0800",
    "at": "2026-12-01T06:12+00:00",
    "desc": "Tiquet: mida de cada producte (pes, volum o unitats) per calcular €/kg, €/l o €/u; si falta, avisa i es pot escriure o fer foto a l'envàs."
