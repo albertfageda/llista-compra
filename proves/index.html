@@ -781,6 +781,14 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .tnew.off { opacity: .45; }
 .tnew .tnewh { font: 600 .85rem var(--font-body); display: flex; align-items: center; gap: 6px; }
 .tnew input[type=text], .tnew select { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; background: var(--surface); color: inherit; }
+.tmiss { color: #b45309 !important; }
+.tsize { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.tsize .tsl { font: 600 .8rem var(--font-body); color: var(--muted); min-width: 6.5em; }
+.tsize.miss .tsl { color: #b45309; }
+.tsize input { flex: 1; min-width: 7em; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font: inherit; background: var(--surface); color: inherit; }
+.tsize.miss input { border-color: #f59e0b; }
+.tsize .tcam { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font-size: 1rem; }
+.tsize .tper { font: 700 .85rem var(--font-body); color: var(--accent); }
 .trip .tacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .ttot.ttown { width: 11em; }
 .ttot { width: 7em; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font: 600 1rem var(--font-body); background: var(--surface); color: inherit; }
@@ -848,6 +856,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
       
       <input type="file" id="ticketFile" accept="image/*" capture="environment" hidden>
       <input type="file" id="ticketGal" accept="image/*" hidden>
+      <input type="file" id="sizeFile" accept="image/*" capture="environment" hidden>
       <input type="file" id="prodFile" accept="image/*" capture="environment" hidden>
       <input type="file" id="prodGal" accept="image/*" multiple hidden>
       <button class="qcam" id="qCam" type="button" aria-label="Fes una foto al producte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -2029,16 +2038,17 @@ async function readTicket(file) {
     "1b) Llegeix també la POBLACIÓ on és el súper (town, p. ex. Olot, Ripoll, L'Escala), l'ADREÇA (address, carrer i número si hi és), i la DATA (date, AAAA-MM-DD) i l'HORA (time, HH:MM) de la compra impreses al tiquet. Si no hi són, \"\".\n" +
     "1c) Per a estadístiques, llegeix també si hi són: número de tiquet o factura (ticketNo), forma de pagament (pay: \"targeta\", \"efectiu\", \"mòbil\" o \"\"), estalvi total en descomptes i ofertes (discount, en euros, positiu), IVA total (vat, en euros) i nombre total d'articles (units). Si no hi són, \"\" o null.\n" +
     "2b) Llegeix també el TOTAL A PAGAR imprès al tiquet (després de descomptes i ofertes), i per a cada línia l'import total de la línia (line).\n" +
+    "2d) Per a cada línia, «size»: la MIDA d'una unitat comprada si es pot saber pel tiquet (pes, volum o unitats: «480 g», «1,5 l», «4 u», «pack 6 × 1 l»). Si és a pes (p. ex. «0,512 kg x 9,90 €/kg»), posa el pes comprat («0,512 kg»). Si el text de la línia ho diu (p. ex. «HAMBURG. 4U 480G» → «4 u · 480 g»), posa-ho. Si no es pot saber, \"\".\n" +
     "2c) Per a cada línia, proposa també «name»: el nom del producte en català, clar i genèric, com el posaria una família a la llista (sense marca ni mida, amb majúscula inicial, p. ex. «LECHE SEMI HCDO 1L» → «Llet semidesnatada»), i «cat»: la secció més adient d'aquesta llista: " + catOrder().filter((c) => c !== "Altres").join(", ") + ". Si la línia no és un producte (bossa de plàstic del súper, descompte, envàs retornable...), posa name null.\n" +
     "3) Relaciona cada línia amb el producte equivalent d'aquesta llista de casa (pel número), o null si no hi ha cap producte equivalent. Les abreviatures del tiquet poden ser en castellà.\n\nLlista de casa:\n" + names +
-    '\n\nRespon NOMÉS amb JSON: {"shop":"...","town":"Olot","address":"C. Exemple 12","date":"2026-11-30","time":"18:25","ticketNo":"1234-567-890","pay":"targeta","discount":0.80,"vat":1.12,"units":14,"total":12.34,"lines":[{"text":"...","qty":1,"unit":1.23,"line":1.23,"match":12,"name":"Llet semidesnatada","cat":"Làctics"}]}';
+    '\n\nRespon NOMÉS amb JSON: {"shop":"...","town":"Olot","address":"C. Exemple 12","date":"2026-11-30","time":"18:25","ticketNo":"1234-567-890","pay":"targeta","discount":0.80,"vat":1.12,"units":14,"total":12.34,"lines":[{"text":"...","qty":1,"unit":1.23,"line":1.23,"match":12,"name":"Llet semidesnatada","cat":"Làctics","size":"1 l"}]}';
   try {
     const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
     const lines = Array.isArray(r && r.lines) ? r.lines : [];
     const shopName = norm(r && r.shop || "");
     let shop = Object.keys(state.shops).find((k) => shopName && (norm(state.shops[k]).includes(shopName) || shopName.includes(norm(state.shops[k])))) || state.shop || "";
     const sv = (k) => r && typeof r[k] === "string" ? r[k].trim() : "";
-    state.ticket = { shop, shopName: (r && r.shop) || "", town: sv("town"), address: sv("address"), date: /^\d{4}-\d{2}-\d{2}$/.test(sv("date")) ? sv("date") : "", time: /^\d{1,2}:\d{2}$/.test(sv("time")) ? sv("time") : "", ticketNo: sv("ticketNo"), pay: ["targeta", "efectiu", "mòbil"].includes(sv("pay")) ? sv("pay") : "", discount: r && typeof r.discount === "number" && r.discount > 0 ? Math.round(r.discount * 100) / 100 : null, vat: r && typeof r.vat === "number" && r.vat > 0 ? Math.round(r.vat * 100) / 100 : null, units: r && Number.isInteger(r.units) && r.units > 0 ? r.units : null, total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres" })).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
+    state.ticket = { shop, shopName: (r && r.shop) || "", town: sv("town"), address: sv("address"), date: /^\d{4}-\d{2}-\d{2}$/.test(sv("date")) ? sv("date") : "", time: /^\d{1,2}:\d{2}$/.test(sv("time")) ? sv("time") : "", ticketNo: sv("ticketNo"), pay: ["targeta", "efectiu", "mòbil"].includes(sv("pay")) ? sv("pay") : "", discount: r && typeof r.discount === "number" && r.discount > 0 ? Math.round(r.discount * 100) / 100 : null, vat: r && typeof r.vat === "number" && r.vat > 0 ? Math.round(r.vat * 100) / 100 : null, units: r && Number.isInteger(r.units) && r.units > 0 ? r.units : null, total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres", size: typeof l.size === "string" ? l.size.trim() : "" })).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
     renderTicket();
   } catch (e) {
     pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir el tiquet"), el("p", { class: "vhint" }, e && e.code === "not_granted" ? "Cal permetre que l'app faci servir Claude per llegir-lo." : e && e.code === "rate_limited" ? "Massa peticions. Torna-ho a provar d'aquí a una estona." : e && e.code === "not_enabled" ? "La lectura de tiquets encara no està activada (Firebase → AI Logic)." : "Prova amb una foto més nítida i amb tot el tiquet dins."),
@@ -2071,8 +2081,20 @@ function renderTicket() {
       const box = el("div", { class: "tnew" + (l.create ? "" : " off") }, el("label", { class: "tnewh" }, ck, " Afegeix-lo al catàleg"), nm, cs);
       nw = box;
     }
-    ul.append(el("div", { class: "tline" + (l.id || (l.nn && l.create) ? "" : " off") }, el("span", { class: "tt" }, l.text), el("b", {}, eur(l.eur)), s2, nw));
+    /* 1/12 (Albert): mida (pes/volum/unitats) per calcular €/kg, €/l o €/u; si falta, es pot escriure o fer foto a l'envàs */
+    let sz = null;
+    if (l.id || (l.nn && l.create)) {
+      if (!l.size && l.id) { const it = state.items.find((x) => x.id === l.id); if (it && parseSize(it.note)) l.size = (it.note.split("·").pop() || "").trim(); }
+      const pu = perUnit(l.eur, l.size);
+      const si = el("input", { type: "text", value: l.size || "", placeholder: "p. ex. 480 g, 1 l, 4 u", "aria-label": "Mida de " + l.text });
+      const out = el("span", { class: "tper" }, pu ? fmtPer(pu) : "");
+      si.oninput = () => { l.size = si.value.trim(); const q = perUnit(l.eur, l.size); out.textContent = q ? fmtPer(q) : ""; sz.classList.toggle("miss", !q); };
+      const cam = el("button", { type: "button", class: "tcam", "aria-label": "Foto a l'envàs de " + l.text, onclick: () => { state.sizeLine = l; $("sizeFile").click(); } }, "📷");
+      sz = el("div", { class: "tsize" + (pu ? "" : " miss") }, el("span", { class: "tsl" }, pu ? "Mida" : "Falta la mida"), si, cam, out);
+    }
+    ul.append(el("div", { class: "tline" + (l.id || (l.nn && l.create) ? "" : " off") }, el("span", { class: "tt" }, l.text), el("b", {}, eur(l.eur)), s2, sz, nw));
   });
+  { const miss = t.lines.filter((l) => l.id && !perUnit(l.eur, l.size)).length; if (miss) pnl.append(el("p", { class: "vhint tmiss" }, "⚠ Falta la mida de " + miss + (miss === 1 ? " producte" : " productes") + ". Escriu-la o fes 📷 a l'envàs per poder comparar preus per kg, litre o unitat (opcional).")); }
   pnl.append(ul, el("div", { class: "vbtns" },
     el("button", { class: "btn primary", onclick: saveTicket }, "Desa els preus"),
     el("button", { class: "btn", onclick: () => { state.ticket = null; renderTicket(); } }, "Cancel·la")));
@@ -2085,6 +2107,16 @@ async function showTicketImg(id) {
     if (v && v.img) ov.replaceChildren(ov.firstChild, el("img", { src: v.img, alt: "Foto del tiquet" })); else ov.lastChild.textContent = "No s'ha trobat la foto.";
   } catch (e) { ov.lastChild.textContent = "No s'ha pogut carregar la foto."; }
 }
+/* 1/12 (Albert): preu per unitat de mesura per poder comparar (€/kg, €/l, €/u). parseSize("pack 6 × 1,5 l") → {q: 9, u: "l"} */
+function parseSize(str) {
+  const t = String(str || "").toLowerCase().replace(/,/g, ".").replace(/×/g, "x");
+  const m = t.match(/(?:(\d+)\s*x\s*)?(\d+(?:\.\d+)?)\s*(kg|g|gr|l|lt|cl|ml)\b/);
+  if (m) { const n = m[1] ? +m[1] : 1; let q = +m[2], u = m[3]; if (u === "g" || u === "gr") { q /= 1000; u = "kg"; } else if (u === "ml") { q /= 1000; u = "l"; } else if (u === "cl") { q /= 100; u = "l"; } else if (u === "lt") u = "l"; return q > 0 ? { q: n * q, u } : null; }
+  const c = t.match(/(\d+)\s*(u|ud|uds|unitats|rotllos|càpsules|capsules|ous)\b/); if (c && +c[1] > 0) return { q: +c[1], u: "u" };
+  return null;
+}
+function perUnit(eurV, size) { const z = parseSize(size); if (!z || !(eurV > 0)) return null; return { v: Math.round(eurV / z.q * 100) / 100, u: z.u }; }
+function fmtPer(pu) { return pu ? eur(pu.v) + "/" + pu.u : ""; }
 /* 30/11 (Albert): data i hora del tiquet, en format curt */
 const DIES = ["diumenge", "dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte"];
 function fmtTkDate(d, tm) { const [y, m, dd] = d.split("-").map(Number); return DIES[new Date(y, m - 1, dd).getDay()] + " " + dd + " " + MESC[m - 1] + " " + y + (tm ? ", " + tm : ""); }
@@ -2100,13 +2132,13 @@ async function saveTicket() {
     try { const ref = await db.collection("items").add({ name: nm.charAt(0).toUpperCase() + nm.slice(1), cat: l.nc || "Altres", needed: false, bought: false, order: 999, shops: [t.shop] }); l.id = made[k] = ref.id; created++; } catch (e) {}
   }
   const p = Object.assign({}, state.prices[t.shop] || {}); let n = 0;
-  for (const l of t.lines) if (l.id) { p[l.id] = { eur: l.eur, at: today }; n++; }
+  for (const l of t.lines) if (l.id) { const pu = perUnit(l.eur, l.size); p[l.id] = Object.assign({ eur: l.eur, at: today }, l.size ? { size: l.size } : {}, pu ? { per: pu.v, perU: pu.u } : {}); n++; }
   const total = typeof t.total === "number" && t.total > 0 ? t.total : Math.round(t.lines.reduce((x, l) => x + (l.line || l.eur * (l.qty || 1)), 0) * 100) / 100;
   const img = state.ticketImg; state.ticketImg = null;
   const tr = state.lastTrip && (state.trips || []).find((x) => x.id === state.lastTrip);
   const allIds = [...new Set([...((tr && tr.items) || []), ...t.lines.filter((l) => l.id).map((l) => l.id)])];
   const tq = Object.assign({}, (tr && tr.qty) || {}); for (const l of t.lines) if (l.id && Number.isInteger(l.qty) && l.qty > 1 && !tq[l.id]) tq[l.id] = l.qty;
-  if (state.lastTrip) db.collection("trips").doc(state.lastTrip).update(Object.assign({ items: allIds, qty: tq, total, ticketShop: t.shop, ticketTown: t.town || "", ticketAddr: t.address || "", ticketDate: t.date || "", ticketTime: t.time || "", ticketWeekday: t.date ? new Date(t.date + "T12:00").getDay() : null, ticketNo: t.ticketNo || "", pay: t.pay || "", discount: t.discount, vat: t.vat, units: t.units, prices: Object.fromEntries(t.lines.filter((l) => l.id).map((l) => [l.id, l.eur])) }, img ? { hasImg: true } : {})).catch(() => {});
+  if (state.lastTrip) db.collection("trips").doc(state.lastTrip).update(Object.assign({ items: allIds, qty: tq, total, ticketShop: t.shop, ticketTown: t.town || "", ticketAddr: t.address || "", ticketDate: t.date || "", ticketTime: t.time || "", ticketWeekday: t.date ? new Date(t.date + "T12:00").getDay() : null, ticketNo: t.ticketNo || "", pay: t.pay || "", discount: t.discount, vat: t.vat, units: t.units, prices: Object.fromEntries(t.lines.filter((l) => l.id).map((l) => [l.id, l.eur])), sizes: Object.fromEntries(t.lines.filter((l) => l.id && l.size).map((l) => [l.id, l.size])) }, img ? { hasImg: true } : {})).catch(() => {});
   if (img) { const d = { img, at: new Date().toISOString(), shop: t.shop, trip: state.lastTrip || null }; (state.lastTrip ? db.collection("tickets").doc(state.lastTrip).set(d) : db.collection("tickets").add(d)).catch(() => showNote("No s'ha pogut desar la foto del tiquet.")); }
   state.prices[t.shop] = p; state.ticket = null;
   const pnl = $("tpanel"); pnl.replaceChildren(el("h4", {}, "Preus desats"), el("p", { class: "vhint" }, n + " preus de " + (state.shops[t.shop] || t.shop) + " guardats" + (created ? " i " + created + (created === 1 ? " producte nou" : " productes nous") + " al catàleg" : "") + ". Quan triïs botiga, veuràs quant et costaria la llista a cada súper."), el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "D'acord")));
@@ -2237,6 +2269,13 @@ function renderPhoto() {
 }
 $("ticketFile").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readTicket(f); };
 /* 30/11 (Albert): el tiquet també es pot triar de la galeria (foto feta abans o escaneig) */
+$("sizeFile").onchange = async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; const l = state.sizeLine; if (!f || !l || !sampleFn) return;
+  showNote("Llegint la mida de l'envàs…");
+  try { let blob = f; try { const bmp = await createImageBitmap(f); const sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || f; } catch (er) {}
+    const r = await sampleFn.json("A la foto hi ha l'envàs o l'etiqueta d'un producte de supermercat. Digues-ne la mida: pes net, volum o nombre d'unitats (si n'hi ha més d'una, unitats i pes total, p. ex. «4 u · 480 g»). Si l'etiqueta mostra pes i preu (balança), dona el pes. Respon NOMÉS amb JSON: {\"size\":\"480 g\"}", { images: [blob], modelTier: "fast" });
+    const v = r && typeof r.size === "string" ? r.size.trim() : ""; if (v) { l.size = v; showNote(""); renderTicket(); } else showNote("No he trobat la mida. Escriu-la a mà.");
+  } catch (er) { showNote("No s'ha pogut llegir la foto. Escriu la mida a mà."); }
+};
 $("btnTicketGal").onclick = () => { state.askTicket = false; renderAsk(); $("ticketGal").click(); };
 $("ticketGal").onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && sampleFn) readTicket(f); };
 (async () => { try { const s = window.claude ? await window.claude.use("sample") : null; if (!s) return; const lim = await s.limits().catch(() => null); if (!lim || !lim.images) return; sampleFn = s; render(); } catch (e) {} })();

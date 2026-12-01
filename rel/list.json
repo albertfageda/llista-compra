@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261201-0800",
+   "at": "2026-12-01T06:12+00:00",
+   "desc": "Tiquet: mida de cada producte (pes, volum o unitats) per calcular €/kg, €/l o €/u; si falta, avisa i es pot escriure o fer foto a l'envàs."
+  },
+  {
    "id": "20261201-0730",
    "at": "2026-12-01T06:06+00:00",
    "desc": "Tiquet: recull població, adreça, data amb any i dia de la setmana, hora, número de tiquet, forma de pagament, estalvi, IVA i nombre d'articles."
