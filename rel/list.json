@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261201-0715",
+   "at": "2026-12-01T06:05+00:00",
+   "desc": "Tiquet: també recull la població i l'adreça del súper, i el dia i l'hora de la compra (es veuen a l'historial)."
+  },
+  {
    "id": "20261130-2305",
    "at": "2026-11-30T21:45+00:00",
    "desc": "Tiquet: els productes del catàleg comprats fora de llista s'afegeixen a la compra amb el preu; els que no hi són només es creen si els marques; foto, total editable i refer tiquet."
