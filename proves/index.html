@@ -2177,9 +2177,15 @@ async function readSizeShots(l) {
     const imgs = [];
     for (const f of l.shots) { let blob = f; try { const bmp = await createImageBitmap(f); const sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || f; } catch (er) {} imgs.push(blob); }
     const r = await sampleFn.json((imgs.length > 1 ? "A les fotos hi ha dues cares del mateix envàs" : "A la foto hi ha l'envàs o l'etiqueta") + " d'un producte de supermercat (" + (l.text || "") + "). Digues-ne la mida que es compra amb aquest preu: pes net, volum o nombre d'unitats.\n" +
-      "Si el paquet porta diverses unitats iguals, escriu «N × mida d'UNA unitat» (p. ex. «6 × 1,5 l», «4 × 125 g», «12 × 33 cl»). Si només hi ha el pes total, «480 g». Si són unitats sense pes (ous, rotllos, càpsules), «12 u». Si l'etiqueta és de balança, el pes. Respon NOMÉS amb JSON: {\"size\":\"6 × 1,5 l\"}", { images: imgs, modelTier: imgs.length > 1 ? "default" : "fast" });
+      "Si el paquet porta diverses unitats iguals, escriu «N × mida d'UNA unitat» (p. ex. «6 × 1,5 l», «4 × 125 g», «12 × 33 cl»). Si només hi ha el pes total, «480 g». Si són unitats sense pes (ous, rotllos, càpsules), «12 u». Si és una ETIQUETA DE BALANÇA (fruita, carn, xarcuteria...), hi surten el pes, el preu per kg i el TOTAL: dona size = el pes («3,008 kg»), kg (número), perKg (número) i total (l'import en euros, número). No confonguis el preu per kg amb el total. Respon NOMÉS amb JSON: {\"size\":\"6 × 1,5 l\"} o, si és de balança, {\"size\":\"3,008 kg\",\"kg\":3.008,\"perKg\":2.19,\"total\":6.59}", { images: imgs, modelTier: imgs.length > 1 ? "default" : "fast" });
     const v = r && typeof r.size === "string" ? r.size.trim() : "";
     if (v) l.size = v; else l.sizeMsg = "No he trobat la mida a la foto. Escriu-la a mà.";
+    /* 1/12 (Albert): etiqueta de balança (meló: 3,008 kg × 2,19 €/kg = 6,59 €): el TOTAL de l'etiqueta és el preu bo */
+    const num = (x) => typeof x === "number" ? x : parseFloat(String(x || "").replace(",", "."));
+    const kg = num(r && r.kg), pk = num(r && r.perKg), tt = num(r && r.total);
+    if (kg > 0) l.kg = kg; if (pk > 0) l.perKg = pk;
+    const price = tt > 0 ? Math.round(tt * 100) / 100 : kg > 0 && pk > 0 ? Math.round(kg * pk * 100) / 100 : 0;
+    if (price > 0 && Math.abs(price - l.eur) > 0.02) { l.fixed = "Preu de l'etiqueta: " + (kg > 0 && pk > 0 ? String(kg).replace(".", ",") + " kg × " + eur(pk) + "/kg = " : "") + eur(price) + " (abans " + eur(l.eur) + ")"; l.eur = price; l.line = price; l.qty = 1; }
   } catch (er) { l.sizeMsg = "No s'ha pogut llegir la foto. Escriu la mida a mà."; }
   l.reading = false; l.shots = []; renderTicket();
 }
