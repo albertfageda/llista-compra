@@ -1749,6 +1749,7 @@ function renderMenu() {
   if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
+    if (sampleFn && !state.readOnly) w.append(el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: startFreeTicket }, "🧾 Afegeix un tiquet")));
     if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
     for (const t of trips) {
       const q = t.qty || {};
@@ -2056,7 +2057,7 @@ function fixWeighed(l) {
 function ticketSum(t) { return Math.round(t.lines.reduce((x, l) => x + (l.eur > 0 ? (typeof l.line === "number" && l.line > 0 ? l.line : l.eur * (l.qty || 1)) : 0), 0) * 100) / 100; }
 let sampleFn = null;
 async function readTicket(file, opts) {
-  opts = opts || {}; if (!opts.trip && state.redoTrip) { opts.trip = state.redoTrip; const tr0 = (state.trips || []).find((x) => x.id === opts.trip); if (tr0) opts.prev = tripTicket(tr0); } state.redoTrip = null;
+  opts = opts || {}; const freeT = !!state.freeTicket && !opts.trip; state.freeTicket = false; if (!opts.trip && state.redoTrip) { opts.trip = state.redoTrip; const tr0 = (state.trips || []).find((x) => x.id === opts.trip); if (tr0) opts.prev = tripTicket(tr0); } state.redoTrip = null;
   const pnl = $("tpanel"); pnl.hidden = false; pnl.replaceChildren(el("h4", {}, el("span", { class: "spin", "aria-hidden": "true" }), "Llegint el tiquet…"), el("p", { class: "vhint" }, "La IA està llegint la foto. Pot trigar fins a un minut."));
   window.scrollTo({ top: 0 });
   let blob = file;
@@ -2092,6 +2093,7 @@ async function readTicket(file, opts) {
     let shop = Object.keys(state.shops).find((k) => shopName && (norm(state.shops[k]).includes(shopName) || shopName.includes(norm(state.shops[k])))) || state.shop || "";
     const sv = (k) => r && typeof r[k] === "string" ? r[k].trim() : "";
     state.ticket = { shop, shopName: (r && r.shop) || "", town: sv("town"), address: sv("address"), date: /^\d{4}-\d{2}-\d{2}$/.test(sv("date")) ? sv("date") : "", time: /^\d{1,2}:\d{2}$/.test(sv("time")) ? sv("time") : "", ticketNo: sv("ticketNo"), pay: ["targeta", "efectiu", "mòbil"].includes(sv("pay")) ? sv("pay") : "", discount: r && typeof r.discount === "number" && r.discount > 0 ? Math.round(r.discount * 100) / 100 : null, vat: r && typeof r.vat === "number" && r.vat > 0 ? Math.round(r.vat * 100) / 100 : null, units: r && Number.isInteger(r.units) && r.units > 0 ? r.units : null, total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres", size: typeof l.size === "string" ? l.size.trim() : "", kg: typeof l.kg === "number" && l.kg > 0 ? l.kg : null, perKg: typeof l.perKg === "number" && l.perKg > 0 ? l.perKg : null })).map(fixWeighed).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
+    if (freeT) state.ticket.free = true;
     if (opts.trip) { const pv = opts.prev; Object.assign(state.ticket, { trip: opts.trip, hasImg: opts.saved ? true : !!(pv && pv.hasImg), origShop: pv ? pv.origShop : "", origIds: pv ? pv.origIds : [] });
       /* les mides escrites abans es mantenen si la IA no en troba */
       if (pv) for (const l of state.ticket.lines) if (l.id && !l.size) { const o = pv.lines.find((x) => x.id === l.id && x.size); if (o) l.size = o.size; } }
@@ -2105,7 +2107,7 @@ function renderTicket() {
   const t = state.ticket, pnl = $("tpanel"); if (!t) { pnl.hidden = true; return; }
   pnl.hidden = false; pnl.replaceChildren();
   const sel = el("select", { "aria-label": "Botiga" }, el("option", { value: "" }, "Tria la botiga…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === t.shop) o.selected = true; return o; }));
-  sel.onchange = () => { t.shop = sel.value; };
+  sel.onchange = () => { t.shop = sel.value; if (t.free) renderTicket(); };
   const matched = t.lines.filter((l) => l.id).length;
   /* 30/11 (Albert): el total és el TOTAL imprès al tiquet (no la suma calculada), i es pot corregir abans de desar */
   if (t.total == null) t.total = Math.round(t.lines.reduce((x, l) => x + (l.line || l.eur * (l.qty || 1)), 0) * 100) / 100;
@@ -2118,11 +2120,12 @@ function renderTicket() {
   state.tkWarn = updWarn;
   tot.oninput = () => { const v = parseFloat(tot.value.replace(",", ".")); if (v > 0) t.total = Math.round(v * 100) / 100; updWarn(); };
   /* 1/12 (Albert): data i hora es poden corregir */
-  const dt = el("input", { type: "date", value: t.date || "", "aria-label": "Data del tiquet", class: "ttot tdate" }); dt.onchange = () => { t.date = /^\d{4}-\d{2}-\d{2}$/.test(dt.value) ? dt.value : ""; };
+  const dt = el("input", { type: "date", value: t.date || "", "aria-label": "Data del tiquet", class: "ttot tdate" }); dt.onchange = () => { t.date = /^\d{4}-\d{2}-\d{2}$/.test(dt.value) ? dt.value : ""; if (t.free) renderTicket(); };
   const tm = el("input", { type: "time", value: t.time || "", "aria-label": "Hora del tiquet", class: "ttot ttime" }); tm.onchange = () => { t.time = tm.value || ""; };
   pnl.append(el("h4", {}, t.trip ? "Revisa el tiquet" : "Preus del tiquet"), el("label", { class: "vhint catrow" }, "Botiga: ", sel), el("label", { class: "vhint catrow" }, "Població: ", twn),
     el("div", { class: "vhint catrow tdt" }, "Data: ", dt, tm), t.address ? el("p", { class: "vhint" }, t.address) : null,
-    el("label", { class: "vhint catrow" }, "Total del tiquet (€): ", tot), el("p", { class: "vhint" }, matched + " de " + t.lines.length + " línies relacionades amb la llista. Revisa-les i corregeix el que calgui."), warn);
+    el("label", { class: "vhint catrow" }, "Total del tiquet (€): ", tot),
+    t.free ? (() => { const ft = findFreeTrip(t); return el("p", { class: "vhint tfree" }, ft ? "🧾 S'afegirà a la compra de " + shopName(ft.shop) + " del " + fmtDate(ft.at) + " (" + (ft.items || []).length + " productes marcats)." : "🧾 Es desarà com a compra nova" + (t.date ? " del " + fmtTkDate(t.date, t.time) : " d'avui") + "."); })() : null, el("p", { class: "vhint" }, matched + " de " + t.lines.length + " línies relacionades amb la llista. Revisa-les i corregeix el que calgui."), warn);
   const ul = el("div", { class: "tlines" });
   const sorted = [...state.items].sort((a, b) => a.name.localeCompare(b.name, "ca"));
   t.lines.forEach((l, li) => {
@@ -2237,6 +2240,23 @@ function tripTicket(tr) {
     : Object.keys(tr.prices || {}).map((id) => ({ text: itemName(id), eur: tr.prices[id], qty: (tr.qty || {})[id] || 1, line: null, id, nn: "", nc: "Altres", size: (tr.sizes || {})[id] || "", create: false }));
   return { trip: tr.id, hasImg: !!tr.hasImg, origShop: tr.ticketShop || tr.shop || "", origIds: lines.filter((l) => l.id).map((l) => l.id), shop: tr.ticketShop || tr.shop || "", shopName: "", town: tr.ticketTown || "", address: tr.ticketAddr || "", date: tr.ticketDate || "", time: tr.ticketTime || "", ticketNo: tr.ticketNo || "", pay: tr.pay || "", discount: tr.discount == null ? null : tr.discount, vat: tr.vat == null ? null : tr.vat, units: tr.units == null ? null : tr.units, total: typeof tr.total === "number" ? tr.total : null, lines };
 }
+/* 5/12 (Albert): un tiquet es pot pujar en qualsevol moment, sense acabar la compra a l'app. El tiquet preval:
+   s'enganxa a una compra del mateix dia que encara no tingui tiquet (millor si és del mateix súper) o en crea una de nova. */
+function dayOf(iso) { const d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function findFreeTrip(t) {
+  const day = t.date || dayOf(new Date().toISOString());
+  const c = (state.trips || []).filter((x) => typeof x.total !== "number" && x.at && dayOf(x.at) === day);
+  return c.find((x) => t.shop && x.shop === t.shop) || (c.length === 1 && !(t.shop && c[0].shop && c[0].shop !== t.shop) ? c[0] : null);
+}
+function startFreeTicket() {
+  state.menu = null; renderMenu(); state.lastTrip = null; state.redoTrip = null; state.ticket = null;
+  const pnl = $("tpanel"); pnl.hidden = false; window.scrollTo({ top: 0 });
+  pnl.replaceChildren(el("h4", {}, "Afegeix un tiquet"), el("p", { class: "vhint" }, "Pots pujar el tiquet de qualsevol compra, encara que no l'hagis acabat amb l'app. Si aquell dia hi ha una compra sense tiquet, s'hi afegeix; si no, es crea una compra nova amb la data del tiquet."),
+    el("div", { class: "vbtns" },
+      el("button", { class: "btn primary", onclick: () => { state.freeTicket = true; $("ticketFile").click(); } }, "📷 Fes la foto"),
+      el("button", { class: "btn", onclick: () => { state.freeTicket = true; $("ticketGal").click(); } }, "🖼 Tria'n una de la galeria"),
+      el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "Cancel·la")));
+}
 function openTripEdit(tr) { state.ticketImg = null; state.ticket = tripTicket(tr); state.menu = null; renderMenu(); renderTicket(); window.scrollTo({ top: 0 }); }
 /* 1/12 (Albert): la foto del tiquet és la font de veritat; es pot tornar a llegir i revisar abans de desar */
 async function rereadSaved(id) {
@@ -2252,7 +2272,10 @@ async function saveTicket() {
   const t = state.ticket; if (!t.shop) { showNote("Tria de quina botiga és el tiquet."); return; }
   if (t.lines.some((l) => l.reading)) return;
   const today = new Date().toISOString().slice(0, 10);
-  const tripId = t.trip || state.lastTrip || null;
+  let tripId = t.trip || (t.free ? null : state.lastTrip) || null;
+  if (t.free) { const ft = findFreeTrip(t); if (ft) tripId = ft.id; else {
+    const at = t.date ? new Date(t.date + "T" + (t.time || "12:00")).toISOString() : new Date().toISOString();
+    try { const ref = await db.collection("trips").add({ at, shop: t.shop, items: [], fromTicket: true }); tripId = ref && ref.id; if (tripId && !(state.trips || []).some((x) => x.id === tripId)) state.trips = [{ id: tripId, at, shop: t.shop, items: [] }, ...(state.trips || [])]; } catch (e) { showNote("No s'ha pogut crear la compra."); return; } } }
   const tr = tripId && (state.trips || []).find((x) => x.id === tripId);
   const day = t.trip ? (t.date || (tr && tr.at ? tr.at.slice(0, 10) : today)) : today;
   /* 30/11 (Albert): productes nous del tiquet → catàleg (sense marcar), amb el súper del tiquet */
@@ -3061,7 +3084,7 @@ function backStep() {
     history.pushState({ llista: 1 }, "");
   });
 })();
-const DDI = {
+const DDI = { ticket: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   fromreal: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   toreal: '<path d="M12 20V9M7 14l5-5 5 5"/><path d="M5 4h14"/>',
   list: '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',
@@ -3094,6 +3117,7 @@ $("btnMenu").onclick = (e) => {
     el("hr"),
     ddItem("plan", "Súpers", () => { state.shopDel = null; openPanel(state.readOnly ? "byshop" : "shops"); }),
     ddItem("stats", "Historial i estadístiques", () => openPanel("hist")),
+    sampleFn && !state.readOnly ? ddItem("ticket", "Afegeix un tiquet", startFreeTicket) : null,
     el("hr"),
     ddItem("theme", "Aparença i mà", () => openPanel("prefs")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null,
