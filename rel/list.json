@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261205-2009",
+   "at": "2026-12-05T19:09+00:00",
+   "desc": "Historial: només compres amb tiquet; les acabades sense tiquet van a «Pendents de tiquet» (plegat), amb «Afegeix el tiquet» o «Descarta» (amaga, no esborra)."
+  },
+  {
    "id": "20261205-1955",
    "at": "2026-12-05T18:55+00:00",
    "desc": "Historial: surten totes les compres; les que no tenen tiquet, amb «sense tiquet» i botó «Afegeix el tiquet». Només les que tenen tiquet compten a les estadístiques."

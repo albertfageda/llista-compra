@@ -805,6 +805,9 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .tread .spin { margin-right: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .trip.notk { border-style: dashed; }
+.pendtk { margin-top: 16px; border: 1px dashed var(--line); border-radius: 16px; padding: 8px 12px; }
+.pendtk > summary { font: 600 .95rem var(--font-body); color: var(--muted); cursor: pointer; display: flex; justify-content: space-between; }
+.pendtk .trip { margin-top: 8px; }
 .trip .tnotk { font: 600 .8rem var(--font-body); color: var(--muted); white-space: nowrap; }
 .trip .tl .tlp { display: block; color: var(--muted); font-size: .85em; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -1752,14 +1755,17 @@ function renderMenu() {
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
     if (sampleFn && !state.readOnly) w.append(el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: startFreeTicket }, "🧾 Afegeix un tiquet")));
-    /* 5/12 (Albert): a l'Historial surten TOTES les compres; les que no tenen tiquet s'hi poden afegir, però no compten a les estadístiques */
-    const allT = (state.trips || []).filter((t) => typeof t.total === "number" || (t.items || []).length);
-    if (!allT.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra. Quan acabis una compra o pugis un tiquet, quedarà apuntada aquí."));
-    else if (allT.length > trips.length) w.append(el("p", { class: "vhint" }, "Les compres sense tiquet no compten a les estadístiques fins que n'hi afegeixis el tiquet."));
+    /* 5/12 (Albert): el tiquet és la referència. L'Historial mostra les compres amb tiquet; les acabades sense tiquet van a «Pendents de tiquet»
+       (plegat), on s'hi pot afegir el tiquet o descartar-les (s'amaguen, no s'esborren) */
+    const pendT = (state.trips || []).filter((t) => typeof t.total !== "number" && !t.discarded && (t.items || []).length);
+    const allT = [...trips, ...pendT];
+    const pend = el("details", { class: "pendtk" + (pendT.length ? "" : " empty"), open: state.pendOpen ? "" : null, ontoggle: (e) => { if (e.target === pend) state.pendOpen = pend.open; } }, el("summary", {}, "Pendents de tiquet (" + pendT.length + ")", el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
+      el("p", { class: "vhint" }, "Compres acabades amb l'app sense foto del tiquet. No compten a les estadístiques. Afegeix-hi el tiquet o descarta-les si no vas anar a comprar."));
+    if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan pugis un tiquet, quedarà apuntada aquí."));
     for (const t of allT) {
       const noTk = typeof t.total !== "number";
       const q = t.qty || {};
-      w.append(el("details", { class: "trip" + (noTk ? " notk" : "") },
+      (noTk ? pend : w).append(el("details", { class: "trip" + (noTk ? " notk" : "") },
         el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.ticketShop || t.shop) + (t.ticketTown ? " " + t.ticketTown : "") + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : el("span", { class: "tt tnotk" }, "sense tiquet"), el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
         (t.ticketDate || t.ticketAddr) ? el("p", { class: "vhint" }, "🧾 " + [t.ticketDate ? fmtTkDate(t.ticketDate, t.ticketTime) : "", t.ticketAddr, t.ticketTown].filter(Boolean).join(" · ")) : null,
         (t.pay || t.discount || t.vat || t.units || t.ticketNo) ? el("p", { class: "vhint" }, [t.units ? t.units + " articles" : "", t.pay ? "pagat amb " + t.pay : "", t.discount ? "estalvi " + eur(t.discount) : "", t.vat ? "IVA " + eur(t.vat) : "", t.ticketNo ? "tiquet núm. " + t.ticketNo : ""].filter(Boolean).join(" · ")) : null,
@@ -1770,9 +1776,11 @@ function renderMenu() {
           !state.readOnly && sampleFn && !noTk ? el("button", { class: "btn tview", onclick: () => { state.lastTrip = t.id; state.redoTrip = t.id; state.menu = null; renderMenu(); $("ticketGal").click(); } }, t.hasImg ? "📷 Refés el tiquet" : "📷 Afegeix la foto del tiquet") : null,
           /* 1/12 (Albert): el tiquet es pot reobrir per revisar i corregir-ho tot */
           !state.readOnly && !noTk ? el("button", { class: "btn tview", onclick: () => openTripEdit(t) }, "✎ Revisa i corregeix") : null,
+          !state.readOnly && noTk ? el("button", { class: "btn tview", onclick: () => { db.collection("trips").doc(t.id).update({ discarded: true }).catch(() => showNote("No s'ha pogut descartar.")); } }, "Descarta") : null,
           !state.readOnly && sampleFn && t.hasImg ? el("button", { class: "btn tview", onclick: () => { state.menu = null; renderMenu(); rereadSaved(t.id); } }, "🔁 Torna a llegir la foto") : null),
         el("div", { class: "tl" }, ...(t.items || []).map((id) => { const pr = (t.prices || {})[id], pu = pr ? perUnit(pr, (t.sizes || {})[id]) : null; return el("div", {}, itemName(id) + (q[id] > 1 ? " ×" + q[id] : ""), pr ? el("span", { class: "tlp" }, " " + eur(pr) + (pu ? " · " + fmtPer(pu) : "")) : null); }).sort((a, b) => a.textContent.localeCompare(b.textContent, "ca")))));
     }
+    if (pendT.length) w.append(pend);
   } else {
     const now = new Date(), ym = (d) => d.getFullYear() * 12 + d.getMonth(), cur = ym(now);
     const thisM = trips.filter((t) => ym(new Date(t.at)) === cur);
@@ -2253,7 +2261,7 @@ function tripTicket(tr) {
 function dayOf(iso) { const d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function findFreeTrip(t) {
   const day = t.date || dayOf(new Date().toISOString());
-  const c = (state.trips || []).filter((x) => typeof x.total !== "number" && x.at && dayOf(x.at) === day);
+  const c = (state.trips || []).filter((x) => typeof x.total !== "number" && !x.discarded && x.at && dayOf(x.at) === day);
   return c.find((x) => t.shop && x.shop === t.shop) || (c.length === 1 && !(t.shop && c[0].shop && c[0].shop !== t.shop) ? c[0] : null);
 }
 function startFreeTicket() {
