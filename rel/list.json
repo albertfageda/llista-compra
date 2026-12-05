@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261205-1955",
+   "at": "2026-12-05T18:55+00:00",
+   "desc": "Historial: surten totes les compres; les que no tenen tiquet, amb «sense tiquet» i botó «Afegeix el tiquet». Només les que tenen tiquet compten a les estadístiques."
+  },
+  {
    "id": "20261205-1948",
    "at": "2026-12-05T18:48+00:00",
    "desc": "Tiquets en qualsevol moment: ☰ «Afegeix un tiquet» (i botó a l'Historial). S'enganxa a la compra del mateix dia sense tiquet o en crea una de nova amb la data del tiquet."

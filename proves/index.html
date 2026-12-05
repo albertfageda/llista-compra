@@ -804,6 +804,8 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .spin { display: inline-block; width: 1em; height: 1em; margin-right: 8px; vertical-align: -2px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
 .tread .spin { margin-right: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.trip.notk { border-style: dashed; }
+.trip .tnotk { font: 600 .8rem var(--font-body); color: var(--muted); white-space: nowrap; }
 .trip .tl .tlp { display: block; color: var(--muted); font-size: .85em; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ttot.tdate { width: 10em; } .ttot.ttime { width: 6.5em; }
@@ -1750,18 +1752,24 @@ function renderMenu() {
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
     if (sampleFn && !state.readOnly) w.append(el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: startFreeTicket }, "🧾 Afegeix un tiquet")));
-    if (!trips.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra amb tiquet. Quan acabis una compra i facis la foto del tiquet, quedarà apuntada aquí."));
-    for (const t of trips) {
+    /* 5/12 (Albert): a l'Historial surten TOTES les compres; les que no tenen tiquet s'hi poden afegir, però no compten a les estadístiques */
+    const allT = (state.trips || []).filter((t) => typeof t.total === "number" || (t.items || []).length);
+    if (!allT.length) w.append(el("p", { class: "mempty" }, "Encara no hi ha cap compra. Quan acabis una compra o pugis un tiquet, quedarà apuntada aquí."));
+    else if (allT.length > trips.length) w.append(el("p", { class: "vhint" }, "Les compres sense tiquet no compten a les estadístiques fins que n'hi afegeixis el tiquet."));
+    for (const t of allT) {
+      const noTk = typeof t.total !== "number";
       const q = t.qty || {};
-      w.append(el("details", { class: "trip" },
-        el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.ticketShop || t.shop) + (t.ticketTown ? " " + t.ticketTown : "") + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : null, el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
+      w.append(el("details", { class: "trip" + (noTk ? " notk" : "") },
+        el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.ticketShop || t.shop) + (t.ticketTown ? " " + t.ticketTown : "") + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : el("span", { class: "tt tnotk" }, "sense tiquet"), el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
         (t.ticketDate || t.ticketAddr) ? el("p", { class: "vhint" }, "🧾 " + [t.ticketDate ? fmtTkDate(t.ticketDate, t.ticketTime) : "", t.ticketAddr, t.ticketTown].filter(Boolean).join(" · ")) : null,
         (t.pay || t.discount || t.vat || t.units || t.ticketNo) ? el("p", { class: "vhint" }, [t.units ? t.units + " articles" : "", t.pay ? "pagat amb " + t.pay : "", t.discount ? "estalvi " + eur(t.discount) : "", t.vat ? "IVA " + eur(t.vat) : "", t.ticketNo ? "tiquet núm. " + t.ticketNo : ""].filter(Boolean).join(" · ")) : null,
         el("div", { class: "tacts" }, t.hasImg ? el("button", { class: "btn tview", onclick: () => showTicketImg(t.id) }, "🧾 Veure el tiquet") : null,
           /* 30/11 (Albert): tornar a llegir el tiquet d'una compra ja feta (foto nova o de la galeria); actualitza total, preus i foto d'aquesta compra */
-          !state.readOnly && sampleFn ? el("button", { class: "btn tview", onclick: () => { state.lastTrip = t.id; state.redoTrip = t.id; state.menu = null; renderMenu(); $("ticketGal").click(); } }, t.hasImg ? "📷 Refés el tiquet" : "📷 Afegeix la foto del tiquet") : null,
+          !state.readOnly && sampleFn && noTk ? el("button", { class: "btn primary tview", onclick: () => { state.lastTrip = t.id; state.redoTrip = t.id; state.menu = null; renderMenu(); $("ticketFile").click(); } }, "📷 Afegeix el tiquet") : null,
+          !state.readOnly && sampleFn && noTk ? el("button", { class: "btn tview", onclick: () => { state.lastTrip = t.id; state.redoTrip = t.id; state.menu = null; renderMenu(); $("ticketGal").click(); } }, "🖼 Tiquet de la galeria") : null,
+          !state.readOnly && sampleFn && !noTk ? el("button", { class: "btn tview", onclick: () => { state.lastTrip = t.id; state.redoTrip = t.id; state.menu = null; renderMenu(); $("ticketGal").click(); } }, t.hasImg ? "📷 Refés el tiquet" : "📷 Afegeix la foto del tiquet") : null,
           /* 1/12 (Albert): el tiquet es pot reobrir per revisar i corregir-ho tot */
-          !state.readOnly ? el("button", { class: "btn tview", onclick: () => openTripEdit(t) }, "✎ Revisa i corregeix") : null,
+          !state.readOnly && !noTk ? el("button", { class: "btn tview", onclick: () => openTripEdit(t) }, "✎ Revisa i corregeix") : null,
           !state.readOnly && sampleFn && t.hasImg ? el("button", { class: "btn tview", onclick: () => { state.menu = null; renderMenu(); rereadSaved(t.id); } }, "🔁 Torna a llegir la foto") : null),
         el("div", { class: "tl" }, ...(t.items || []).map((id) => { const pr = (t.prices || {})[id], pu = pr ? perUnit(pr, (t.sizes || {})[id]) : null; return el("div", {}, itemName(id) + (q[id] > 1 ? " ×" + q[id] : ""), pr ? el("span", { class: "tlp" }, " " + eur(pr) + (pu ? " · " + fmtPer(pu) : "")) : null); }).sort((a, b) => a.textContent.localeCompare(b.textContent, "ca")))));
     }
