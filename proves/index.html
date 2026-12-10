@@ -2230,8 +2230,8 @@ async function readSizeShots(l) {
   l.reading = true; l.sizeMsg = ""; renderTicket();
   try {
     const imgs = [];
-    for (const f of l.shots) { let blob = f; try { const bmp = await createImageBitmap(f); const sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || f; } catch (er) {} imgs.push(blob); }
-    const r = await sampleFn.json((imgs.length > 1 ? "A les fotos hi ha dues cares del mateix envàs" : "A la foto hi ha l'envàs o l'etiqueta") + " d'un producte de supermercat (" + (l.text || "") + "). Digues-ne la mida que es compra amb aquest preu: pes net, volum o nombre d'unitats.\n" +
+    for (const f of l.shots) { let blob = f; try { const bmp = await createImageBitmap(f); const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || f; } catch (er) {} imgs.push(blob); }
+    const r = await sampleFn.json((imgs.length > 1 ? "A les fotos hi ha dues cares del mateix envàs" : "A la foto hi ha l'envàs o l'etiqueta") + " d'un producte de supermercat (" + (l.text || "") + "). Digues-ne la mida que es compra amb aquest preu: pes net, volum o nombre d'unitats. En begudes (vi, cava, cervesa, oli, refrescos) el volum sol ser petit a la part de baix de l'etiqueta, al costat del símbol ℮ (p. ex. «75 cl ℮», «750 ml», «0,75 L», «1,5 L»): busca'l bé. No el confonguis amb el grau d'alcohol («13,5 % vol»).\n" +
       "Si el paquet porta diverses unitats iguals, escriu «N × mida d'UNA unitat» (p. ex. «6 × 1,5 l», «4 × 125 g», «12 × 33 cl»). Si només hi ha el pes total, «480 g». Si són unitats sense pes (ous, rotllos, càpsules), «12 u». Si és una ETIQUETA DE BALANÇA (fruita, carn, xarcuteria...), hi surten el pes, el preu per kg i el TOTAL: dona size = el pes («3,008 kg»), kg (número), perKg (número) i total (l'import en euros, número). No confonguis el preu per kg amb el total. Respon NOMÉS amb JSON: {\"size\":\"6 × 1,5 l\"} o, si és de balança, {\"size\":\"3,008 kg\",\"kg\":3.008,\"perKg\":2.19,\"total\":6.59}", { images: imgs, modelTier: imgs.length > 1 ? "default" : "fast" });
     const v = r && typeof r.size === "string" ? r.size.trim() : "";
     if (v) l.size = v; else l.sizeMsg = "No he trobat la mida a la foto. Escriu-la a mà.";
@@ -2255,7 +2255,7 @@ async function showTicketImg(id) {
 /* 1/12 (Albert): mida → quantitat total per calcular €/kg, €/l o €/u. Els packs es multipliquen: «pack 6 × 1,5 l» → 9 l */
 const SZ_W = "(?:u|ud|uds|un|unitats?|unidades?|ampolles?|botelles?|botellas?|llaunes?|latas?|briks?|bricks?|iogurts?|yogures?|envasos?|pots?|paquets?|bosses?)";
 function parseSize(str) {
-  const t = " " + String(str || "").toLowerCase().replace(/(\d),(\d)/g, "$1.$2").replace(/[×*]/g, "x").replace(/(\d)\s*x\s*(\d)/g, "$1 x $2") + " ";
+  const t = " " + String(str || "").toLowerCase().replace(/ℓ/g, "l").replace(/℮/g, " ").replace(/centilit\w*/g, "cl").replace(/mil·?lilit\w*|mililit\w*/g, "ml").replace(/quilo(gram)?s?\b|kilos?\b/g, "kg").replace(/(\d),(\d)/g, "$1.$2").replace(/[×*]/g, "x").replace(/(\d)\s*x\s*(\d)/g, "$1 x $2") + " ";
   const M = "(\\d+(?:\\.\\d+)?)\\s*(kg|kgs|grs?|g|mg|l|lt|ltr|litres?|litros?|cl|ml)(?![a-zà-ú])";
   const conv = (q, u) => { u = u.replace(/s$/, ""); if (/^gr?$/.test(u)) return { q: q / 1000, u: "kg", eu: "g", eq: q }; if (u === "mg") return { q: q / 1e6, u: "kg", eu: "mg", eq: q }; if (u === "kg") return { q, u: "kg", eu: "kg", eq: q }; if (u === "ml") return { q: q / 1000, u: "l", eu: "ml", eq: q }; if (u === "cl") return { q: q / 100, u: "l", eu: "cl", eq: q }; return { q, u: "l", eu: "l", eq: q }; };
   const pack = (n, m) => { const z = conv(+m[1], m[2]); return n > 0 && z.q > 0 ? { q: n * z.q, u: z.u, n, each: z.eq + " " + z.eu } : null; };
@@ -2398,7 +2398,7 @@ async function readProduct(files) {
   for (const file of files) {
     let blob = file;
     try {
-      const bmp = await createImageBitmap(file); const sc = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+      const bmp = await createImageBitmap(file); const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
       const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
       cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
       blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || file;
@@ -2413,6 +2413,7 @@ async function readProduct(files) {
     "3) match: si a la llista de casa ja hi ha aquest mateix producte (o un d'equivalent), el seu número; si no, null. Sigues estricte amb el tipus: només és el mateix si es fa servir igual (p. ex. cafè soluble ≠ cafè molt/en pols ≠ càpsules; llet sencera ≠ semidesnatada; descafeïnat ≠ normal). Si el tipus no coincideix, null.\n" +
     "4) brand: la marca que es veu a l'envàs, també si és marca blanca (p. ex. «Hacendado», «Deliplus», «Milbona»). Si és d'un súper però no hi veus el nom de la marca, posa-hi la marca blanca habitual d'aquell súper (Mercadona → Hacendado). Només \"\" si no hi ha cap pista.\n" +
     "5) size: el tipus d'envàs, les UNITATS si el paquet en porta més d'una, i la mida, en minúscules i SENSE «de» (p. ex. «pot 200 g», «paquet 500 g», «brik 1 l», «bossa 1 kg»; amb unitats: «pack 6 × 1,5 l», «pack 4 × 125 g», «caixa 10 u», «paquet 12 rotllos», «pack 3 u»). Si a l'envàs hi diu quantes unitats porta (p. ex. «6 x 1,5 L», «4 iogurts», «12 rotllos», «30 càpsules»), inclou-ho sempre. Si hi surten MIDES o dimensions (p. ex. bosses «55 x 60 cm», paper «20 m», film «30 cm × 50 m», piles «AA», talla «M»), afegeix-les després d'un « · » (p. ex. «rotllo 15 u · 30 l · 55×60 cm», «pack 4 · AA»). Si no es veu res, \"\".\n" +
+    "5b) En begudes (vi, cava, cervesa, oli, refrescos) el volum sol ser petit a la part de baix de l'etiqueta, al costat del símbol ℮ (p. ex. «75 cl ℮», «750 ml», «0,75 L», «1,5 L»): busca'l bé. No el confonguis amb el grau d'alcohol («13,5 % vol»). Una ampolla de vi és «ampolla 75 cl».\n" +
     "6) store: si és una marca pròpia d'un supermercat (p. ex. Hacendado, Deliplus, Bosque Verde → Mercadona; Milbona, Cien → Lidl; Milsani, Choceur → Aldi; Bonpreu/Esclat; Consum; Dia; Carrefour; Eroski; Caprabo; Condis), el nom del supermercat; si és una marca normal, \"\".\n\nLlista de casa:\n" + names +
     '\n\nRespon NOMÉS amb JSON: {"name":"...","cat":"...","match":12,"brand":"...","size":"...","store":"..."}. Si no hi veus cap producte, {"name":"","cat":"","match":null,"brand":"","size":"","store":""}.';
   try {
@@ -2423,6 +2424,12 @@ async function readProduct(files) {
     const st = norm((r && r.store) || "");
     const shop = st ? Object.keys(state.shops).find((k) => norm(state.shops[k]).includes(st) || st.includes(norm(state.shops[k]))) || "" : "";
     state.photo = { id: it ? it.id : "", name, cat: cats.includes(r && r.cat) ? r.cat : (it ? it.cat : "Altres"), store: (r && r.store) || "", brand: (r && r.brand) || "", size: String((r && r.size) || "").trim(), shop, useShop: !!shop };
+    /* 10/12 (Albert): si el model ràpid no troba la mida (p. ex. «75 cl» petit a l'etiqueta d'un vi), es torna a mirar amb el model bo */
+    if (!parseSize(state.photo.size)) {
+      bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, state.photo.name || (it && it.name) || "Producte")), el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "Buscant la mida a l'etiqueta…"));
+      try { const r2 = await sampleFn.json("Busca a l'etiqueta d'aquest producte la MIDA: volum, pes net o nombre d'unitats. En begudes (vi, cava, cervesa, oli, refrescos) el volum sol ser petit a la part de baix de l'etiqueta, al costat del símbol ℮ (p. ex. «75 cl ℮», «750 ml», «0,75 L», «1,5 L»): busca'l bé. No el confonguis amb el grau d'alcohol («13,5 % vol»). Si el paquet porta diverses unitats iguals, «N × mida d'una unitat». Respon NOMÉS amb JSON amb l'envàs i la mida en minúscules, p. ex. {\"size\":\"ampolla 75 cl\"}, o {\"size\":\"\"} si no hi és.", { images: blobs, modelTier: "default" });
+        const v = r2 && typeof r2.size === "string" ? r2.size.trim() : ""; if (parseSize(v)) state.photo.size = v; } catch (er2) {}
+    }
     state.photo.lvl = state.photo.brand ? 3 : state.photo.size ? 2 : 1;
     renderPhoto();
   } catch (er) {
