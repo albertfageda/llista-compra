@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2221",
+   "at": "2026-12-10T21:21+00:00",
+   "desc": "Tiquets: recorda les línies ja revisades. Si surt el mateix text (mateix súper), reaprofita el producte i la mida (Mida ✓) i no torna a demanar la foto."
+  },
+  {
    "id": "20261210-2216",
    "at": "2026-12-10T21:16+00:00",
    "desc": "☰ «Quant a» al final del menú: versió carregada i data, si és proves o la real, qui hi ha connectat i les últimes novetats."

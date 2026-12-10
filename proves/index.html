@@ -2164,6 +2164,7 @@ async function readTicket(file, opts) {
     const sv = (k) => r && typeof r[k] === "string" ? r[k].trim() : "";
     state.ticket = { shop, shopName: (r && r.shop) || "", town: sv("town"), address: sv("address"), date: /^\d{4}-\d{2}-\d{2}$/.test(sv("date")) ? sv("date") : "", time: /^\d{1,2}:\d{2}$/.test(sv("time")) ? sv("time") : "", ticketNo: sv("ticketNo"), pay: ["targeta", "efectiu", "mòbil"].includes(sv("pay")) ? sv("pay") : "", discount: r && typeof r.discount === "number" && r.discount > 0 ? Math.round(r.discount * 100) / 100 : null, vat: r && typeof r.vat === "number" && r.vat > 0 ? Math.round(r.vat * 100) / 100 : null, units: r && Number.isInteger(r.units) && r.units > 0 ? r.units : null, total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres", size: typeof l.size === "string" ? l.size.trim() : "", kg: typeof l.kg === "number" && l.kg > 0 ? l.kg : null, perKg: typeof l.perKg === "number" && l.perKg > 0 ? l.perKg : null })).map(fixWeighed).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
     if (freeT) state.ticket.free = true;
+    rememberLines(state.ticket);
     if (opts.trip) { const pv = opts.prev; Object.assign(state.ticket, { trip: opts.trip, hasImg: opts.saved ? true : !!(pv && pv.hasImg), origShop: pv ? pv.origShop : "", origIds: pv ? pv.origIds : [] });
       /* les mides escrites abans es mantenen si la IA no en troba */
       if (pv) for (const l of state.ticket.lines) if (l.id && !l.size) { const o = pv.lines.find((x) => x.id === l.id && x.size); if (o) l.size = o.size; } }
@@ -2178,7 +2179,7 @@ function renderTicket() {
   pnl.hidden = false; pnl.replaceChildren();
   const sel = el("select", { "aria-label": "Botiga" }, el("option", { value: "" }, "Tria la botiga…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === t.shop) o.selected = true; return o; }),
     t.shopName && !Object.keys(state.shops).some((k) => norm(state.shops[k]) === norm(t.shopName)) ? (() => { const o = el("option", { value: "__new" }, "＋ " + cap(t.shopName.trim()) + " (súper nou)"); if (t.shop === "__new") o.selected = true; return o; })() : null);
-  sel.onchange = () => { t.shop = sel.value; renderTicket(); };
+  sel.onchange = () => { t.shop = sel.value; rememberLines(t); renderTicket(); };
   const matched = t.lines.filter((l) => l.id).length;
   /* 30/11 (Albert): el total és el TOTAL imprès al tiquet (no la suma calculada), i es pot corregir abans de desar */
   if (t.total == null) t.total = Math.round(t.lines.reduce((x, l) => x + (l.line || l.eur * (l.qty || 1)), 0) * 100) / 100;
@@ -2227,7 +2228,8 @@ function renderTicket() {
       out = el("span", { class: "tper" });
       si.oninput = () => { l.size = si.value.trim(); upd(); };
       const cam = camBtn("tcam", "Foto a l'envàs de " + l.text, () => { l.shots = []; state.sizeLine = l; $("sizeFile").click(); }); if (l.reading) cam.disabled = true;
-      sz = el("div", { class: "tsize" }, el("span", { class: "tsl" }, "Mida"), si, cam, out);
+      sz = el("div", { class: "tsize" }, el("span", { class: "tsl" }, l.remembered ? "Mida ✓" : "Mida"), si, cam, out);
+      if (l.remembered) sz.title = "Mida recordada d'un tiquet anterior";
       upd(); if (!perUnit(l.eur, l.size)) sz.querySelector(".tsl").textContent = "Falta la mida";
       if (l.reading) shots = el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), (l.shots && l.shots.length > 1 ? "Llegint les 2 fotos…" : "Llegint la foto…") + " Busco la mida i les unitats.");
       else if (l.shots && l.shots.length === 1) shots = el("div", { class: "tshots" }, el("span", { class: "vhint" }, "📷 1 foto feta. Si la mida o les unitats són a una altra cara, fes-ne una altra."),
@@ -2443,6 +2445,27 @@ function renderAbout(w) {
     el("p", { class: "vhint" }, "L'app s'actualitza sola quan la tanques i la tornes a obrir.")));
   const idx = vs.findIndex((v) => v.id === id); const news = (idx >= 0 ? vs.slice(idx + 1) : vs).slice(0, 6);
   if (news.length) w.append(el("section", { class: "mcard" }, el("h3", {}, "Novetats anteriors"), ...news.map((v) => el("p", { class: "vhint" }, el("b", {}, fmtId(v.id) + ": "), v.desc))));
+}
+/* 10/12 (Albert): el que ja s'ha revisat d'un tiquet es recorda. Si una línia té el mateix text que en un tiquet anterior
+   (del mateix súper, o de qualsevol si no n'hi ha), es reaprofiten el producte i la mida i no es torna a demanar la foto. */
+function lineKey(txt) { return norm(String(txt || "")).replace(/[^a-z0-9]+/g, " ").trim(); }
+function lineMemory() {
+  const mem = {};
+  const put = (shop, txt, id, size) => { const k = lineKey(txt); if (!k || !id) return; for (const key of [shop + "|" + k, "*|" + k]) { const m = mem[key] = mem[key] || {}; if (!m.id) m.id = id; if (!m.size && size && parseSize(size)) m.size = size; } };
+  for (const t of [...(state.trips || [])].sort((a, b) => (b.at || "").localeCompare(a.at || ""))) for (const l of t.tlines || []) if (l.id && state.items.some((x) => x.id === l.id)) put(t.ticketShop || t.shop || "", l.text, l.id, l.size);
+  for (const k of Object.keys(state.prices || {})) for (const [id, p] of Object.entries(state.prices[k] || {})) if (p && p.v) put(k, p.v, id, p.size);
+  return mem;
+}
+function rememberLines(t) {
+  const mem = lineMemory();
+  for (const l of t.lines) {
+    const k = lineKey(l.text); if (!k) continue;
+    const m = mem[(t.shop || "") + "|" + k] || mem["*|" + k];
+    if (m && !l.id && m.id) { l.id = m.id; l.create = false; }
+    if (m && l.id === m.id && m.size && !parseSize(l.size)) { l.size = m.size; l.remembered = true; }
+    /* preus antics sense text: si el producte, el súper i el preu coincideixen, la mida desada val */
+    if (l.id && !parseSize(l.size) && t.shop && state.prices[t.shop] && state.prices[t.shop][l.id]) { const o = state.prices[t.shop][l.id]; if (o.size && parseSize(o.size) && (!o.v || lineKey(o.v) === k) && Math.abs((o.eur || 0) - l.eur) < 0.01) { l.size = o.size; l.remembered = true; } }
+  }
 }
 function startFreeTicket() {
   state.menu = null; renderMenu(); state.lastTrip = null; state.redoTrip = null; state.ticket = null;
