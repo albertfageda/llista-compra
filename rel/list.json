@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2259",
+   "at": "2026-12-10T21:59+00:00",
+   "desc": "Eliminar un tiquet no toca productes ni fotos; si hi ha un tiquet igual, els preus es mantenen amb la mida que s'havia posat, i les mides revisades es continuen recordant."
+  },
+  {
    "id": "20261210-2257",
    "at": "2026-12-10T21:57+00:00",
    "desc": "Tiquets: «🗑 Elimina el tiquet» a l'Historial (amb confirmació; treu els preus que venien d'ell i recupera els d'un altre tiquet) i avís de tiquet repetit (mateix súper i data, i mateixa hora, total o número)."

@@ -2470,7 +2470,8 @@ function lineKey(txt) { return norm(String(txt || "")).replace(/[^a-z0-9]+/g, " 
 function lineMemory() {
   const mem = {};
   const put = (shop, txt, id, size) => { const k = lineKey(txt); if (!k || !id) return; for (const key of [shop + "|" + k, "*|" + k]) { const m = mem[key] = mem[key] || {}; if (!m.id) m.id = id; if (!m.size && size && parseSize(size)) m.size = size; } };
-  for (const t of [...(state.trips || [])].sort((a, b) => (b.at || "").localeCompare(a.at || ""))) for (const l of t.tlines || []) if (l.id && state.items.some((x) => x.id === l.id)) put(t.ticketShop || t.shop || "", l.text, l.id, l.size);
+  /* també els tiquets eliminats: les mides i productes que s'hi van revisar es continuen recordant */
+  for (const t of [...(state.tripsAll || state.trips || [])].sort((a, b) => (b.at || "").localeCompare(a.at || ""))) for (const l of t.tlines || []) if (l.id && state.items.some((x) => x.id === l.id)) put(t.ticketShop || t.shop || "", l.text, l.id, l.size);
   for (const k of Object.keys(state.prices || {})) for (const [id, p] of Object.entries(state.prices[k] || {})) if (p && p.v) put(k, p.v, id, p.size);
   return mem;
 }
@@ -2557,8 +2558,8 @@ async function deleteTrip(id) {
   for (const k of Object.keys(state.prices || {})) {
     const p = Object.assign({}, state.prices[k]); let ch = false;
     for (const iid of Object.keys(p)) if (p[iid] && p[iid].trip === id) {
-      delete p[iid]; ch = true;
-      for (const o of rest) { if ((o.ticketShop || o.shop) !== k) continue; const l = (o.tlines || []).find((x) => x.id === iid && x.eur > 0); if (l) { const pu = perUnit(l.eur, l.size); p[iid] = Object.assign({ eur: l.eur, at: o.ticketDate || o.at.slice(0, 10), trip: o.id }, l.text ? { v: l.text } : {}, l.size ? { size: l.size } : {}, pu ? { per: pu.v, perU: pu.u } : {}); break; } }
+      const gone = p[iid]; delete p[iid]; ch = true;
+      for (const o of rest) { if ((o.ticketShop || o.shop) !== k) continue; const l = (o.tlines || []).find((x) => x.id === iid && x.eur > 0); if (l) { const sz = l.size || (gone.size && (!gone.v || lineKey(gone.v) === lineKey(l.text)) ? gone.size : ""); const pu = perUnit(l.eur, sz); p[iid] = Object.assign({ eur: l.eur, at: o.ticketDate || o.at.slice(0, 10), trip: o.id }, l.text ? { v: l.text } : {}, sz ? { size: sz } : {}, pu ? { per: pu.v, perU: pu.u } : {}); break; } }
     }
     if (ch) { state.prices[k] = p; jobs.push(db.collection("prices").doc(k).set({ p })); }
   }
@@ -3485,7 +3486,7 @@ render();
   db.doc("config/main").onSnapshot((s) => { const d = s.data(); state.cfg = d || {}; relCheck(d); state.cats = (d && Array.isArray(d.categories)) ? d.categories : []; state.shops = (d && d.shops && typeof d.shops === "object") ? d.shops : {}; state.routes = (d && d.routes && typeof d.routes === "object") ? d.routes : {}; render(); }, () => {});
   db.collection("prices").onSnapshot((snap) => { const P = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.p && typeof v.p === "object") P[d.id] = v.p; } state.prices = P; render(); }, () => {});
   db.collection("priceLog").onSnapshot((snap) => { state.plog = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); }, () => {});
-  db.collection("trips").onSnapshot((snap) => { state.trips = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at && !t.deleted).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
+  db.collection("trips").onSnapshot((snap) => { state.tripsAll = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at); state.trips = state.tripsAll.filter((t) => !t.deleted).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
   db.collection("routes").onSnapshot((snap) => { const L = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.pos && typeof v.pos === "object") L[d.id] = v.pos; } state.learn = L; render(); }, () => {});
   db.collection("items").onSnapshot((snap) => {
     state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
