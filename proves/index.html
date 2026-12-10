@@ -2301,11 +2301,48 @@ function findFreeTrip(t) {
 }
 /* 10/12 (Albert): afegir el preu d'un producte sense tiquet (p. ex. vist a la prestatgeria). Va a prices/{súper} marcat com a manual;
    serveix per comparar preus però no és cap compra: no surt a l'Historial ni a les estadístiques de compres. */
+/* 10/12 (Albert): «Afegeix un preu» funciona com «Afegeix un tiquet»: foto (etiqueta de la prestatgeria, del producte...) que llegeix la IA, o a mà */
 function startManualPrice(id) {
+  if (!sampleFn) { openPriceForm(id); return; }
+  state.menu = null; renderMenu(); state.ticket = null; state.mprice = null;
+  const pnl = $("tpanel"); pnl.hidden = false; window.scrollTo({ top: 0 });
+  const pick = (cap) => { const f = el("input", { type: "file", accept: "image/*", hidden: "" }); if (cap) f.setAttribute("capture", "environment"); f.onchange = () => { const x = f.files && f.files[0]; f.remove(); if (x) readPriceLabel(x, id); }; document.body.append(f); f.click(); };
+  pnl.replaceChildren(el("h4", {}, "Afegeix un preu"), el("p", { class: "vhint" }, "Fes una foto a l'etiqueta del preu de la prestatgeria (o a l'etiqueta del producte) i la IA n'omplirà el producte, el preu i la mida. Després ho revises. No compta com a compra."),
+    el("div", { class: "vbtns" },
+      el("button", { class: "btn primary", onclick: () => pick(true) }, "📷 Fes la foto"),
+      el("button", { class: "btn", onclick: () => pick(false) }, "🖼 Tria'n una de la galeria"),
+      el("button", { class: "btn", onclick: () => openPriceForm(id) }, "✍ Escriu-lo a mà"),
+      el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "Cancel·la")));
+}
+async function readPriceLabel(file, id) {
+  const pnl = $("tpanel"); pnl.hidden = false; pnl.replaceChildren(el("h4", {}, el("span", { class: "spin", "aria-hidden": "true" }), "Llegint la foto…"), el("p", { class: "vhint" }, "La IA està buscant el producte, el preu i la mida."));
+  let blob = file, img = null;
+  try { const bmp = await createImageBitmap(file); const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || file;
+    /* la foto es desa (reduïda) com a font de veritat, igual que els tiquets */
+    const s2 = Math.min(1, 1200 / Math.max(bmp.width, bmp.height)); const c2 = document.createElement("canvas"); c2.width = Math.round(bmp.width * s2); c2.height = Math.round(bmp.height * s2); c2.getContext("2d").drawImage(bmp, 0, 0, c2.width, c2.height);
+    for (const qq of [0.75, 0.6, 0.45, 0.3]) { const u = c2.toDataURL("image/jpeg", qq); if (u.length < 700000) { img = u; break; } } } catch (e) {}
+  const names = state.items.map((it, i) => i + ": " + it.name + (it.note ? " (" + it.note + ")" : "")).join("\n");
+  const prompt = "A la foto hi ha l'etiqueta del preu d'un producte en una prestatgeria de supermercat (o l'etiqueta del producte amb el preu, o una oferta). Llegeix-la:\n" +
+    "1) name: el nom genèric del producte en català, sense marca ni mida (p. ex. «Llet semidesnatada»). 2) match: el número del producte equivalent d'aquesta llista de casa, o null.\n" +
+    "3) eur: el PREU de venda del producte (número, en euros). Si hi ha preu d'oferta i preu normal, dona el que es paga ara i posa l'altre a «was». No confonguis el preu amb el preu per kg/litre.\n" +
+    "4) size: la mida (p. ex. «1 l», «500 g», «6 × 1,5 l», «ampolla 75 cl»). 5) unitPrice: el preu per kg/l/u imprès si hi és (p. ex. «1,30 €/l»), si no \"\".\n" +
+    "6) shop: el supermercat si es veu (logotip, colors de l'etiqueta: Mercadona, Bonpreu, Esclat, Lidl, Aldi, Consum, Caprabo...), si no \"\". 7) brand: la marca si es veu.\n\nLlista de casa:\n" + names +
+    '\n\nRespon NOMÉS amb JSON: {"name":"...","match":12,"eur":1.95,"was":null,"size":"1 l","unitPrice":"1,95 €/l","shop":"","brand":""}';
+  try {
+    const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
+    const it = r && Number.isInteger(r.match) && state.items[r.match] ? state.items[r.match] : (r && r.name ? state.items.find((x) => norm(x.name) === norm(r.name)) : null);
+    const sn = norm((r && r.shop) || ""); const shop = sn ? Object.keys(state.shops).find((k) => norm(state.shops[k]).includes(sn) || sn.includes(norm(state.shops[k]))) || "" : "";
+    openPriceForm(id || (it && it.id) || "", { eur: r && typeof r.eur === "number" && r.eur > 0 ? String(r.eur).replace(".", ",") : "", size: r && typeof r.size === "string" ? r.size.trim() : "", shop, shopName: !shop && r && r.shop ? String(r.shop).trim() : "", newName: !it && r && r.name ? cap(String(r.name).trim()) : "", was: r && typeof r.was === "number" ? r.was : null, unitPrice: r && typeof r.unitPrice === "string" ? r.unitPrice : "", img, fromPhoto: true });
+  } catch (e) {
+    pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir la foto"), el("p", { class: "vhint" }, "Prova amb una foto més nítida o escriu el preu a mà."), el("div", { class: "vbtns" }, el("button", { class: "btn primary", onclick: () => startManualPrice(id) }, "Torna-hi"), el("button", { class: "btn", onclick: () => openPriceForm(id) }, "✍ Escriu-lo a mà")));
+  }
+}
+function openPriceForm(id, pre) {
   state.menu = null; renderMenu(); state.ticket = null;
   const it0 = id && state.items.find((x) => x.id === id);
   const M = state.mprice = { id: id || "", shop: (it0 && Array.isArray(it0.shops) && it0.shops[0]) || state.shop || "", eur: "", size: "", date: dayOf(new Date().toISOString()) };
   if (it0 && it0.note) { const seg = it0.note.split("·").map((x) => x.trim()).filter((x) => parseSize(x)); if (seg.length) M.size = seg.join(" · "); }
+  if (pre) { Object.assign(M, Object.fromEntries(Object.entries(pre).filter(([k, v]) => v != null && v !== "" || k === "img"))); if (!pre.shop && pre.shopName) { M.addShop = true; M.shop = ""; } }
   renderManualPrice(); window.scrollTo({ top: 0 });
 }
 function renderManualPrice() {
@@ -2313,11 +2350,12 @@ function renderManualPrice() {
   pnl.hidden = false;
   const sorted = [...state.items].sort((a, b) => a.name.localeCompare(b.name, "ca"));
   const pr = el("select", { "aria-label": "Producte" }, el("option", { value: "" }, "Tria el producte…"), ...sorted.map((it) => { const o = el("option", { value: it.id }, it.name + (it.note ? " · " + it.note : "")); if (it.id === M.id) o.selected = true; return o; }));
+  if (M.newName && !M.id) pr.append((() => { const o = el("option", { value: "__new" }, "＋ " + M.newName + " (producte nou)"); o.selected = true; return o; })());
   pr.onchange = () => { M.id = pr.value; const it = state.items.find((x) => x.id === M.id); if (it && !M.size && it.note) { const seg = it.note.split("·").map((x) => x.trim()).filter((x) => parseSize(x)); if (seg.length) M.size = seg.join(" · "); } renderManualPrice(); };
   const sh = el("select", { "aria-label": "Súper" }, el("option", { value: "" }, "Tria el súper…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === M.shop) o.selected = true; return o; }));
-  sh.append(el("option", { value: "__add" }, "＋ Un altre súper…"));
+  sh.append((() => { const o = el("option", { value: "__add" }, "＋ Un altre súper…"); if (M.addShop) o.selected = true; return o; })());
   sh.onchange = () => { if (sh.value === "__add") { M.addShop = true; M.shop = ""; } else { M.shop = sh.value; M.addShop = false; } renderManualPrice(); };
-  const ns = M.addShop ? el("input", { type: "text", class: "ttot ttown", placeholder: "Nom del súper", "aria-label": "Nom del súper nou" }) : null;
+  const ns = M.addShop ? el("input", { type: "text", class: "ttot ttown", placeholder: "Nom del súper", value: M.shopName || "", "aria-label": "Nom del súper nou", oninput: (e) => { M.shopName = e.target.value; } }) : null;
   const nsRow = ns ? el("div", { class: "vhint catrow" }, ns, el("button", { type: "button", class: "btn primary", onclick: () => { const k = addShopNamed(ns.value); if (k) { M.shop = k; M.addShop = false; renderManualPrice(); } } }, "Afegeix")) : null;
   const ev = el("input", { type: "text", inputmode: "decimal", class: "ttot", value: M.eur, placeholder: "0,00", "aria-label": "Preu en euros" });
   const sz = el("input", { type: "text", class: "ttot ttown", value: M.size, placeholder: "p. ex. 1 l, 500 g, 6 × 1,5 l", "aria-label": "Mida" });
@@ -2329,6 +2367,7 @@ function renderManualPrice() {
   upd();
   pnl.replaceChildren(el("h4", {}, "Afegeix un preu"),
     el("p", { class: "vhint" }, "Per apuntar un preu que has vist (a la prestatgeria, a la web…) sense tiquet. Serveix per comparar súpers, però no compta com a compra."),
+    M.fromPhoto ? el("p", { class: "vhint tfix" }, "✓ Llegit de la foto. Revisa-ho abans de desar." + (M.was ? " Preu abans de l'oferta: " + eur(M.was) + "." : "") + (M.unitPrice ? " A l'etiqueta: " + M.unitPrice + "." : "")) : null,
     el("label", { class: "vhint catrow" }, "Producte: ", pr), el("label", { class: "vhint catrow" }, "Súper: ", sh), nsRow, !M.shop && !M.addShop ? el("p", { class: "vhint tmiss" }, "Cal triar a quin súper l'has vist o comprat.") : null,
     el("label", { class: "vhint catrow" }, "Preu (€): ", ev), el("label", { class: "vhint catrow" }, "Mida: ", sz), out,
     el("label", { class: "vhint catrow" }, "Data: ", dt),
@@ -2337,11 +2376,15 @@ function renderManualPrice() {
 }
 async function saveManualPrice() {
   const M = state.mprice; const v = Math.round(parseFloat(String(M.eur).replace(",", ".")) * 100) / 100;
-  if (!M.id) { showNote("Tria el producte."); return; } if (!M.shop) { showNote("Tria el súper."); return; } if (!(v > 0)) { showNote("Escriu el preu."); return; }
+  if (!M.shop && M.addShop && (M.shopName || "").trim()) { const k = addShopNamed(M.shopName); if (k) { M.shop = k; M.addShop = false; } }
+  if (!M.shop) { showNote("Tria el súper."); return; }
+  if (M.id === "__new" && M.newName) { try { const ref = await db.collection("items").add({ name: M.newName, cat: "Altres", needed: false, bought: false, order: 999, shops: [M.shop] }); M.id = ref.id; } catch (e) { showNote("No s'ha pogut crear el producte."); return; } }
+  if (!M.id || M.id === "__new") { showNote("Tria el producte."); return; } if (!M.shop) { showNote("Tria el súper."); return; } if (!(v > 0)) { showNote("Escriu el preu."); return; }
   const p = Object.assign({}, state.prices[M.shop] || {}), old = p[M.id];
   if (old && (old.at || "") > M.date) { showNote("Ja hi ha un preu més nou (" + old.at.split("-").reverse().join("/") + "). No el substitueixo."); return; }
   const pu = perUnit(v, M.size);
-  p[M.id] = Object.assign({ eur: v, at: M.date, manual: true }, M.size ? { size: M.size } : {}, pu ? { per: pu.v, perU: pu.u } : {});
+  let photo = null; if (M.img) { try { const ref = await db.collection("pricePhotos").add({ img: M.img, at: new Date().toISOString(), shop: M.shop, item: M.id, eur: v, size: M.size || "" }); photo = ref && ref.id; } catch (e) {} }
+  p[M.id] = Object.assign({ eur: v, at: M.date, manual: true }, photo ? { photo } : {}, M.size ? { size: M.size } : {}, pu ? { per: pu.v, perU: pu.u } : {});
   state.prices[M.shop] = p; state.mprice = null;
   const pnl = $("tpanel"); pnl.replaceChildren(el("h4", {}, "Preu desat"), el("p", { class: "vhint" }, itemName(M.id) + " a " + shopName(M.shop) + ": " + eur(v) + (pu ? " (" + fmtPer(pu) + ")" : "") + "."),
     el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => startManualPrice() }, "Afegeix-ne un altre"), el("button", { class: "btn primary", onclick: () => { pnl.hidden = true; } }, "D'acord")));

@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2117",
+   "at": "2026-12-10T20:17+00:00",
+   "desc": "«Afegeix un preu» com «Afegeix un tiquet»: foto de l'etiqueta del preu (o galeria) que llegeix la IA (producte, preu, mida, súper, oferta) o a mà; la foto es desa."
+  },
+  {
    "id": "20261210-2114",
    "at": "2026-12-10T20:14+00:00",
    "desc": "☰ «Afegeix un preu»: apuntar el preu d'un producte sense tiquet, amb súper obligatori (es pot afegir un súper nou), mida i €/kg-l-u. Serveix per comparar, no compta com a compra."
