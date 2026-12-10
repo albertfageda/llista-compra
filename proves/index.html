@@ -825,6 +825,11 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .camb svg { width: 20px; height: 20px; }
 .camb[disabled] { opacity: .4; }
 .smadd .smcam { flex: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.1rem; }
+.pblock { display: grid; gap: 4px; margin-top: 6px; }
+.prow { display: grid; grid-template-columns: 1fr auto auto; column-gap: 8px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.prow.best { border-color: var(--accent); }
+.prow .pk { font-weight: 600; } .prow .ppu { color: var(--accent); font: 600 .85rem var(--font-body); }
+.prow .pv { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ttot.tdate { width: 10em; } .ttot.ttime { width: 6.5em; }
 .tadd { margin: 8px 0 0; }
@@ -2091,7 +2096,7 @@ function mixBox(list) {
   const both = list.filter((it) => shops.filter((k) => state.prices[k][it.id]).length >= 2);
   if (both.length < 2) return el("p", { class: "vhint" }, "Preu estimat amb els tiquets que has fotografiat.");
   const pick = {}; let best = 0;
-  for (const it of both) { const k = shops.filter((k) => state.prices[k][it.id]).sort((a, b) => state.prices[a][it.id].eur - state.prices[b][it.id].eur)[0]; best += state.prices[k][it.id].eur; (pick[k] = pick[k] || []).push(it.name); }
+  for (const it of both) { const k = shops.filter((k) => state.prices[k][it.id]).sort((a, b) => state.prices[a][it.id].eur - state.prices[b][it.id].eur)[0]; best += state.prices[k][it.id].eur; (pick[k] = pick[k] || []).push(it.name + (state.prices[k][it.id].v ? " (" + state.prices[k][it.id].v + ")" : "")); }
   const singles = shops.map((k) => ({ k, sum: both.reduce((t, it) => t + (state.prices[k][it.id] ? state.prices[k][it.id].eur : Infinity), 0) })).filter((x) => isFinite(x.sum)).sort((a, b) => a.sum - b.sum);
   const lines = [el("p", { class: "vhint" }, "Comparant " + both.length + " productes amb preu a més d'una botiga:")];
   for (const x of singles) lines.push(el("p", { class: "vhint" }, "Tot a " + (state.shops[x.k] || x.k) + ": " + eur(x.sum)));
@@ -2346,7 +2351,7 @@ async function readPriceLabel(file, id) {
     const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
     const it = r && Number.isInteger(r.match) && state.items[r.match] ? state.items[r.match] : (r && r.name ? state.items.find((x) => norm(x.name) === norm(r.name)) : null);
     const sn = norm((r && r.shop) || ""); const shop = sn ? Object.keys(state.shops).find((k) => norm(state.shops[k]).includes(sn) || sn.includes(norm(state.shops[k]))) || "" : "";
-    openPriceForm(id || (it && it.id) || "", { eur: r && typeof r.eur === "number" && r.eur > 0 ? String(r.eur).replace(".", ",") : "", size: r && typeof r.size === "string" ? r.size.trim() : "", shop, shopName: !shop && r && r.shop ? String(r.shop).trim() : "", newName: !it && r && r.name ? cap(String(r.name).trim()) : "", was: r && typeof r.was === "number" ? r.was : null, unitPrice: r && typeof r.unitPrice === "string" ? r.unitPrice : "", img, fromPhoto: true });
+    openPriceForm(id || (it && it.id) || "", { eur: r && typeof r.eur === "number" && r.eur > 0 ? String(r.eur).replace(".", ",") : "", size: r && typeof r.size === "string" ? r.size.trim() : "", shop, shopName: !shop && r && r.shop ? String(r.shop).trim() : "", brand: r && typeof r.brand === "string" ? r.brand.trim() : "", newName: !it && r && r.name ? cap(String(r.name).trim()) : "", was: r && typeof r.was === "number" ? r.was : null, unitPrice: r && typeof r.unitPrice === "string" ? r.unitPrice : "", img, fromPhoto: true });
   } catch (e) {
     pnl.replaceChildren(el("h4", {}, "No s'ha pogut llegir la foto"), el("p", { class: "vhint" }, "Prova amb una foto més nítida o escriu el preu a mà."), el("div", { class: "vbtns" }, el("button", { class: "btn primary", onclick: () => startManualPrice(id) }, "Torna-hi"), el("button", { class: "btn", onclick: () => openPriceForm(id) }, "✍ Escriu-lo a mà")));
   }
@@ -2398,12 +2403,27 @@ async function saveManualPrice() {
   if (old && (old.at || "") > M.date) { showNote("Ja hi ha un preu més nou (" + old.at.split("-").reverse().join("/") + "). No el substitueixo."); return; }
   const pu = perUnit(v, M.size);
   let photo = null; if (M.img) { try { const ref = await db.collection("pricePhotos").add({ img: M.img, at: new Date().toISOString(), shop: M.shop, item: M.id, eur: v, size: M.size || "" }); photo = ref && ref.id; } catch (e) {} }
-  p[M.id] = Object.assign({ eur: v, at: M.date, manual: true }, photo ? { photo } : {}, M.size ? { size: M.size } : {}, pu ? { per: pu.v, perU: pu.u } : {});
+  const vv = [M.brand, M.size].filter(Boolean).join(" · ");
+  p[M.id] = Object.assign({ eur: v, at: M.date, manual: true }, photo ? { photo } : {}, vv ? { v: vv } : {}, M.size ? { size: M.size } : {}, pu ? { per: pu.v, perU: pu.u } : {});
   state.prices[M.shop] = p; state.mprice = null;
   const pnl = $("tpanel"); pnl.replaceChildren(el("h4", {}, "Preu desat"), el("p", { class: "vhint" }, itemName(M.id) + " a " + shopName(M.shop) + ": " + eur(v) + (pu ? " (" + fmtPer(pu) + ")" : "") + "."),
     el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => startManualPrice() }, "Afegeix-ne un altre"), el("button", { class: "btn primary", onclick: () => { pnl.hidden = true; } }, "D'acord")));
   try { await db.collection("prices").doc(M.shop).set({ p }); } catch (e) { showNote("No s'ha pogut desar el preu."); }
   render();
+}
+/* 10/12 (Albert): a la llista el producte és genèric («Vi negre»), però cada preu guarda la variant concreta comprada
+   (text del tiquet o marca · mida) perquè la comparació entre súpers no enganyi */
+function priceRows(id) {
+  return Object.keys(state.prices || {}).map((k) => ({ k, p: (state.prices[k] || {})[id] })).filter((x) => x.p && x.p.eur > 0)
+    .map((x) => { const pu = perUnit(x.p.eur, x.p.size); return Object.assign(x, { pu }); })
+    .sort((a, b) => (a.pu && b.pu && a.pu.u === b.pu.u ? a.pu.v - b.pu.v : a.p.eur - b.p.eur));
+}
+function priceBlock(id) {
+  const rows = priceRows(id); if (!rows.length) return null;
+  return el("div", { class: "pblock" }, el("label", { class: "lpl" }, "Preus per súper (el més barat, primer)"),
+    ...rows.map((x, i) => el("div", { class: "prow" + (i === 0 && rows.length > 1 ? " best" : "") },
+      el("span", { class: "pk" }, shopName(x.k)), el("b", {}, eur(x.p.eur)), x.pu ? el("span", { class: "ppu" }, fmtPer(x.pu)) : null,
+      el("span", { class: "pv" }, [x.p.v || x.p.size || "", x.p.at ? x.p.at.split("-").reverse().slice(0, 2).join("/") : "", x.p.manual ? "a mà" : ""].filter(Boolean).join(" · ")))));
 }
 function startFreeTicket() {
   state.menu = null; renderMenu(); state.lastTrip = null; state.redoTrip = null; state.ticket = null;
@@ -2453,7 +2473,7 @@ async function saveTicket() {
     if (t.origShop && t.origShop !== t.shop && state.prices[t.origShop]) { const q = Object.assign({}, state.prices[t.origShop]); let ch = false; for (const k of Object.keys(q)) if (q[k] && q[k].trip === tripId) { delete q[k]; ch = true; } if (ch) { state.prices[t.origShop] = q; jobs.push(db.collection("prices").doc(t.origShop).set({ p: q })); } }
     for (const k of Object.keys(p)) if (p[k] && p[k].trip === tripId && !ids.has(k)) delete p[k];
   }
-  for (const l of ok) { const old = p[l.id]; if (t.trip && old && old.trip !== tripId && (old.at || "") > (old.trip ? day : [day, tr && tr.at ? tr.at.slice(0, 10) : ""].sort().pop())) continue; const pu = perUnit(l.eur, l.size); p[l.id] = Object.assign({ eur: l.eur, at: day }, tripId ? { trip: tripId } : {}, l.size ? { size: l.size } : {}, pu ? { per: pu.v, perU: pu.u } : {}); n++; }
+  for (const l of ok) { const old = p[l.id]; if (t.trip && old && old.trip !== tripId && (old.at || "") > (old.trip ? day : [day, tr && tr.at ? tr.at.slice(0, 10) : ""].sort().pop())) continue; const pu = perUnit(l.eur, l.size); p[l.id] = Object.assign({ eur: l.eur, at: day }, tripId ? { trip: tripId } : {}, l.text ? { v: String(l.text).replace(/\s+/g, " ").trim().slice(0, 80) } : {}, l.size ? { size: l.size } : {}, pu ? { per: pu.v, perU: pu.u } : {}); n++; }
   const total = typeof t.total === "number" && t.total > 0 ? t.total : Math.round(t.lines.reduce((x, l) => x + (l.line || l.eur * (l.qty || 1)), 0) * 100) / 100;
   const img = state.ticketImg; state.ticketImg = null;
   const newIds = ok.map((l) => l.id);
@@ -2911,6 +2931,7 @@ function openNewProduct(nm, it) {
     lbl("Nom"), name, lbl("Línia de sota: marca · envàs, unitats i mida (opcional)"), note, lbl("Secció"), pick,
     lbl("On es compra (opcional)"), chips,
     lbl("Color de l'envàs (opcional)"), cols,
+    it ? priceBlock(it.id) : null,
     el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, it ? "Desa i marca unitats" : "Afegeix i marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, it ? "Desa" : "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   bar.hidden = false;
 }
