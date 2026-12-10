@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2216",
+   "at": "2026-12-10T21:16+00:00",
+   "desc": "☰ «Quant a» al final del menú: versió carregada i data, si és proves o la real, qui hi ha connectat i les últimes novetats."
+  },
+  {
    "id": "20261210-2212",
    "at": "2026-12-10T21:12+00:00",
    "desc": "Preus amb la variant concreta: cada preu guarda el text del tiquet (o marca · mida si és a mà) i a Edita el producte surten els preus per súper, del més barat al més car, amb €/kg-l-u i la variant."

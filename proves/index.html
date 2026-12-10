@@ -1774,7 +1774,7 @@ function renderMenu() {
   m.hidden = false; document.body.style.overflow = "hidden";
   /* Només compten les compres amb foto del tiquet */
   const trips = (state.trips || []).filter((t) => typeof t.total === "number");
-  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Súpers", shops: "Súpers", print: "Imprimeix o PDF", prefs: "Aparença i mà", toreal: "Passa a l'app real", fromreal: "Copia de l'app real", torel: "Passa el disseny a l'app real", plan: "Pla per súpers", hist: "Historial i estadístiques", stats: "Historial i estadístiques", acc: "Qui hi té accés" }[state.menu] || "";
+  const ttl = { applyreal: "Súpers revisats", review: "Revisa els súpers", byshop: "Súpers", shops: "Súpers", print: "Imprimeix o PDF", prefs: "Aparença i mà", toreal: "Passa a l'app real", fromreal: "Copia de l'app real", torel: "Passa el disseny a l'app real", plan: "Pla per súpers", hist: "Historial i estadístiques", stats: "Historial i estadístiques", acc: "Qui hi té accés", about: "Quant a" }[state.menu] || "";
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   /* pestanyes dins de «Súpers» i «Historial i estadístiques» */
@@ -1800,6 +1800,7 @@ function renderMenu() {
   if (state.menu === "prefs") { renderPrefs(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "shops") { renderShopsPanel(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "byshop") { renderByShop(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
+  if (state.menu === "about") { renderAbout(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "plan") { renderPlan(w); const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep; return; }
   if (state.menu === "hist") {
     if (sampleFn && !state.readOnly) w.append(el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: startFreeTicket }, "🧾 Afegeix un tiquet")));
@@ -2424,6 +2425,24 @@ function priceBlock(id) {
     ...rows.map((x, i) => el("div", { class: "prow" + (i === 0 && rows.length > 1 ? " best" : "") },
       el("span", { class: "pk" }, shopName(x.k)), el("b", {}, eur(x.p.eur)), x.pu ? el("span", { class: "ppu" }, fmtPer(x.pu)) : null,
       el("span", { class: "pv" }, [x.p.v || x.p.size || "", x.p.at ? x.p.at.split("-").reverse().slice(0, 2).join("/") : "", x.p.manual ? "a mà" : ""].filter(Boolean).join(" · ")))));
+}
+/* 10/12 (Albert): ☰ «Quant a»: quina versió hi ha carregada, si és proves o la real, qui hi ha connectat i les últimes novetats */
+function renderAbout(w) {
+  const A = state.about = state.about || {};
+  if (!A.list && !A.loading) { A.loading = true; fetch((window.LLISTA_NS ? "../" : "") + "rel/list.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => { A.list = d; }).catch(() => { A.list = { versions: [] }; }).finally(() => { A.loading = false; if (state.menu === "about") renderMenu(); }); }
+  const vs = (A.list && A.list.versions) || [], proves = !!window.LLISTA_NS;
+  const id = proves ? (vs[0] && vs[0].id) : ((state.cfg && state.cfg.release) || (A.list && A.list.default) || "");
+  const fmtId = (x) => x ? x.slice(6, 8) + "/" + x.slice(4, 6) + "/" + x.slice(0, 4) + " " + x.slice(9, 11) + ":" + x.slice(11, 13) : "";
+  let user = ""; try { const u = window.firebase && firebase.auth && firebase.auth().currentUser; if (u) user = u.displayName || u.email || ""; } catch (e) {}
+  const cur = vs.find((v) => v.id === id);
+  w.append(el("section", { class: "mcard" }, el("h3", {}, "Llista de la compra"),
+    el("p", { class: "vhint" }, proves ? "Versió de PROVES (dades separades de la llista real)." : "App real."),
+    el("p", {}, el("b", {}, "Versió: "), A.loading && !A.list ? "…" : (id ? id + " (" + fmtId(id) + ")" : "—") + (proves ? " · la més nova" : "")),
+    cur ? el("p", { class: "vhint" }, cur.desc) : null,
+    user ? el("p", {}, el("b", {}, "Connectat com: "), user) : null,
+    el("p", { class: "vhint" }, "L'app s'actualitza sola quan la tanques i la tornes a obrir.")));
+  const idx = vs.findIndex((v) => v.id === id); const news = (idx >= 0 ? vs.slice(idx + 1) : vs).slice(0, 6);
+  if (news.length) w.append(el("section", { class: "mcard" }, el("h3", {}, "Novetats anteriors"), ...news.map((v) => el("p", { class: "vhint" }, el("b", {}, fmtId(v.id) + ": "), v.desc))));
 }
 function startFreeTicket() {
   state.menu = null; renderMenu(); state.lastTrip = null; state.redoTrip = null; state.ticket = null;
@@ -3276,7 +3295,7 @@ function backStep() {
     history.pushState({ llista: 1 }, "");
   });
 })();
-const DDI = { price: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', ticket: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+const DDI = { about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', price: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', ticket: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   fromreal: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   toreal: '<path d="M12 20V9M7 14l5-5 5 5"/><path d="M5 4h14"/>',
   list: '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',
@@ -3313,6 +3332,7 @@ $("btnMenu").onclick = (e) => {
     !state.readOnly ? ddItem("price", "Afegeix un preu", () => startManualPrice()) : null,
     el("hr"),
     ddItem("theme", "Aparença i mà", () => openPanel("prefs")),
+    ddItem("about", "Quant a", () => openPanel("about")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null,
     window.__realRead && isAdmin() && !state.readOnly ? ddItem("fromreal", "Copia de l'app real", () => { state.fromReal = null; openPanel("fromreal"); }) : null,
     window.__realRead && isAdmin() && !state.readOnly ? ddItem("toreal", "Passa a l'app real", () => { state.toReal = null; openPanel("toreal"); }) : null,
