@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261211-0011",
+   "at": "2026-12-10T23:11+00:00",
+   "desc": "Estadístiques completes amb període (mes, any, tot): despesa per mes i setmana amb mitjana i any anterior, per súper, per secció, evolució del preu d'un producte en €/kg-l, estalvi possible, freqüència de compra, descomptes, dia i hora, i marca blanca."
+  },
+  {
    "id": "20261210-2259",
    "at": "2026-12-10T21:59+00:00",
    "desc": "Eliminar un tiquet no toca productes ni fotos; si hi ha un tiquet igual, els preus es mantenen amb la mida que s'havia posat, i les mides revisades es continuen recordant."

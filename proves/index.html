@@ -840,6 +840,7 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .tdask { border: 1px solid #f59e0b; border-radius: 14px; padding: 8px 12px; margin: 8px 0; background: color-mix(in srgb, #f59e0b 10%, var(--surface)); }
 .tdask p { margin: 0 0 6px; }
 .tdelb { color: #b91c1c !important; }
+.stper { margin-bottom: 8px; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ttot.tdate { width: 10em; } .ttot.ttime { width: 6.5em; }
 .tadd { margin: 8px 0 0; }
@@ -1554,6 +1555,77 @@ function bars(rows, fmt) {
   const max = Math.max(1e-9, ...rows.map((r) => r.v));
   return rows.map((r) => el("div", { class: "brow" }, el("span", { class: "bl" }, r.l), el("span", { class: "bt" }, (() => { const i = el("i"); i.style.width = (r.v / max * 100) + "%"; if (!r.v) i.style.minWidth = "0"; return i; })()), el("span", { class: "bv" }, fmt(r))));
 }
+/* 11/12 (Albert): estadístiques completes. Només compres amb tiquet (no eliminades). Període: aquest mes, aquest any o tot. */
+const OWN_BRANDS = ["hacendado", "deliplus", "bosque verde", "compy", "milbona", "cien", "freeway", "solevita", "milsani", "choceur", "gut bio", "bonpreu", "esclat", "consum", "dia ", "carrefour", "eroski", "caprabo", "condis", "plusfresc", "hcdo", "bp "];
+function tripDay(t) { return t.ticketDate || dayOf(t.at); }
+function lineAmt(l) { return typeof l.line === "number" && l.line > 0 ? l.line : (l.eur || 0) * (l.qty || 1); }
+function renderStats(w, trips) {
+  const S = state.stats = state.stats || { per: "month" };
+  const now = new Date(), Y = now.getFullYear(), M = now.getMonth();
+  const inPer = (t, y, m) => { const d = tripDay(t); const ty = +d.slice(0, 4), tm = +d.slice(5, 7) - 1; return S.per === "all" ? true : S.per === "year" ? ty === y : ty === y && tm === m; };
+  const cur = trips.filter((t) => inPer(t, Y, M)), prev = S.per === "all" ? [] : trips.filter((t) => inPer(t, Y - 1, M));
+  const sum = (ts) => ts.reduce((x, t) => x + (t.total || 0), 0);
+  const perLbl = S.per === "month" ? MES[M] + " " + Y : S.per === "year" ? "Any " + Y : "Tot";
+  w.append(el("div", { class: "mtabs stper", role: "tablist" }, ...[["month", "Aquest mes"], ["year", "Aquest any"], ["all", "Tot"]].map(([k, t]) => el("button", { class: "chip" + (S.per === k ? " on" : ""), role: "tab", "aria-selected": String(S.per === k), onclick: () => { S.per = k; renderMenu(); } }, t))));
+  const none = (t) => el("p", { class: "mempty" }, t || "Encara sense dades en aquest període.");
+  /* 1) despesa */
+  const sp = sum(cur), pv = sum(prev);
+  w.append(card("Despesa · " + perLbl,
+    el("div", { class: "kpis" }, el("div", { class: "kpi" }, el("b", {}, cur.length ? eur(sp) : "—"), el("span", {}, "gastat")),
+      el("div", { class: "kpi" }, el("b", {}, String(cur.length)), el("span", {}, cur.length === 1 ? "compra" : "compres")),
+      el("div", { class: "kpi" }, el("b", {}, cur.length ? eur(sp / cur.length) : "—"), el("span", {}, "per compra"))),
+    S.per !== "all" ? el("p", { class: "vhint" }, prev.length ? "Mateix període de l'any anterior: " + eur(pv) + " (" + (sp >= pv ? "+" : "−") + eur(Math.abs(sp - pv)) + (pv ? ", " + (sp >= pv ? "+" : "−") + Math.round(Math.abs(sp - pv) / pv * 100) + " %" : "") + ")." : "Encara no hi ha dades de l'any anterior per comparar.") : null,
+    el("p", { class: "vhint" }, "Només compten les compres amb tiquet.")));
+  const ym = (d) => +d.slice(0, 4) * 12 + (+d.slice(5, 7) - 1), cm = Y * 12 + M;
+  const nM = S.per === "all" ? 12 : S.per === "year" ? M + 1 : 6, mrows = [];
+  for (let i = nM - 1; i >= 0; i--) { const k = cm - i, ts = trips.filter((t) => ym(tripDay(t)) === k); mrows.push({ l: MESC[((k % 12) + 12) % 12] + (S.per === "all" ? " " + String(Math.floor(k / 12)).slice(2) : ""), v: sum(ts), n: ts.length }); }
+  const used = mrows.filter((r) => r.n); const avg = used.length ? used.reduce((x, r) => x + r.v, 0) / used.length : 0;
+  w.append(card("Despesa per mes", used.length ? el("p", { class: "vhint" }, "Mitjana: " + eur(avg) + " al mes.") : none(), ...bars(used, (r) => eur(r.v))));
+  const wk = (d) => { const x = new Date(d + "T12:00"); const day = (x.getDay() + 6) % 7; x.setDate(x.getDate() - day); return dayOf(x.toISOString()); };
+  const wrows = []; { const x = new Date(); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); for (let i = 7; i >= 0; i--) { const s = new Date(x); s.setDate(x.getDate() - i * 7); const k = dayOf(s.toISOString()); const ts = trips.filter((t) => wk(tripDay(t)) === k); wrows.push({ l: s.getDate() + " " + MESC[s.getMonth()], v: sum(ts), n: ts.length }); } }
+  const wu = wrows.filter((r) => r.n);
+  w.append(card("Despesa per setmana (últimes 8)", wu.length ? el("p", { class: "vhint" }, "Mitjana: " + eur(wu.reduce((x, r) => x + r.v, 0) / 8) + " a la setmana.") : none(), ...bars(wrows, (r) => r.n ? eur(r.v) : "—")));
+  /* 2) per súper */
+  const by = {}; for (const t of cur) { const k = t.ticketShop || t.shop || ""; const b = by[k] = by[k] || { l: shopName(k), n: 0, v: 0 }; b.n++; b.v += t.total || 0; }
+  const sr = Object.values(by).sort((a, b) => b.v - a.v);
+  w.append(card("Per súper", sr.length ? null : none(), ...bars(sr, (r) => eur(r.v) + " · " + r.n + (r.n === 1 ? " visita" : " visites"))));
+  /* 3) per secció */
+  const sec = {}; let tl = 0;
+  for (const t of cur) for (const l of t.tlines || []) { const a = lineAmt(l); if (!(a > 0)) continue; const it = l.id && state.items.find((x) => x.id === l.id); const c = it ? it.cat || "Altres" : (l.nc && l.nn ? l.nc : "Sense relacionar"); sec[c] = (sec[c] || 0) + a; tl += a; }
+  const secR = Object.entries(sec).map(([l, v]) => ({ l, v })).sort((a, b) => b.v - a.v);
+  w.append(card("Per secció", secR.length ? null : none("Les compres d'aquest període no tenen el detall de línies."), ...bars(secR, (r) => eur(r.v) + " · " + Math.round(r.v / tl * 100) + " %")));
+  /* 4) evolució del preu d'un producte */
+  const withObs = [...new Set(trips.flatMap((t) => (t.tlines || []).map((l) => l.id)).filter(Boolean))].map((id) => state.items.find((x) => x.id === id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "ca"));
+  if (!S.prod || !withObs.some((x) => x.id === S.prod)) S.prod = withObs[0] ? withObs[0].id : "";
+  const ps = el("select", { "aria-label": "Producte" }, ...withObs.map((it) => { const o = el("option", { value: it.id }, it.name); if (it.id === S.prod) o.selected = true; return o; })); ps.onchange = () => { S.prod = ps.value; renderMenu(); };
+  const obs = S.prod ? priceObs(S.prod).slice().reverse() : [];
+  const u0 = (obs.find((o) => o.pu) || {}).pu; const pr = obs.map((o) => ({ l: (o.date || "").split("-").reverse().slice(0, 2).join("/") + " " + shopShort(o.shop), v: o.pu && u0 && o.pu.u === u0.u ? o.pu.v : o.eur, o }));
+  w.append(card("Evolució del preu", withObs.length ? el("label", { class: "vhint catrow" }, "Producte: ", ps) : none(), u0 ? el("p", { class: "vhint" }, "En " + "€/" + u0.u + " (per poder comparar envasos diferents).") : null,
+    ...bars(pr, (r) => (r.o.pu && u0 && r.o.pu.u === u0.u ? fmtPer(r.o.pu) : eur(r.o.eur)))));
+  /* 5) estalvi possible */
+  let save = 0; const sv = {};
+  for (const t of cur) { const k0 = t.ticketShop || t.shop; for (const l of t.tlines || []) { if (!l.id || !(l.eur > 0)) continue; const paid = perUnit(l.eur, l.size); let best = null;
+    for (const k of Object.keys(state.prices || {})) { if (k === k0) continue; const c = cmpPrice(k, l.id); if (!c) continue; const val = paid && c.pu && c.pu.u === paid.u ? c.pu.v * paid.z.q : (!paid && !c.pu ? c.eur : null); if (val != null && val < l.eur - 0.005 && (!best || val < best.v)) best = { v: val, k }; }
+    if (best) { const d = (l.eur - best.v) * (l.qty || 1); save += d; const r = sv[l.id] = sv[l.id] || { l: itemName(l.id), v: 0, k: best.k }; r.v += d; } } }
+  const svR = Object.values(sv).sort((a, b) => b.v - a.v).slice(0, 8);
+  w.append(card("Estalvi possible", el("p", { class: "vhint" }, svR.length ? "Si cada producte s'hagués comprat al súper on el tens més barat (segons els preus coneguts): " + eur(save) + " menys." : "Quan hi hagi preus del mateix producte a més d'un súper, aquí veuràs quant et podries estalviar."), ...bars(svR, (r) => eur(r.v) + " · " + shopName(r.k))));
+  /* 6) freqüència */
+  const fq = {}; for (const t of trips) for (const id of new Set((t.tlines || []).map((l) => l.id).concat(t.items || []).filter(Boolean))) (fq[id] = fq[id] || []).push(tripDay(t));
+  const fR = Object.entries(fq).filter(([, d]) => d.length > 1).map(([id, d]) => { d.sort(); const gap = (new Date(d[d.length - 1]) - new Date(d[0])) / 864e5 / (d.length - 1); return { l: itemName(id), v: d.length, g: gap }; }).sort((a, b) => b.v - a.v).slice(0, 12);
+  w.append(card("Freqüència de compra", fR.length ? null : none("Quan un producte surti en més d'un tiquet, aquí veuràs cada quant el compres."), ...bars(fR, (r) => r.v + " cops" + (r.g >= 1 ? " · cada " + Math.round(r.g) + " dies" : ""))));
+  /* 7) descomptes, dia i hora */
+  const disc = cur.reduce((x, t) => x + (t.discount || 0), 0);
+  const DS = ["dl", "dt", "dc", "dj", "dv", "ds", "dg"], dw = DS.map((l) => ({ l, v: 0 }));
+  for (const t of cur) { const d = new Date(tripDay(t) + "T12:00").getDay(); dw[(d + 6) % 7].v++; }
+  const hb = [["Matí (abans de 14 h)", 0, 14], ["Tarda (14–20 h)", 14, 20], ["Vespre (després de 20 h)", 20, 24]].map(([l, a, b]) => ({ l, v: cur.filter((t) => { const h = +(t.ticketTime || new Date(t.at).toTimeString()).slice(0, 2); return h >= a && h < b; }).length }));
+  w.append(card("Descomptes i quan compres", el("p", { class: "vhint" }, disc > 0 ? "Descomptes i ofertes aprofitats: " + eur(disc) + (sp ? " (" + Math.round(disc / (sp + disc) * 100) + " %)" : "") + "." : "Encara no hi ha descomptes llegits en aquest període."),
+    el("p", { class: "vhint" }, el("b", {}, "Per dia de la setmana")), ...bars(dw, (r) => String(r.v)), el("p", { class: "vhint" }, el("b", {}, "Per hora")), ...bars(hb, (r) => String(r.v))));
+  /* 8) marca blanca */
+  let own = 0, tot2 = 0;
+  for (const t of cur) for (const l of t.tlines || []) { const a = lineAmt(l); if (!(a > 0)) continue; tot2 += a; const tx = " " + norm(l.text || "") + " "; if (OWN_BRANDS.some((b) => tx.includes(" " + b))) own += a; }
+  w.append(card("Marca blanca i marques", tot2 ? el("div", { class: "kpis" }, el("div", { class: "kpi" }, el("b", {}, Math.round(own / tot2 * 100) + " %"), el("span", {}, "marca blanca")), el("div", { class: "kpi" }, el("b", {}, Math.round((tot2 - own) / tot2 * 100) + " %"), el("span", {}, "altres marques"))) : none(),
+    tot2 ? el("p", { class: "vhint" }, "Aproximat, segons el text de les línies del tiquet (Hacendado, Bonpreu, Milbona…).") : null));
+}
 function card(title, ...kids) { return el("section", { class: "mcard" }, el("h3", {}, title), ...kids); }
 /* 29/11: preferències d'aquest mòbil: aparença (Automàtic / Clar / Fosc) i mà (dreta / esquerra) */
 /* 30/11 (Albert): versions del disseny. L'app real carrega la versió que l'administrador marca a config/main.release
@@ -1848,31 +1920,7 @@ function renderMenu() {
         el("div", { class: "tl" }, ...(t.items || []).map((id) => { const pr = (t.prices || {})[id], pu = pr ? perUnit(pr, (t.sizes || {})[id]) : null; return el("div", {}, itemName(id) + (q[id] > 1 ? " ×" + q[id] : ""), pr ? el("span", { class: "tlp" }, " " + eur(pr) + (pu ? " · " + fmtPer(pu) : "")) : null); }).sort((a, b) => a.textContent.localeCompare(b.textContent, "ca")))));
     }
     if (pendT.length) w.append(pend);
-  } else {
-    const now = new Date(), ym = (d) => d.getFullYear() * 12 + d.getMonth(), cur = ym(now);
-    const thisM = trips.filter((t) => ym(new Date(t.at)) === cur);
-    const spent = thisM.reduce((x, t) => x + (t.total || 0), 0), withT = thisM;
-    w.append(card("Aquest mes · " + MES[now.getMonth()],
-      el("div", { class: "kpis" },
-        el("div", { class: "kpi" }, el("b", {}, String(thisM.length)), el("span", {}, "compres")),
-        el("div", { class: "kpi" }, el("b", {}, withT.length ? eur(spent) : "—"), el("span", {}, "gastat")),
-        el("div", { class: "kpi" }, el("b", {}, withT.length ? eur(spent / withT.length) : "—"), el("span", {}, "per compra"))),
-      el("p", { class: "vhint" }, "Només compten les compres amb foto del tiquet.")));
-    const months = []; for (let i = 5; i >= 0; i--) { const k = cur - i; const ts = trips.filter((t) => ym(new Date(t.at)) === k); months.push({ l: MESC[((k % 12) + 12) % 12], v: ts.reduce((x, t) => x + (t.total || 0), 0), n: ts.length }); }
-    const mUsed = months.filter((r) => r.n);
-    w.append(card("Despesa per mes", mUsed.length ? null : el("p", { class: "mempty" }, "Encara sense dades."), ...bars(mUsed, (r) => r.v ? eur(r.v) : r.n + " compres")));
-    const by = {}; for (const t of trips) { const b = by[t.shop] = by[t.shop] || { l: shopName(t.shop), n: 0, e: 0 }; b.n++; b.e += t.total || 0; }
-    const shopsR = Object.values(by).sort((a, b) => b.n - a.n).map((b) => ({ l: b.l, v: b.n, e: b.e }));
-    w.append(card("Per súper", shopsR.length ? null : el("p", { class: "mempty" }, "Encara sense dades."), ...bars(shopsR, (r) => r.v + (r.v === 1 ? " compra" : " compres") + (r.e ? " · " + eur(r.e) : ""))));
-    const cnt = {}; for (const t of trips) for (const id of t.items || []) cnt[id] = (cnt[id] || 0) + ((t.qty || {})[id] || 1);
-    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1] || itemName(a[0]).localeCompare(itemName(b[0]), "ca")).slice(0, 10).map(([id, n]) => ({ l: itemName(id), v: n }));
-    w.append(card("Més comprats", top.length ? null : el("p", { class: "mempty" }, "Encara sense dades."), ...bars(top, (r) => "×" + r.v)));
-    const hist = {}; for (const t of trips.slice().reverse()) if (t.prices) for (const id in t.prices) { const k = id + "|" + (t.ticketShop || t.shop); (hist[k] = hist[k] || []).push(t.prices[id]); }
-    const chg = []; for (const k in hist) { const h = hist[k]; if (h.length < 2) continue; const a = h[h.length - 2], b = h[h.length - 1]; if (a && b && Math.abs(b - a) >= 0.01) { const [id, sh] = k.split("|"); chg.push({ id, sh, a, b, pct: (b - a) / a * 100 }); } }
-    chg.sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct));
-    w.append(card("Canvis de preu", chg.length ? null : el("p", { class: "mempty" }, "Quan hi hagi dues fotos de tiquet del mateix súper, aquí veuràs què ha pujat o baixat de preu."),
-      ...chg.slice(0, 15).map((c) => el("div", { class: "pchg" }, el("span", {}, itemName(c.id) + " · " + shopName(c.sh)), el("span", { class: c.b > c.a ? "up" : "down" }, (c.b > c.a ? "↑ " : "↓ ") + eur(c.b) + " (" + (c.pct > 0 ? "+" : "") + Math.round(c.pct) + "%)")))));
-  }
+  } else renderStats(w, trips.filter((t) => t.at));
   /* 30/11 (Albert): retirat el quadre «Dades de prova» */
   const keep = m.scrollTop; m.replaceChildren(w); m.scrollTop = keep;
 }
