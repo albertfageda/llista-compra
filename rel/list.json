@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2114",
+   "at": "2026-12-10T20:14+00:00",
+   "desc": "☰ «Afegeix un preu»: apuntar el preu d'un producte a un súper sense tiquet (amb mida i €/kg-l-u). Serveix per comparar, no compta com a compra."
+  },
+  {
    "id": "20261210-2111",
    "at": "2026-12-10T20:11+00:00",
    "desc": "Foto de producte: llegeix millor el volum de begudes (75 cl ℮ del vi); més resolució i, si no troba la mida, la torna a buscar amb el model bo («Buscant la mida a l'etiqueta…»)."

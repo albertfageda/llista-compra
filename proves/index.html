@@ -2299,6 +2299,52 @@ function findFreeTrip(t) {
   const c = (state.trips || []).filter((x) => typeof x.total !== "number" && !x.discarded && x.at && dayOf(x.at) === day);
   return c.find((x) => t.shop && x.shop === t.shop) || (c.length === 1 && !(t.shop && c[0].shop && c[0].shop !== t.shop) ? c[0] : null);
 }
+/* 10/12 (Albert): afegir el preu d'un producte sense tiquet (p. ex. vist a la prestatgeria). Va a prices/{súper} marcat com a manual;
+   serveix per comparar preus però no és cap compra: no surt a l'Historial ni a les estadístiques de compres. */
+function startManualPrice(id) {
+  state.menu = null; renderMenu(); state.ticket = null;
+  const it0 = id && state.items.find((x) => x.id === id);
+  const M = state.mprice = { id: id || "", shop: (it0 && Array.isArray(it0.shops) && it0.shops[0]) || state.shop || "", eur: "", size: "", date: dayOf(new Date().toISOString()) };
+  if (it0 && it0.note) { const seg = it0.note.split("·").map((x) => x.trim()).filter((x) => parseSize(x)); if (seg.length) M.size = seg.join(" · "); }
+  renderManualPrice(); window.scrollTo({ top: 0 });
+}
+function renderManualPrice() {
+  const M = state.mprice, pnl = $("tpanel"); if (!M) { pnl.hidden = true; return; }
+  pnl.hidden = false;
+  const sorted = [...state.items].sort((a, b) => a.name.localeCompare(b.name, "ca"));
+  const pr = el("select", { "aria-label": "Producte" }, el("option", { value: "" }, "Tria el producte…"), ...sorted.map((it) => { const o = el("option", { value: it.id }, it.name + (it.note ? " · " + it.note : "")); if (it.id === M.id) o.selected = true; return o; }));
+  pr.onchange = () => { M.id = pr.value; const it = state.items.find((x) => x.id === M.id); if (it && !M.size && it.note) { const seg = it.note.split("·").map((x) => x.trim()).filter((x) => parseSize(x)); if (seg.length) M.size = seg.join(" · "); } renderManualPrice(); };
+  const sh = el("select", { "aria-label": "Súper" }, el("option", { value: "" }, "Tria el súper…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === M.shop) o.selected = true; return o; }));
+  sh.onchange = () => { M.shop = sh.value; renderManualPrice(); };
+  const ev = el("input", { type: "text", inputmode: "decimal", class: "ttot", value: M.eur, placeholder: "0,00", "aria-label": "Preu en euros" });
+  const sz = el("input", { type: "text", class: "ttot ttown", value: M.size, placeholder: "p. ex. 1 l, 500 g, 6 × 1,5 l", "aria-label": "Mida" });
+  const dt = el("input", { type: "date", class: "ttot tdate", value: M.date, "aria-label": "Data" });
+  const out = el("p", { class: "vhint tper" });
+  const old = M.id && M.shop && state.prices[M.shop] && state.prices[M.shop][M.id];
+  const upd = () => { const v = parseFloat(String(M.eur).replace(",", ".")); const pu = v > 0 ? perUnit(v, M.size) : null; out.textContent = pu ? fmtPerFull(pu, v) : ""; };
+  ev.oninput = () => { M.eur = ev.value; upd(); }; sz.oninput = () => { M.size = sz.value.trim(); upd(); }; dt.onchange = () => { M.date = dt.value || M.date; };
+  upd();
+  pnl.replaceChildren(el("h4", {}, "Afegeix un preu"),
+    el("p", { class: "vhint" }, "Per apuntar un preu que has vist (a la prestatgeria, a la web…) sense tiquet. Serveix per comparar súpers, però no compta com a compra."),
+    el("label", { class: "vhint catrow" }, "Producte: ", pr), el("label", { class: "vhint catrow" }, "Súper: ", sh),
+    el("label", { class: "vhint catrow" }, "Preu (€): ", ev), el("label", { class: "vhint catrow" }, "Mida: ", sz), out,
+    el("label", { class: "vhint catrow" }, "Data: ", dt),
+    old ? el("p", { class: "vhint" }, "Preu que hi ha ara a " + shopName(M.shop) + ": " + eur(old.eur) + (old.at ? " (" + old.at.split("-").reverse().join("/") + (old.manual ? ", apuntat a mà" : ", del tiquet") + ")" : "")) : null,
+    el("div", { class: "vbtns" }, el("button", { class: "btn primary", onclick: saveManualPrice }, "Desa el preu"), el("button", { class: "btn", onclick: () => { state.mprice = null; renderManualPrice(); } }, "Cancel·la")));
+}
+async function saveManualPrice() {
+  const M = state.mprice; const v = Math.round(parseFloat(String(M.eur).replace(",", ".")) * 100) / 100;
+  if (!M.id) { showNote("Tria el producte."); return; } if (!M.shop) { showNote("Tria el súper."); return; } if (!(v > 0)) { showNote("Escriu el preu."); return; }
+  const p = Object.assign({}, state.prices[M.shop] || {}), old = p[M.id];
+  if (old && (old.at || "") > M.date) { showNote("Ja hi ha un preu més nou (" + old.at.split("-").reverse().join("/") + "). No el substitueixo."); return; }
+  const pu = perUnit(v, M.size);
+  p[M.id] = Object.assign({ eur: v, at: M.date, manual: true }, M.size ? { size: M.size } : {}, pu ? { per: pu.v, perU: pu.u } : {});
+  state.prices[M.shop] = p; state.mprice = null;
+  const pnl = $("tpanel"); pnl.replaceChildren(el("h4", {}, "Preu desat"), el("p", { class: "vhint" }, itemName(M.id) + " a " + shopName(M.shop) + ": " + eur(v) + (pu ? " (" + fmtPer(pu) + ")" : "") + "."),
+    el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => startManualPrice() }, "Afegeix-ne un altre"), el("button", { class: "btn primary", onclick: () => { pnl.hidden = true; } }, "D'acord")));
+  try { await db.collection("prices").doc(M.shop).set({ p }); } catch (e) { showNote("No s'ha pogut desar el preu."); }
+  render();
+}
 function startFreeTicket() {
   state.menu = null; renderMenu(); state.lastTrip = null; state.redoTrip = null; state.ticket = null;
   const pnl = $("tpanel"); pnl.hidden = false; window.scrollTo({ top: 0 });
@@ -3149,7 +3195,7 @@ function backStep() {
     history.pushState({ llista: 1 }, "");
   });
 })();
-const DDI = { ticket: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+const DDI = { price: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', ticket: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   fromreal: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   toreal: '<path d="M12 20V9M7 14l5-5 5 5"/><path d="M5 4h14"/>',
   list: '<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',
@@ -3183,6 +3229,7 @@ $("btnMenu").onclick = (e) => {
     ddItem("plan", "Súpers", () => { state.shopDel = null; openPanel(state.readOnly ? "byshop" : "shops"); }),
     ddItem("stats", "Historial i estadístiques", () => openPanel("hist")),
     sampleFn && !state.readOnly ? ddItem("ticket", "Afegeix un tiquet", startFreeTicket) : null,
+    !state.readOnly ? ddItem("price", "Afegeix un preu", () => startManualPrice()) : null,
     el("hr"),
     ddItem("theme", "Aparença i mà", () => openPanel("prefs")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null,
