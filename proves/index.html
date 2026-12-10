@@ -830,6 +830,13 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .prow.best { border-color: var(--accent); }
 .prow .pk { font-weight: 600; } .prow .ppu { color: var(--accent); font: 600 .85rem var(--font-body); }
 .prow .pv { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
+.vsw { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; accent-color: var(--accent); }
+.vsw input { width: 20px; height: 20px; margin-top: 2px; flex: none; } .vsw span { display: grid; } .vsw small { color: var(--muted); }
+.vcard { border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; display: grid; gap: 4px; } .vcard.fav { border-color: var(--accent); }
+.vhead { display: flex; align-items: center; gap: 8px; } .vhead .vlab { flex: 1; min-width: 0; } .vhead input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font: inherit; }
+.vstar, .vren { border: 0; background: none; font-size: 1.2rem; color: var(--accent); cursor: pointer; padding: 0 4px; }
+.vrow { display: grid; grid-template-columns: 1fr auto auto; column-gap: 8px; align-items: baseline; font-size: .9rem; } .vrow.best > span:first-child { font-weight: 700; color: var(--accent); }
+.vrow .pv { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; } .vhist summary { font-size: .8rem; color: var(--muted); cursor: pointer; } .vhist .pv { color: var(--muted); font-size: .78rem; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ttot.tdate { width: 10em; } .ttot.ttime { width: 6.5em; }
 .tadd { margin: 8px 0 0; }
@@ -1371,7 +1378,7 @@ function planList() {
   const need = state.items.filter((i) => i.needed);
   const all = Object.keys(state.shops || {});
   const P = state.prices || {};
-  const price = (k, id) => (P[k] && P[k][id] ? P[k][id].eur : null);
+  const price = (k, id) => { const c = cmpPrice(k, id); return c ? c.eur : null; };
   const habit = {}; for (const t of state.trips || []) if (t.shop) habit[t.shop] = (habit[t.shop] || 0) + 1;
   for (const it of state.items) for (const k of it.shops || []) habit[k] = (habit[k] || 0) + 0.01;
   const res = {}, load = {};
@@ -1389,7 +1396,8 @@ function planList() {
   for (const it of flex) {
     const cands = (Array.isArray(it.shops) ? it.shops : []).filter((k) => all.includes(k));
     if (!cands.length) { put(it, "", "és genèric: el pots comprar a qualsevol súper"); continue; }
-    const cheapest = (ks) => ks.filter((k) => price(k, it.id) != null).sort((a, b) => price(a, it.id) - price(b, it.id))[0];
+    /* 10/12: si tots els súpers tenen €/kg-l-u de la mateixa unitat, es compara així (envasos de mida diferent) */
+    const cheapest = (ks) => { const w = ks.map((k) => ({ k, c: cmpPrice(k, it.id) })).filter((x) => x.c); if (!w.length) return undefined; const u = w[0].c.pu && w[0].c.pu.u; const byU = w.every((x) => x.c.pu && x.c.pu.u === u); return w.sort((a, b) => byU ? a.c.pu.v - b.c.pu.v : a.c.eur - b.c.eur)[0].k; };
     const visit = cands.filter((k) => load[k]);
     const pnote = (k) => { const v = price(k, it.id); if (v == null) return ""; const c = cheapest(cands); return " · aquí val " + eur(v) + (c && c !== k && price(c, it.id) < v ? " (" + shopName(c) + ": " + eur(price(c, it.id)) + ")" : ""); };
     if (visit.length) {
@@ -2089,7 +2097,7 @@ async function resetTestData() {
 function eur(x) { return x.toFixed(2).replace(".", ",") + " €"; }
 function estimate(list) {
   const out = {};
-  for (const k of Object.keys(state.prices)) { const P = state.prices[k] || {}; let sum = 0, n = 0; for (const it of list) if (P[it.id]) { sum += P[it.id].eur; n++; } if (n) out[k] = { sum, n }; }
+  for (const k of Object.keys(state.prices)) { let sum = 0, n = 0; for (const it of list) { const c = cmpPrice(k, it.id); if (c) { sum += c.eur; n++; } } if (n) out[k] = { sum, n }; }
   return out;
 }
 function mixBox(list) {
@@ -2408,6 +2416,7 @@ async function saveManualPrice() {
   let photo = null; if (M.img) { try { const ref = await db.collection("pricePhotos").add({ img: M.img, at: new Date().toISOString(), shop: M.shop, item: M.id, eur: v, size: M.size || "" }); photo = ref && ref.id; } catch (e) {} }
   const vv = [M.brand, M.size].filter(Boolean).join(" · ");
   p[M.id] = Object.assign({ eur: v, at: M.date, manual: true }, photo ? { photo } : {}, vv ? { v: vv } : {}, M.size ? { size: M.size } : {}, pu ? { per: pu.v, perU: pu.u } : {});
+  db.collection("priceLog").add(Object.assign({ item: M.id, shop: M.shop, eur: v, at: M.date, size: M.size || "" }, vv ? { v: vv } : {}, photo ? { photo } : {})).catch(() => {});
   state.prices[M.shop] = p; state.mprice = null;
   const pnl = $("tpanel"); pnl.replaceChildren(el("h4", {}, "Preu desat"), el("p", { class: "vhint" }, itemName(M.id) + " a " + shopName(M.shop) + ": " + eur(v) + (pu ? " (" + fmtPer(pu) + ")" : "") + "."),
     el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => startManualPrice() }, "Afegeix-ne un altre"), el("button", { class: "btn primary", onclick: () => { pnl.hidden = true; } }, "D'acord")));
@@ -2466,6 +2475,69 @@ function rememberLines(t) {
     /* preus antics sense text: si el producte, el súper i el preu coincideixen, la mida desada val */
     if (l.id && !parseSize(l.size) && t.shop && state.prices[t.shop] && state.prices[t.shop][l.id]) { const o = state.prices[t.shop][l.id]; if (o.size && parseSize(o.size) && (!o.v || lineKey(o.v) === k) && Math.abs((o.eur || 0) - l.eur) < 0.01) { l.size = o.size; l.remembered = true; } }
   }
+}
+/* 10/12 (Albert): VARIANTS. A la llista el producte és genèric («Vi negre»); cada compra (línia de tiquet o preu apuntat a mà)
+   és una observació d'una variant concreta (marca + nom + mida). Les variants surten del text del tiquet o de la foto, i se'ls pot
+   posar nom: dues variants amb el mateix nom (p. ex. de súpers diferents) es tracten com el mateix producte.
+   Camps nous (additius) a items: byVariant (compara per variant), favVariant (variant ⭐), vlabels {clau observació: nom}.
+   Col·lecció nova priceLog: historial dels preus apuntats a mà. */
+function prettyV(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : ""; }
+function priceObs(id) {
+  const it = state.items.find((x) => x.id === id) || {}, lab = it.vlabels || {}, out = [], seen = {};
+  for (const t of state.trips || []) {
+    if (typeof t.total !== "number" || t.discarded) continue;
+    const shop = t.ticketShop || t.shop || "", date = t.ticketDate || (t.at || "").slice(0, 10);
+    for (const l of t.tlines || []) if (l.id === id && l.eur > 0) { const key = shop + "|" + lineKey(l.text); out.push({ shop, date, eur: l.eur, size: l.size || "", text: l.text, key, src: "tiquet" }); seen[shop + "|" + date] = 1; }
+  }
+  for (const g of state.plog || []) if (g.item === id && g.eur > 0) { const txt = g.v || it.name; out.push({ shop: g.shop, date: g.at, eur: g.eur, size: g.size || "", text: txt, key: "m|" + lineKey(txt), src: "a mà" }); seen[g.shop + "|" + g.at] = 1; }
+  /* preus antics (d'abans de desar les línies): l'últim preu de cada súper */
+  for (const k of Object.keys(state.prices || {})) { const p = (state.prices[k] || {})[id]; if (p && p.eur > 0 && !seen[k + "|" + p.at]) { const txt = p.v || [it.name, p.size].filter(Boolean).join(" "); out.push({ shop: k, date: p.at || "", eur: p.eur, size: p.size || "", text: txt, key: (p.v ? k + "|" : "old|" + k + "|") + lineKey(txt), src: p.manual ? "a mà" : "tiquet" }); } }
+  for (const o of out) { o.label = lab[o.key] || prettyV(o.text); o.pu = perUnit(o.eur, o.size); }
+  return out.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+function variantsOf(id) {
+  const vs = {};
+  for (const o of priceObs(id)) { const k = norm(o.label); const v = vs[k] = vs[k] || { k, label: o.label, obs: [], keys: new Set() }; v.obs.push(o); v.keys.add(o.key); }
+  return Object.values(vs).map((v) => { const sh = {}; for (const o of v.obs) if (!sh[o.shop]) sh[o.shop] = o; v.last = sh; return v; }).sort((a, b) => (b.obs[0].date || "").localeCompare(a.obs[0].date || ""));
+}
+/* preu per comparar d'un producte en un súper: amb «Compara per variant» i variant ⭐, el de la variant preferida */
+function cmpPrice(k, id) {
+  const it = state.items.find((x) => x.id === id);
+  if (it && it.byVariant && it.favVariant) { const v = variantsOf(id).find((x) => x.k === it.favVariant); const o = v && v.last[k]; return o ? { eur: o.eur, pu: o.pu } : null; }
+  const p = state.prices && state.prices[k] && state.prices[k][id]; return p && p.eur > 0 ? { eur: p.eur, pu: perUnit(p.eur, p.size) } : null;
+}
+function variantBlock(it0) {
+  const box = el("div", { class: "pblock" });
+  const upd = (data) => { const it = state.items.find((x) => x.id === it0.id); if (it) Object.assign(it, data); db.collection("items").doc(it0.id).update(data).catch(() => showNote("No s'ha pogut desar.")); draw(); };
+  const draw = () => {
+    const it = state.items.find((x) => x.id === it0.id) || it0, vs = variantsOf(it.id);
+    if (!vs.length) { box.replaceChildren(); return; }
+    const sw = el("input", { type: "checkbox", "aria-label": "Compara per variant" }); sw.checked = !!it.byVariant; sw.onchange = () => upd({ byVariant: sw.checked });
+    const kids = [el("label", { class: "lpl" }, "Preus i variants comprades"),
+      el("label", { class: "vsw" }, sw, el("span", {}, el("b", {}, "Compara per variant"), el("small", {}, it.byVariant ? "Es compara la mateixa variant entre súpers (vi, formatge, oli…)." : "Es compara el genèric en €/kg o €/l entre súpers (llet, ous, hamburgueses…).")))];
+    if (!it.byVariant) kids.push(priceBlock(it.id) || el("span"));
+    else {
+      const all = vs.flatMap((v) => v.obs).filter((o) => o.pu); const u = all[0] && all[0].pu.u; const same = all.filter((o) => o.pu.u === u);
+      if (same.length > 1) { const mn = Math.min(...same.map((o) => o.pu.v)), mx = Math.max(...same.map((o) => o.pu.v)); kids.push(el("p", { class: "vhint" }, "Forquilla de preus de «" + it.name + "»: " + eur(mn) + " – " + eur(mx) + "/" + u)); }
+    }
+    for (const v of vs) {
+      const fav = it.favVariant === v.k;
+      const star = el("button", { type: "button", class: "vstar" + (fav ? " on" : ""), "aria-label": fav ? "Variant preferida" : "Marca com a preferida", "aria-pressed": String(fav), onclick: () => upd({ favVariant: fav ? null : v.k }) }, fav ? "★" : "☆");
+      const ren = el("button", { type: "button", class: "vren", "aria-label": "Canvia el nom de la variant", onclick: () => {
+        const inp = el("input", { type: "text", value: v.label, "aria-label": "Nom de la variant" });
+        const ok = () => { const nl = inp.value.trim(); if (!nl) return draw(); const lab = Object.assign({}, it.vlabels || {}); for (const key of v.keys) lab[key] = nl; upd({ vlabels: lab, favVariant: fav ? norm(nl) : it.favVariant || null }); };
+        inp.onkeydown = (e) => { if (e.key === "Enter") ok(); };
+        head.replaceChildren(inp, el("button", { type: "button", class: "chip on", onclick: ok }, "Desa")); inp.focus(); } }, "✎");
+      const head = el("div", { class: "vhead" }, star, el("b", { class: "vlab" }, v.label), ren);
+      const shops = Object.keys(v.last).sort((a, b) => { const pa = v.last[a].pu, pb = v.last[b].pu; return pa && pb ? pa.v - pb.v : v.last[a].eur - v.last[b].eur; });
+      kids.push(el("div", { class: "vcard" + (fav ? " fav" : "") }, head,
+        ...shops.map((k, i) => { const o = v.last[k]; return el("div", { class: "vrow" + (i === 0 && shops.length > 1 ? " best" : "") }, el("span", {}, shopName(k)), el("b", {}, eur(o.eur)), el("span", { class: "ppu" }, o.pu ? fmtPer(o.pu) : ""), el("span", { class: "pv" }, [o.date ? o.date.split("-").reverse().join("/") : "", o.src].filter(Boolean).join(" · "))); }),
+        v.obs.length > shops.length ? el("details", { class: "vhist" }, el("summary", {}, "Historial (" + v.obs.length + " compres)"), ...v.obs.map((o) => el("div", { class: "pv" }, [o.date ? o.date.split("-").reverse().join("/") : "", shopName(o.shop), eur(o.eur), o.pu ? fmtPer(o.pu) : ""].filter(Boolean).join(" · ")))) : null));
+    }
+    if (vs.length > 1) kids.push(el("p", { class: "vhint" }, "Posa el mateix nom (✎) a dues variants si són el mateix producte (p. ex. de súpers diferents). La ⭐ és la que el Pla per súpers busca on és més barata."));
+    box.replaceChildren(...kids);
+  };
+  draw(); return box;
 }
 function startFreeTicket() {
   state.menu = null; renderMenu(); state.lastTrip = null; state.redoTrip = null; state.ticket = null;
@@ -2973,7 +3045,7 @@ function openNewProduct(nm, it) {
     lbl("Nom"), name, lbl("Línia de sota: marca · envàs, unitats i mida (opcional)"), note, lbl("Secció"), pick,
     lbl("On es compra (opcional)"), chips,
     lbl("Color de l'envàs (opcional)"), cols,
-    it ? priceBlock(it.id) : null,
+    it ? variantBlock(it) : null,
     el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, it ? "Desa i marca unitats" : "Afegeix i marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, it ? "Desa" : "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   bar.hidden = false;
 }
@@ -3377,6 +3449,7 @@ render();
   const timer = setTimeout(() => setSync("off", "Sense connexió"), 10000);
   db.doc("config/main").onSnapshot((s) => { const d = s.data(); state.cfg = d || {}; relCheck(d); state.cats = (d && Array.isArray(d.categories)) ? d.categories : []; state.shops = (d && d.shops && typeof d.shops === "object") ? d.shops : {}; state.routes = (d && d.routes && typeof d.routes === "object") ? d.routes : {}; render(); }, () => {});
   db.collection("prices").onSnapshot((snap) => { const P = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.p && typeof v.p === "object") P[d.id] = v.p; } state.prices = P; render(); }, () => {});
+  db.collection("priceLog").onSnapshot((snap) => { state.plog = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); }, () => {});
   db.collection("trips").onSnapshot((snap) => { state.trips = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
   db.collection("routes").onSnapshot((snap) => { const L = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.pos && typeof v.pos === "object") L[d.id] = v.pos; } state.learn = L; render(); }, () => {});
   db.collection("items").onSnapshot((snap) => {
