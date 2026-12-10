@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2257",
+   "at": "2026-12-10T21:57+00:00",
+   "desc": "Tiquets: «🗑 Elimina el tiquet» a l'Historial (amb confirmació; treu els preus que venien d'ell i recupera els d'un altre tiquet) i avís de tiquet repetit (mateix súper i data, i mateixa hora, total o número)."
+  },
+  {
    "id": "20261210-2238",
    "at": "2026-12-10T21:38+00:00",
    "desc": "Variants: cada compra d'un producte genèric queda com a variant concreta (text del tiquet o marca·mida), amb historial. A Edita: «Compara per variant», canviar el nom per unir variants de súpers diferents i ⭐ preferida, que fan servir el Pla per súpers i les estimacions."

@@ -837,6 +837,9 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .vstar, .vren { border: 0; background: none; font-size: 1.2rem; color: var(--accent); cursor: pointer; padding: 0 4px; }
 .vrow { display: grid; grid-template-columns: 1fr auto auto; column-gap: 8px; align-items: baseline; font-size: .9rem; } .vrow.best > span:first-child { font-weight: 700; color: var(--accent); }
 .vrow .pv { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; } .vhist summary { font-size: .8rem; color: var(--muted); cursor: pointer; } .vhist .pv { color: var(--muted); font-size: .78rem; }
+.tdask { border: 1px solid #f59e0b; border-radius: 14px; padding: 8px 12px; margin: 8px 0; background: color-mix(in srgb, #f59e0b 10%, var(--surface)); }
+.tdask p { margin: 0 0 6px; }
+.tdelb { color: #b91c1c !important; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ttot.tdate { width: 10em; } .ttot.ttime { width: 6.5em; }
 .tadd { margin: 8px 0 0; }
@@ -1837,6 +1840,10 @@ function renderMenu() {
           /* 1/12 (Albert): el tiquet es pot reobrir per revisar i corregir-ho tot */
           !state.readOnly && !noTk ? el("button", { class: "btn tview", onclick: () => openTripEdit(t) }, "✎ Revisa i corregeix") : null,
           !state.readOnly && noTk ? el("button", { class: "btn tview", onclick: () => { db.collection("trips").doc(t.id).update({ discarded: true }).catch(() => showNote("No s'ha pogut descartar.")); } }, "Descarta") : null,
+          /* 10/12 (Albert): eliminar un tiquet desat (p. ex. duplicat), amb confirmació */
+          !state.readOnly && !noTk ? el("button", { class: "btn tview tdelb", onclick: (e) => { const box = e.target.closest(".tacts"); if (box.querySelector(".tdask")) return;
+            box.append(el("div", { class: "tdask" }, el("p", {}, el("b", {}, "Eliminar aquest tiquet?"), " Desapareix de l'historial i de les estadístiques, i es treuen els preus que venien d'ell."),
+              el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: (ev) => ev.target.closest(".tdask").remove() }, "No"), el("button", { class: "btn danger solid", onclick: () => deleteTrip(t.id) }, "Sí, elimina'l")))); } }, "🗑 Elimina el tiquet") : null,
           !state.readOnly && sampleFn && t.hasImg ? el("button", { class: "btn tview", onclick: () => { state.menu = null; renderMenu(); rereadSaved(t.id); } }, "🔁 Torna a llegir la foto") : null),
         el("div", { class: "tl" }, ...(t.items || []).map((id) => { const pr = (t.prices || {})[id], pu = pr ? perUnit(pr, (t.sizes || {})[id]) : null; return el("div", {}, itemName(id) + (q[id] > 1 ? " ×" + q[id] : ""), pr ? el("span", { class: "tlp" }, " " + eur(pr) + (pu ? " · " + fmtPer(pu) : "")) : null); }).sort((a, b) => a.textContent.localeCompare(b.textContent, "ca")))));
     }
@@ -2248,6 +2255,8 @@ function renderTicket() {
   });
   { const miss = t.lines.filter((l) => l.id && !perUnit(l.eur, l.size)).length; if (miss) pnl.append(el("p", { class: "vhint tmiss" }, "⚠ Falta la mida de " + miss + (miss === 1 ? " producte" : " productes") + ". Escriu-la o fes 📷 a l'envàs per poder comparar preus per kg, litre o unitat (opcional).")); }
   updWarn();
+  { const dp = !t.dupOk && findDupTrip(t); if (dp) pnl.append(el("div", { class: "tdask" }, el("p", {}, el("b", {}, "⚠ Sembla que aquest tiquet ja està desat: "), shopName(dp.ticketShop || dp.shop) + ", " + (dp.ticketDate ? fmtTkDate(dp.ticketDate, dp.ticketTime) : fmtDate(dp.at)) + ", " + eur(dp.total) + "."),
+    el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: () => { state.ticket = null; renderTicket(); } }, "No el desis"), el("button", { class: "btn", onclick: () => { t.dupOk = true; renderTicket(); } }, "És un altre tiquet")))); }
   pnl.append(ul, el("button", { type: "button", class: "btn tadd", onclick: () => { t.lines.push({ text: "", eur: 0, qty: 1, line: null, id: "", nn: "", nc: "Altres", size: "", create: false, manual: true }); renderTicket(); } }, "+ Afegeix una línia"),
     el("div", { class: "vbtns" },
       el("button", { class: "btn primary", onclick: saveTicket }, t.trip ? "Desa els canvis" : "Desa els preus"),
@@ -2539,6 +2548,31 @@ function variantBlock(it0) {
   };
   draw(); return box;
 }
+/* 10/12 (Albert): eliminar un tiquet. La compra queda marcada deleted (no s'esborra del tot, es pot recuperar des de la base de dades);
+   els preus que venien d'aquest tiquet es treuen i, si hi ha un altre tiquet d'aquell súper amb el producte, es posa el seu preu. */
+async function deleteTrip(id) {
+  const tr = (state.trips || []).find((x) => x.id === id); if (!tr) return;
+  const rest = (state.trips || []).filter((x) => x.id !== id && typeof x.total === "number").sort((a, b) => (b.ticketDate || b.at || "").localeCompare(a.ticketDate || a.at || ""));
+  const jobs = [];
+  for (const k of Object.keys(state.prices || {})) {
+    const p = Object.assign({}, state.prices[k]); let ch = false;
+    for (const iid of Object.keys(p)) if (p[iid] && p[iid].trip === id) {
+      delete p[iid]; ch = true;
+      for (const o of rest) { if ((o.ticketShop || o.shop) !== k) continue; const l = (o.tlines || []).find((x) => x.id === iid && x.eur > 0); if (l) { const pu = perUnit(l.eur, l.size); p[iid] = Object.assign({ eur: l.eur, at: o.ticketDate || o.at.slice(0, 10), trip: o.id }, l.text ? { v: l.text } : {}, l.size ? { size: l.size } : {}, pu ? { per: pu.v, perU: pu.u } : {}); break; } }
+    }
+    if (ch) { state.prices[k] = p; jobs.push(db.collection("prices").doc(k).set({ p })); }
+  }
+  jobs.push(db.collection("trips").doc(id).update({ deleted: true, deletedAt: new Date().toISOString() }));
+  state.trips = (state.trips || []).filter((x) => x.id !== id);
+  try { await Promise.all(jobs); showNote("Tiquet eliminat."); } catch (e) { showNote("No s'ha pogut eliminar del tot. Torna-ho a provar."); }
+  renderMenu(); render();
+}
+/* duplicats: mateix súper i data, i mateixa hora o mateix total */
+function findDupTrip(t) {
+  if (!t.date) return null;
+  return (state.trips || []).find((x) => x.id !== t.trip && typeof x.total === "number" && x.ticketDate === t.date && (!t.shop || t.shop === "__new" || (x.ticketShop || x.shop) === t.shop) &&
+    ((t.time && x.ticketTime && x.ticketTime === t.time) || (typeof t.total === "number" && Math.abs(x.total - t.total) < 0.01) || (t.ticketNo && x.ticketNo === t.ticketNo))) || null;
+}
 function startFreeTicket() {
   state.menu = null; renderMenu(); state.lastTrip = null; state.redoTrip = null; state.ticket = null;
   const pnl = $("tpanel"); pnl.hidden = false; window.scrollTo({ top: 0 });
@@ -2563,6 +2597,7 @@ async function saveTicket() {
   const t = state.ticket; if (!t.shop) { showNote("Tria de quina botiga és el tiquet."); return; }
   if (t.shop === "__new") { const k = addShopNamed(t.shopName); if (!k) { showNote("Tria de quina botiga és el tiquet."); return; } t.shop = k; }
   if (t.lines.some((l) => l.reading)) return;
+  if (!t.dupOk && findDupTrip(t)) { showNote("Aquest tiquet sembla repetit. Tria «És un altre tiquet» si el vols desar."); return; }
   const today = new Date().toISOString().slice(0, 10);
   let tripId = t.trip || (t.free ? null : state.lastTrip) || null;
   if (t.free) { const ft = findFreeTrip(t); if (ft) tripId = ft.id; else {
@@ -3450,7 +3485,7 @@ render();
   db.doc("config/main").onSnapshot((s) => { const d = s.data(); state.cfg = d || {}; relCheck(d); state.cats = (d && Array.isArray(d.categories)) ? d.categories : []; state.shops = (d && d.shops && typeof d.shops === "object") ? d.shops : {}; state.routes = (d && d.routes && typeof d.routes === "object") ? d.routes : {}; render(); }, () => {});
   db.collection("prices").onSnapshot((snap) => { const P = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.p && typeof v.p === "object") P[d.id] = v.p; } state.prices = P; render(); }, () => {});
   db.collection("priceLog").onSnapshot((snap) => { state.plog = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); }, () => {});
-  db.collection("trips").onSnapshot((snap) => { state.trips = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
+  db.collection("trips").onSnapshot((snap) => { state.trips = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at && !t.deleted).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
   db.collection("routes").onSnapshot((snap) => { const L = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.pos && typeof v.pos === "object") L[d.id] = v.pos; } state.learn = L; render(); }, () => {});
   db.collection("items").onSnapshot((snap) => {
     state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
