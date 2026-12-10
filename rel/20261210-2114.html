@@ -2314,7 +2314,10 @@ function renderManualPrice() {
   const pr = el("select", { "aria-label": "Producte" }, el("option", { value: "" }, "Tria el producte…"), ...sorted.map((it) => { const o = el("option", { value: it.id }, it.name + (it.note ? " · " + it.note : "")); if (it.id === M.id) o.selected = true; return o; }));
   pr.onchange = () => { M.id = pr.value; const it = state.items.find((x) => x.id === M.id); if (it && !M.size && it.note) { const seg = it.note.split("·").map((x) => x.trim()).filter((x) => parseSize(x)); if (seg.length) M.size = seg.join(" · "); } renderManualPrice(); };
   const sh = el("select", { "aria-label": "Súper" }, el("option", { value: "" }, "Tria el súper…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === M.shop) o.selected = true; return o; }));
-  sh.onchange = () => { M.shop = sh.value; renderManualPrice(); };
+  sh.append(el("option", { value: "__add" }, "＋ Un altre súper…"));
+  sh.onchange = () => { if (sh.value === "__add") { M.addShop = true; M.shop = ""; } else { M.shop = sh.value; M.addShop = false; } renderManualPrice(); };
+  const ns = M.addShop ? el("input", { type: "text", class: "ttot ttown", placeholder: "Nom del súper", "aria-label": "Nom del súper nou" }) : null;
+  const nsRow = ns ? el("div", { class: "vhint catrow" }, ns, el("button", { type: "button", class: "btn primary", onclick: () => { const k = addShopNamed(ns.value); if (k) { M.shop = k; M.addShop = false; renderManualPrice(); } } }, "Afegeix")) : null;
   const ev = el("input", { type: "text", inputmode: "decimal", class: "ttot", value: M.eur, placeholder: "0,00", "aria-label": "Preu en euros" });
   const sz = el("input", { type: "text", class: "ttot ttown", value: M.size, placeholder: "p. ex. 1 l, 500 g, 6 × 1,5 l", "aria-label": "Mida" });
   const dt = el("input", { type: "date", class: "ttot tdate", value: M.date, "aria-label": "Data" });
@@ -2325,7 +2328,7 @@ function renderManualPrice() {
   upd();
   pnl.replaceChildren(el("h4", {}, "Afegeix un preu"),
     el("p", { class: "vhint" }, "Per apuntar un preu que has vist (a la prestatgeria, a la web…) sense tiquet. Serveix per comparar súpers, però no compta com a compra."),
-    el("label", { class: "vhint catrow" }, "Producte: ", pr), el("label", { class: "vhint catrow" }, "Súper: ", sh),
+    el("label", { class: "vhint catrow" }, "Producte: ", pr), el("label", { class: "vhint catrow" }, "Súper: ", sh), nsRow, !M.shop && !M.addShop ? el("p", { class: "vhint tmiss" }, "Cal triar a quin súper l'has vist o comprat.") : null,
     el("label", { class: "vhint catrow" }, "Preu (€): ", ev), el("label", { class: "vhint catrow" }, "Mida: ", sz), out,
     el("label", { class: "vhint catrow" }, "Data: ", dt),
     old ? el("p", { class: "vhint" }, "Preu que hi ha ara a " + shopName(M.shop) + ": " + eur(old.eur) + (old.at ? " (" + old.at.split("-").reverse().join("/") + (old.manual ? ", apuntat a mà" : ", del tiquet") + ")" : "")) : null,
