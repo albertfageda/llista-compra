@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-1557",
+   "at": "2026-12-10T14:57+00:00",
+   "desc": "Llista: en triar un producte del filtrat (cerca o dictat), la llista es desplaça fins al producte i el ressalta mentre tries les unitats."
+  },
+  {
    "id": "20261205-2009",
    "at": "2026-12-05T19:09+00:00",
    "desc": "Historial: només compres amb tiquet; les acabades sense tiquet van a «Pendents de tiquet» (plegat), amb «Afegeix el tiquet» o «Descarta» (amaga, no esborra)."

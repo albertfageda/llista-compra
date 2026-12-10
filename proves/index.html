@@ -824,6 +824,8 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 body.lefty .add .addbtns { align-items: flex-start; }
 #qtybar .qn .qnm { display: block; margin-top: 4px; padding: 3px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent); font: 600 .8rem var(--font-body); cursor: pointer; }
 #qtybar .qb.hot { background: var(--accent) !important; color: #fff !important; animation: qhot 1.2s ease-in-out 3; }
+#list .spot { outline: 3px solid var(--accent) !important; outline-offset: 1px; border-radius: 999px; animation: spot 1s ease-in-out 2; position: relative; z-index: 1; }
+@keyframes spot { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); } }
 @keyframes qhot { 50% { transform: scale(1.15); } }
 .addmore.top { margin: 0 0 10px; display: flex; align-items: center; justify-content: flex-start !important; gap: 10px; padding: 6px 12px 6px 6px; text-align: left; color: var(--fg); border-radius: 999px !important; }
 .addmore.top > span:last-child { flex: 1; text-align: left; }
@@ -954,7 +956,7 @@ function renderSheet(pool, list) {
     if (!items.length) continue;
     const blk = el("div", { class: "blk hue", style: hueStyle(cat), "data-cat": cat }, el("h3", {}, catIcon(cat), cat));
     for (const it of items) {
-      blk.append(el("button", { class: "it" + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
+      blk.append(el("button", { class: "it" + (state.qtyFor === it.id ? " spot" : "") + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
         onclick: () => toggleNeed(it) },
         (() => { const b = el("span", { class: "b", "aria-hidden": "true" }); if (it.needed) b.innerHTML = '<svg viewBox="0 0 10 10" width="62%" height="62%"><path d="M2 2l6 6M8 2l-6 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>'; return b; })(), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null),
         Array.isArray(it.shops) && it.shops.length ? el("span", { class: "shp", role: "button", tabindex: "0", "aria-label": "Súper: " + it.shops.map((k) => state.shops[k] || k).join(", ") + ". Toca per canviar-lo",
@@ -1202,12 +1204,17 @@ const QUNITS = ["u", "kg", "g", "L", "paquet", "caixa", "ampolla", "llauna", "pa
 let qtyTimer = null;
 function toggleNeed(it) {
   if (it.needed) { write(it.id, { needed: false, bought: false, qty: null, unit: null }); if (state.qtyFor === it.id) closeQty(); }
-  else { write(it.id, { needed: true, bought: false }); openQty(it.id); if (state.q) { $("q").value = ""; state.q = ""; syncClr(); render(); } }
+  else { write(it.id, { needed: true, bought: false }); openQty(it.id); if (state.q) { $("q").value = ""; state.q = ""; syncClr(); render(); spotItem(it.id); } }
 }
+/* 10/12 (Albert): en triar un producte del filtrat, la llista torna sencera però es desplaça fins al producte i el ressalta
+   mentre tries les unitats, per confirmar visualment quin producte i quantes */
+function spotItem(id) { requestAnimationFrame(() => { const r = document.querySelector('#list [data-id="' + id + '"]'); if (!r) return; r.classList.add("spot");
+  const bar = $("qtybar"), bh = bar && !bar.hidden ? bar.offsetHeight : 0, rc = r.getBoundingClientRect(), top = window.scrollY + rc.top - Math.max(140, (window.innerHeight - bh - rc.height) / 2);
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); }); }
 /* 30/11 (Albert): openQty(id, 0) = producte acabat d'afegir: surt a 0 (sense marcar) i amb el + destacat; si no toques res, queda sense marcar */
 function openQty(id, start, sticky) { const it = state.items.find((x) => x.id === id); state.qtyFor = id; state.qd = { q: start === 0 ? 0 : (it && it.qty) || 1, fresh: start === 0, sticky: !!sticky }; renderQty(); }
 let qtyWrite = null;
-function closeQty() { state.qtyFor = null; state.qd = null; clearTimeout(qtyTimer); $("qtybar").hidden = true; }
+function closeQty() { document.querySelectorAll("#list .spot").forEach((x) => x.classList.remove("spot")); state.qtyFor = null; state.qd = null; clearTimeout(qtyTimer); $("qtybar").hidden = true; }
 function renderQty() {
   const bar = $("qtybar"); const it = state.items.find((x) => x.id === state.qtyFor);
   if (!it || state.readOnly) { bar.hidden = true; return; }
@@ -2494,7 +2501,13 @@ async function write(id, patch) {
   }
 }
 
+/* 10/12: mentre tries unitats, el producte ressaltat no es mou de lloc encara que la llista es redibuixi (canvis d'un altre mòbil...) */
 function render() {
+  const spId = state.qtyFor, sp0 = spId && document.querySelector('#list [data-id="' + spId + '"]'), top0 = sp0 ? sp0.getBoundingClientRect().top : null;
+  renderInner();
+  if (top0 != null) { const sp1 = document.querySelector('#list [data-id="' + spId + '"]'); if (sp1) { const d = sp1.getBoundingClientRect().top - top0; if (Math.abs(d) > 2) window.scrollBy(0, d); } }
+}
+function renderInner() {
   $("modeHome").setAttribute("aria-pressed", state.mode === "home");
   $("modeShop").setAttribute("aria-pressed", state.mode === "shop");
   /* 29/11 (Albert): a «Al súper» no hi ha caixa de cerca; només queda el menú ☰ */
@@ -2667,7 +2680,7 @@ function itemRow(it) {
   const cls = (shop ? (it.bought ? "bought" : "") : (it.needed ? "needed" : "")) + (it.bold ? " bold" : "");
   const box = el("span", { class: "box", "aria-hidden": "true" }); box.innerHTML = ICONS;
   const label = shop ? (it.bought ? "Desmarca " : "Marca com a comprat ") : (it.needed ? "Treu la creu de " : "Posa la creu a ");
-  const row = el("button", { class: "row", "aria-label": label + it.name, "data-id": it.id, onclick: () => {
+  const row = el("button", { class: "row" + (state.qtyFor === it.id ? " spot" : ""), "aria-label": label + it.name, "data-id": it.id, onclick: () => {
     if (shop) { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); }
     else toggleNeed(it);
   } }, box, el("span", { class: "meta" }, el("span", { class: "name" }, it.needed && fmtQty(it) ? el("span", { class: "qtag" }, fmtQty(it)) : null, pdot(it), it.name), it.note ? el("span", { class: "sub" }, it.note) : null),
