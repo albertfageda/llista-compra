@@ -810,6 +810,7 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .pendtk .trip { margin-top: 8px; }
 .trip .tnotk { font: 600 .8rem var(--font-body); color: var(--muted); white-space: nowrap; }
 .trip .tl .tlp { display: block; color: var(--muted); font-size: .85em; }
+.smadd .smcam { flex: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.1rem; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ttot.tdate { width: 10em; } .ttot.ttime { width: 6.5em; }
 .tadd { margin: 8px 0 0; }
@@ -1163,13 +1164,31 @@ function renderShopsPanel(w) {
           el("button", { class: "btn danger solid", onclick: () => { state.shopDel = null; const shops = Object.assign({}, state.shops); const off = Object.assign({}, state.cfg.shopsOff || {}, { [k]: shops[k] }); delete shops[k]; saveShops(shops, off); } }, "Sí, treu-lo"))));
       continue;
     }
-    card.append(el("div", { class: "smrow" }, el("span", { class: "smn" }, state.shops[k], el("span", { class: "smc" }, n ? n + (n === 1 ? " producte" : " productes") : "cap producte")),
+    const inf = (state.cfg.shopInfo || {})[k];
+    card.append(el("div", { class: "smrow" }, el("span", { class: "smn" }, state.shops[k], el("span", { class: "smc" }, (inf && inf.town ? inf.town + " · " : "") + (n ? n + (n === 1 ? " producte" : " productes") : "cap producte"))),
       el("button", { class: "smx", "aria-label": "Treu " + state.shops[k], onclick: () => { state.shopDel = k; renderMenu(); } }, "Treu")));
   }
   w.append(card);
-  const inp = el("input", { placeholder: "Nom del súper", "aria-label": "Nom del súper nou", autocomplete: "off", onkeydown: (e) => { if (e.key === "Enter") { addShopNamed(inp.value); inp.value = ""; } } });
+  /* 10/12 (Albert): el súper també es pot afegir fent una foto (rètol, tiquet, bossa...): la IA n'omple el nom, i la població i l'adreça si hi surten */
+  const SP = state.shopPhoto = state.shopPhoto || {};
+  const doAdd = () => { const v = inp.value.trim(); if (!v) return; const k = addShopNamed(v); if (k && (SP.town || SP.address)) { const info = Object.assign({}, state.cfg.shopInfo || {}, { [k]: { town: SP.town || "", address: SP.address || "" } }); state.cfg.shopInfo = info; db.doc("config/main").update({ shopInfo: info }).catch(() => {}); } state.shopPhoto = {}; renderMenu(); };
+  const inp = el("input", { placeholder: "Nom del súper", value: SP.name || "", "aria-label": "Nom del súper nou", autocomplete: "off", oninput: () => { SP.name = inp.value; }, onkeydown: (e) => { if (e.key === "Enter") doAdd(); } });
+  const fin = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "" });
+  fin.onchange = async () => { const f = fin.files && fin.files[0]; fin.value = ""; if (!f || !sampleFn) return;
+    SP.busy = true; SP.msg = ""; renderMenu();
+    try { let blob = f; try { const bmp = await createImageBitmap(f); const sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85)) || f; } catch (er) {}
+      const r = await sampleFn.json("A la foto hi ha el rètol d'una botiga o supermercat, un tiquet, una bossa o un logotip. Digues el NOM COMERCIAL de la botiga (p. ex. Mercadona, Bonpreu, Esclat, Lidl, Aldi, Caprabo, Ametller Origen, Fruites Pere), no la raó social (p. ex. «BON PREU SAU» en un tiquet d'Esclat és Esclat). Si hi surten, també la població (town) i l'adreça (address). Si no hi ha cap botiga, name \"\". Respon NOMÉS amb JSON: {\"name\":\"Esclat\",\"town\":\"Olot\",\"address\":\"C/ Josep Tarradellas, 3\"}", { images: [blob], modelTier: "fast" });
+      const g = (k) => r && typeof r[k] === "string" ? r[k].trim() : "";
+      if (g("name")) { SP.name = cap(g("name")); SP.town = g("town"); SP.address = g("address"); } else SP.msg = "No he reconegut cap botiga a la foto. Escriu-ne el nom.";
+    } catch (er) { SP.msg = "No s'ha pogut llegir la foto. Escriu el nom a mà."; }
+    SP.busy = false; renderMenu(); };
+  const cam = sampleFn ? el("button", { type: "button", class: "ibtn smcam", "aria-label": "Fes una foto al rètol o al tiquet del súper", onclick: () => fin.click() }, "📷") : null;
   const add = el("section", { class: "mcard shopsm" }, el("h3", {}, "Afegeix un súper"),
-    el("div", { class: "smadd" }, inp, el("button", { class: "btn primary", onclick: () => { addShopNamed(inp.value); inp.value = ""; } }, "Afegeix a la llista")));
+    el("div", { class: "smadd" }, inp, cam, fin, el("button", { class: "btn primary", onclick: doAdd }, "Afegeix a la llista")),
+    SP.busy ? el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "Llegint la foto…") : null,
+    !SP.busy && SP.msg ? el("p", { class: "vhint tmiss" }, SP.msg) : null,
+    !SP.busy && (SP.town || SP.address) ? el("p", { class: "vhint" }, "📍 " + [SP.address, SP.town].filter(Boolean).join(" · ")) : null,
+    sampleFn && !SP.busy && !SP.name ? el("p", { class: "vhint" }, "📷 Pots fer una foto al rètol, a un tiquet o a una bossa i s'omple sol.") : null);
   const off = state.cfg.shopsOff || {};
   const sug = SHOP_CANDIDATES.concat(Object.values(off)).filter((c, i, a) => a.indexOf(c) === i && !Object.values(state.shops).some((v) => norm(v) === norm(c))).sort((a, b) => a.localeCompare(b, "ca"));
   if (sug.length) add.append(el("div", { class: "smsug" }, ...sug.map((c) => el("button", { class: "chip", onclick: () => addShopNamed(c) }, "+ " + c))));

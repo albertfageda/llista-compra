@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2054",
+   "at": "2026-12-10T19:54+00:00",
+   "desc": "Súpers: botó 📷 per afegir un súper fent una foto (rètol, tiquet o bossa); la IA n'omple el nom i, si hi surten, la població i l'adreça."
+  },
+  {
    "id": "20261210-2052",
    "at": "2026-12-10T19:52+00:00",
    "desc": "Tiquets: si el súper del tiquet no és a la llista, s'hi afegeix sol en desar (amb el seu nom), i el tiquet guarda nom, població i adreça com fins ara."
