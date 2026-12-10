@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2056",
+   "at": "2026-12-10T19:56+00:00",
+   "desc": "Botons de foto (afegir súper i mida de l'envàs al tiquet) amb la mateixa icona de càmera verda que la resta de l'app."
+  },
+  {
    "id": "20261210-2054",
    "at": "2026-12-10T19:54+00:00",
    "desc": "Súpers: botó 📷 per afegir un súper fent una foto (rètol, tiquet o bossa); la IA n'omple el nom i, si hi surten, la població i l'adreça."

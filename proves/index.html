@@ -810,6 +810,9 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .pendtk .trip { margin-top: 8px; }
 .trip .tnotk { font: 600 .8rem var(--font-body); color: var(--muted); white-space: nowrap; }
 .trip .tl .tlp { display: block; color: var(--muted); font-size: .85em; }
+.camb { background: var(--accent) !important; color: #fff !important; border: 0 !important; display: inline-grid; place-items: center; cursor: pointer; }
+.camb svg { width: 20px; height: 20px; }
+.camb[disabled] { opacity: .4; }
 .smadd .smcam { flex: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.1rem; }
 .tdt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ttot.tdate { width: 10em; } .ttot.ttime { width: 6.5em; }
@@ -1151,6 +1154,9 @@ function addShopNamed(name) {
   saveShops(Object.assign({}, state.shops, { [k]: name }), off);
   return k;
 }
+/* 10/12 (Albert): botó de càmera amb la mateixa icona que la resta de l'app */
+const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function camBtn(cls, label, fn) { const b = el("button", { type: "button", class: cls + " camb", "aria-label": label, onclick: fn }); b.innerHTML = CAM_SVG; return b; }
 function renderShopsPanel(w) {
   const keys = Object.keys(state.shops).sort((a, b) => state.shops[a].localeCompare(state.shops[b], "ca"));
   w.append(el("p", { class: "vhint" }, "Els súpers on compreu. Els fa servir el pla de compra i la fitxa de cada producte."));
@@ -1182,7 +1188,7 @@ function renderShopsPanel(w) {
       if (g("name")) { SP.name = cap(g("name")); SP.town = g("town"); SP.address = g("address"); } else SP.msg = "No he reconegut cap botiga a la foto. Escriu-ne el nom.";
     } catch (er) { SP.msg = "No s'ha pogut llegir la foto. Escriu el nom a mà."; }
     SP.busy = false; renderMenu(); };
-  const cam = sampleFn ? el("button", { type: "button", class: "ibtn smcam", "aria-label": "Fes una foto al rètol o al tiquet del súper", onclick: () => fin.click() }, "📷") : null;
+  const cam = sampleFn ? camBtn("ibtn smcam", "Fes una foto al rètol o al tiquet del súper", () => fin.click()) : null;
   const add = el("section", { class: "mcard shopsm" }, el("h3", {}, "Afegeix un súper"),
     el("div", { class: "smadd" }, inp, cam, fin, el("button", { class: "btn primary", onclick: doAdd }, "Afegeix a la llista")),
     SP.busy ? el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "Llegint la foto…") : null,
@@ -2200,7 +2206,7 @@ function renderTicket() {
       const si = el("input", { type: "text", value: l.size || "", placeholder: "p. ex. 480 g, 6 × 1,5 l, 4 u", "aria-label": "Mida de " + l.text });
       out = el("span", { class: "tper" });
       si.oninput = () => { l.size = si.value.trim(); upd(); };
-      const cam = el("button", { type: "button", class: "tcam", "aria-label": "Foto a l'envàs de " + l.text, disabled: l.reading ? "" : null, onclick: () => { l.shots = []; state.sizeLine = l; $("sizeFile").click(); } }, "📷");
+      const cam = camBtn("tcam", "Foto a l'envàs de " + l.text, () => { l.shots = []; state.sizeLine = l; $("sizeFile").click(); }); if (l.reading) cam.disabled = true;
       sz = el("div", { class: "tsize" }, el("span", { class: "tsl" }, "Mida"), si, cam, out);
       upd(); if (!perUnit(l.eur, l.size)) sz.querySelector(".tsl").textContent = "Falta la mida";
       if (l.reading) shots = el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), (l.shots && l.shots.length > 1 ? "Llegint les 2 fotos…" : "Llegint la foto…") + " Busco la mida i les unitats.");
