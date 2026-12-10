@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2052",
+   "at": "2026-12-10T19:52+00:00",
+   "desc": "Tiquets: si el súper del tiquet no és a la llista, s'hi afegeix sol en desar (amb el seu nom), i el tiquet guarda nom, població i adreça com fins ara."
+  },
+  {
    "id": "20261210-1557",
    "at": "2026-12-10T14:57+00:00",
    "desc": "Llista: en triar un producte del filtrat (cerca o dictat), la llista es desplaça fins al producte i el ressalta mentre tries les unitats."

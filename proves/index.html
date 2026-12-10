@@ -2113,7 +2113,9 @@ async function readTicket(file, opts) {
     const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
     const lines = Array.isArray(r && r.lines) ? r.lines : [];
     const shopName = norm(r && r.shop || "");
-    let shop = Object.keys(state.shops).find((k) => shopName && (norm(state.shops[k]).includes(shopName) || shopName.includes(norm(state.shops[k])))) || state.shop || "";
+    let shop = Object.keys(state.shops).find((k) => shopName && (norm(state.shops[k]).includes(shopName) || shopName.includes(norm(state.shops[k])))) || "";
+    /* 10/12 (Albert): si el súper del tiquet no és a la llista, es proposa afegir-lo (es crea en desar) */
+    if (!shop && r && typeof r.shop === "string" && r.shop.trim().length > 1) shop = "__new"; else if (!shop) shop = state.shop || "";
     const sv = (k) => r && typeof r[k] === "string" ? r[k].trim() : "";
     state.ticket = { shop, shopName: (r && r.shop) || "", town: sv("town"), address: sv("address"), date: /^\d{4}-\d{2}-\d{2}$/.test(sv("date")) ? sv("date") : "", time: /^\d{1,2}:\d{2}$/.test(sv("time")) ? sv("time") : "", ticketNo: sv("ticketNo"), pay: ["targeta", "efectiu", "mòbil"].includes(sv("pay")) ? sv("pay") : "", discount: r && typeof r.discount === "number" && r.discount > 0 ? Math.round(r.discount * 100) / 100 : null, vat: r && typeof r.vat === "number" && r.vat > 0 ? Math.round(r.vat * 100) / 100 : null, units: r && Number.isInteger(r.units) && r.units > 0 ? r.units : null, total: r && typeof r.total === "number" && r.total > 0 ? Math.round(r.total * 100) / 100 : null, lines: lines.filter((l) => typeof l.unit === "number" && l.unit > 0).map((l) => ({ line: typeof l.line === "number" && l.line > 0 ? l.line : null, text: String(l.text || ""), eur: Math.round(l.unit * 100) / 100, qty: typeof l.qty === "number" && l.qty > 0 ? l.qty : 1, id: Number.isInteger(l.match) && state.items[l.match] ? state.items[l.match].id : "", nn: typeof l.name === "string" ? l.name.trim() : "", nc: catOrder().includes(l.cat) ? l.cat : "Altres", size: typeof l.size === "string" ? l.size.trim() : "", kg: typeof l.kg === "number" && l.kg > 0 ? l.kg : null, perKg: typeof l.perKg === "number" && l.perKg > 0 ? l.perKg : null })).map(fixWeighed).map((l) => { if (!l.id && l.nn) { const ex = state.items.find((it) => norm(it.name) === norm(l.nn)); if (ex) l.id = ex.id; } l.create = false; /* 30/11 (Albert): els productes nous surten desmarcats; només es creen si es marquen */ return l; }) };
     if (freeT) state.ticket.free = true;
@@ -2129,8 +2131,9 @@ async function readTicket(file, opts) {
 function renderTicket() {
   const t = state.ticket, pnl = $("tpanel"); if (!t) { pnl.hidden = true; return; }
   pnl.hidden = false; pnl.replaceChildren();
-  const sel = el("select", { "aria-label": "Botiga" }, el("option", { value: "" }, "Tria la botiga…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === t.shop) o.selected = true; return o; }));
-  sel.onchange = () => { t.shop = sel.value; if (t.free) renderTicket(); };
+  const sel = el("select", { "aria-label": "Botiga" }, el("option", { value: "" }, "Tria la botiga…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === t.shop) o.selected = true; return o; }),
+    t.shopName && !Object.keys(state.shops).some((k) => norm(state.shops[k]) === norm(t.shopName)) ? (() => { const o = el("option", { value: "__new" }, "＋ " + cap(t.shopName.trim()) + " (súper nou)"); if (t.shop === "__new") o.selected = true; return o; })() : null);
+  sel.onchange = () => { t.shop = sel.value; renderTicket(); };
   const matched = t.lines.filter((l) => l.id).length;
   /* 30/11 (Albert): el total és el TOTAL imprès al tiquet (no la suma calculada), i es pot corregir abans de desar */
   if (t.total == null) t.total = Math.round(t.lines.reduce((x, l) => x + (l.line || l.eur * (l.qty || 1)), 0) * 100) / 100;
@@ -2146,7 +2149,7 @@ function renderTicket() {
   const dt = el("input", { type: "date", value: t.date || "", "aria-label": "Data del tiquet", class: "ttot tdate" }); dt.onchange = () => { t.date = /^\d{4}-\d{2}-\d{2}$/.test(dt.value) ? dt.value : ""; if (t.free) renderTicket(); };
   const tm = el("input", { type: "time", value: t.time || "", "aria-label": "Hora del tiquet", class: "ttot ttime" }); tm.onchange = () => { t.time = tm.value || ""; };
   pnl.append(el("h4", {}, t.trip ? "Revisa el tiquet" : "Preus del tiquet"), el("label", { class: "vhint catrow" }, "Botiga: ", sel), el("label", { class: "vhint catrow" }, "Població: ", twn),
-    el("div", { class: "vhint catrow tdt" }, "Data: ", dt, tm), t.address ? el("p", { class: "vhint" }, t.address) : null,
+    el("div", { class: "vhint catrow tdt" }, "Data: ", dt, tm), t.shop === "__new" ? el("p", { class: "vhint tfree" }, "🏪 «" + cap(t.shopName.trim()) + "» no és a la teva llista de súpers: s'hi afegirà en desar el tiquet.") : null, t.address ? el("p", { class: "vhint" }, t.address) : null,
     el("label", { class: "vhint catrow" }, "Total del tiquet (€): ", tot),
     t.free ? (() => { const ft = findFreeTrip(t); return el("p", { class: "vhint tfree" }, ft ? "🧾 S'afegirà a la compra de " + shopName(ft.shop) + " del " + fmtDate(ft.at) + " (" + (ft.items || []).length + " productes marcats)." : "🧾 Es desarà com a compra nova" + (t.date ? " del " + fmtTkDate(t.date, t.time) : " d'avui") + "."); })() : null, el("p", { class: "vhint" }, matched + " de " + t.lines.length + " línies relacionades amb la llista. Revisa-les i corregeix el que calgui."), warn);
   const ul = el("div", { class: "tlines" });
@@ -2293,6 +2296,7 @@ async function rereadSaved(id) {
 }
 async function saveTicket() {
   const t = state.ticket; if (!t.shop) { showNote("Tria de quina botiga és el tiquet."); return; }
+  if (t.shop === "__new") { const k = addShopNamed(t.shopName); if (!k) { showNote("Tria de quina botiga és el tiquet."); return; } t.shop = k; }
   if (t.lines.some((l) => l.reading)) return;
   const today = new Date().toISOString().slice(0, 10);
   let tripId = t.trip || (t.free ? null : state.lastTrip) || null;
