@@ -808,6 +808,11 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .pendtk { margin-top: 16px; border: 1px dashed var(--line); border-radius: 16px; padding: 8px 12px; }
 .pendtk > summary { font: 600 .95rem var(--font-body); color: var(--muted); cursor: pointer; display: flex; justify-content: space-between; }
 .pendtk .trip { margin-top: 8px; }
+.trip summary { align-items: center !important; }
+.trip summary .tinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.trip summary .tinfo .tsh { font-weight: 600; font-size: .95rem; }
+.trip summary .tinfo .ts { flex: none; overflow-wrap: anywhere; }
+.trip summary .tt { flex: none; white-space: nowrap; }
 .trip .tnotk { font: 600 .8rem var(--font-body); color: var(--muted); white-space: nowrap; }
 .trip .tl .tlp { display: block; color: var(--muted); font-size: .85em; }
 .camb { background: var(--accent) !important; color: #fff !important; border: 0 !important; display: inline-grid; place-items: center; cursor: pointer; }
@@ -1798,7 +1803,10 @@ function renderMenu() {
       const noTk = typeof t.total !== "number";
       const q = t.qty || {};
       (noTk ? pend : w).append(el("details", { class: "trip" + (noTk ? " notk" : "") },
-        el("summary", {}, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "ts" }, shopName(t.ticketShop || t.shop) + (t.ticketTown ? " " + t.ticketTown : "") + " · " + (t.items || []).length + " productes"), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : el("span", { class: "tt tnotk" }, "sense tiquet"), el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
+        el("summary", {}, /* 10/12 (Albert): data, súper, població/adreça i productes en files a l'esquerra; preu a la dreta */
+          el("span", { class: "tinfo" }, el("span", { class: "td" }, fmtDate(t.at)), el("span", { class: "tsh" }, shopName(t.ticketShop || t.shop)),
+            (t.ticketTown || t.ticketAddr) ? el("span", { class: "ts" }, [t.ticketAddr, t.ticketTown].filter(Boolean).join(" · ")) : null,
+            el("span", { class: "ts" }, (t.items || []).length + ((t.items || []).length === 1 ? " producte" : " productes"))), typeof t.total === "number" ? el("span", { class: "tt" }, eur(t.total)) : el("span", { class: "tt tnotk" }, "sense tiquet"), el("span", { class: "tchev", "aria-hidden": "true" }, "›")),
         (t.ticketDate || t.ticketAddr) ? el("p", { class: "vhint" }, "🧾 " + [t.ticketDate ? fmtTkDate(t.ticketDate, t.ticketTime) : "", t.ticketAddr, t.ticketTown].filter(Boolean).join(" · ")) : null,
         (t.pay || t.discount || t.vat || t.units || t.ticketNo) ? el("p", { class: "vhint" }, [t.units ? t.units + " articles" : "", t.pay ? "pagat amb " + t.pay : "", t.discount ? "estalvi " + eur(t.discount) : "", t.vat ? "IVA " + eur(t.vat) : "", t.ticketNo ? "tiquet núm. " + t.ticketNo : ""].filter(Boolean).join(" · ")) : null,
         el("div", { class: "tacts" }, t.hasImg ? el("button", { class: "btn tview", onclick: () => showTicketImg(t.id) }, "🧾 Veure el tiquet") : null,

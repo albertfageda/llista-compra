@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2202",
+   "at": "2026-12-10T21:02+00:00",
+   "desc": "Historial: targetes de compra en files (data, súper, adreça i població, nombre de productes) amb el preu a la dreta."
+  },
+  {
    "id": "20261210-2117",
    "at": "2026-12-10T20:17+00:00",
    "desc": "«Afegeix un preu» com «Afegeix un tiquet»: foto de l'etiqueta del preu (o galeria) que llegeix la IA (producte, preu, mida, súper, oferta) o a mà; la foto es desa."
