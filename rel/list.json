@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261210-2209",
+   "at": "2026-12-10T21:09+00:00",
+   "desc": "Historial: preu a la primera fila, al costat de la data; a sota, súper, adreça i població, i productes, una línia per concepte a tota l'amplada."
+  },
+  {
    "id": "20261210-2202",
    "at": "2026-12-10T21:02+00:00",
    "desc": "Historial: targetes de compra en files (data, súper, adreça i població, nombre de productes) amb el preu a la dreta."

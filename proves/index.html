@@ -809,7 +809,13 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .pendtk > summary { font: 600 .95rem var(--font-body); color: var(--muted); cursor: pointer; display: flex; justify-content: space-between; }
 .pendtk .trip { margin-top: 8px; }
 .trip summary { align-items: center !important; }
-.trip summary .tinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* 10/12 (Albert): 1a fila data · preu · fletxa; a sota, una línia per concepte a tota l'amplada */
+.trip summary { display: grid !important; grid-template-columns: 1fr auto auto; column-gap: 10px; row-gap: 2px; }
+.trip summary .tinfo { display: contents; }
+.trip summary .tinfo > :not(.td) { grid-column: 1 / -1; }
+.trip summary .tinfo .td { grid-row: 1; grid-column: 1; }
+.trip summary .tt { grid-row: 1; grid-column: 2; }
+.trip summary .tchev { grid-row: 1; grid-column: 3; }
 .trip summary .tinfo .tsh { font-weight: 600; font-size: .95rem; }
 .trip summary .tinfo .ts { flex: none; overflow-wrap: anywhere; }
 .trip summary .tt { flex: none; white-space: nowrap; }
