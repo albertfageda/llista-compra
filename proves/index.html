@@ -826,10 +826,10 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .camb[disabled] { opacity: .4; }
 .smadd .smcam { flex: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.1rem; }
 .pblock { display: grid; gap: 4px; margin-top: 6px; }
-.prow { display: grid; grid-template-columns: 1fr auto auto; column-gap: 8px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; }
-.prow.best { border-color: var(--accent); }
-.prow .pk { font-weight: 600; } .prow .ppu { color: var(--accent); font: 600 .85rem var(--font-body); }
-.prow .pv { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
+.pxrow { display: grid; grid-template-columns: 1fr auto auto; column-gap: 8px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.pxrow.best { border-color: var(--accent); }
+.pxrow .pk { font-weight: 600; } .pxrow .ppu { color: var(--accent); font: 600 .85rem var(--font-body); }
+.pxrow .pv { grid-column: 1 / -1; color: var(--muted); font-size: .8rem; }
 .vsw { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; accent-color: var(--accent); }
 .vsw input { width: 20px; height: 20px; margin-top: 2px; flex: none; } .vsw span { display: grid; } .vsw small { color: var(--muted); }
 .vcard { border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; display: grid; gap: 4px; } .vcard.fav { border-color: var(--accent); }
@@ -2490,7 +2490,7 @@ function priceRows(id) {
 function priceBlock(id) {
   const rows = priceRows(id); if (!rows.length) return null;
   return el("div", { class: "pblock" }, el("label", { class: "lpl" }, "Preus per súper (el més barat, primer)"),
-    ...rows.map((x, i) => el("div", { class: "prow" + (i === 0 && rows.length > 1 ? " best" : "") },
+    ...rows.map((x, i) => el("div", { class: "pxrow" + (i === 0 && rows.length > 1 ? " best" : "") },
       el("span", { class: "pk" }, shopName(x.k)), el("b", {}, eur(x.p.eur)), x.pu ? el("span", { class: "ppu" }, fmtPer(x.pu)) : null,
       el("span", { class: "pv" }, [x.p.v || x.p.size || "", x.p.at ? x.p.at.split("-").reverse().slice(0, 2).join("/") : "", x.p.manual ? "a mà" : ""].filter(Boolean).join(" · ")))));
 }

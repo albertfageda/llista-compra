@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261211-2132",
+   "at": "2026-12-11T20:32+00:00",
+   "desc": "Compra: files alineades a l'esquerra (conflicte de classe amb els preus)"
+  },
+  {
    "id": "20261211-0011",
    "at": "2026-12-10T23:11+00:00",
    "desc": "Estadístiques completes amb període (mes, any, tot): despesa per mes i setmana amb mitjana i any anterior, per súper, per secció, evolució del preu d'un producte en €/kg-l, estalvi possible, freqüència de compra, descomptes, dia i hora, i marca blanca."
