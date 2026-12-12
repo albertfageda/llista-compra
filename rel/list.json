@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261212-1541",
+   "at": "2026-12-12T14:41+00:00",
+   "desc": "Llista: el contorn verd del producte triat es veu sencer"
+  },
+  {
    "id": "20261211-2132",
    "at": "2026-12-11T20:32+00:00",
    "desc": "Compra: files alineades a l'esquerra (conflicte de classe amb els preus)"

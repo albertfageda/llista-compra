@@ -855,8 +855,8 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 body.lefty .add .addbtns { align-items: flex-start; }
 #qtybar .qn .qnm { display: block; margin-top: 4px; padding: 3px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent); font: 600 .8rem var(--font-body); cursor: pointer; }
 #qtybar .qb.hot { background: var(--accent) !important; color: #fff !important; animation: qhot 1.2s ease-in-out 3; }
-#list .spot { outline: 3px solid var(--accent) !important; outline-offset: 1px; border-radius: 999px; animation: spot 1s ease-in-out 2; position: relative; z-index: 1; }
-@keyframes spot { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); } }
+#list .spot { outline: 3px solid var(--accent) !important; outline-offset: -3px; border-radius: 999px; animation: spot 1s ease-in-out 2; position: relative; z-index: 1; }
+@keyframes spot { 50% { box-shadow: inset 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); } }
 @keyframes qhot { 50% { transform: scale(1.15); } }
 .addmore.top { margin: 0 0 10px; display: flex; align-items: center; justify-content: flex-start !important; gap: 10px; padding: 6px 12px 6px 6px; text-align: left; color: var(--fg); border-radius: 999px !important; }
 .addmore.top > span:last-child { flex: 1; text-align: left; }
