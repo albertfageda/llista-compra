@@ -645,7 +645,7 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .ssum .ssr small { color: var(--muted); font-size: .75rem; font-weight: 400; } .ssum .tot { font-weight: 600; } .ssum .tot.best { color: var(--accent); }
 .ssum .sim { color: color-mix(in srgb, #c27c0e 70%, var(--fg)); border-top: 1.5px dashed color-mix(in srgb, var(--est) 55%, var(--line)); } .ssum .sim b { font-style: italic; }
 .ssum .ssbtn { padding: 4px 18px 14px; } .ssum .ssbtn .btn { width: 100%; }
-.prow .pest { font-style: italic; color: color-mix(in srgb, #5a62b0 80%, var(--fg)); }
+.prow .pest { font-style: italic; color: color-mix(in srgb, #c0392b 85%, var(--fg)); }
 .ssum .ssh { margin: 0; padding: 6px 18px 12px; font-size: .85rem; color: var(--muted); }
 .scard .schs { font-size: .8rem; opacity: .85; }
 .scard .schc { margin-left: auto; font: 600 .85rem var(--font-body); opacity: .95; }
@@ -742,7 +742,7 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .ssum .ssr.tot b { font-size: 1.35rem; }
 .ssum .ssr.tot + .ssr.tot { margin-top: 8px; }
 .ssum .ssr.tot.best { background: var(--accent-soft); color: var(--accent); }
-.ssum .ssr.tot.sim { --simc: #5a62b0; margin-top: 10px; background: color-mix(in srgb, var(--simc) 14%, var(--surface)); color: color-mix(in srgb, var(--simc) 80%, var(--fg)); border: 0 !important; }
+.ssum .ssr.tot.sim { --simc: #c0392b; margin-top: 10px; background: color-mix(in srgb, var(--simc) 14%, var(--surface)); color: color-mix(in srgb, var(--simc) 80%, var(--fg)); border: 0 !important; }
 .ssum .ssr:not(.tot) + .ssr.tot { margin-top: 14px; }
 .scard.ssum .sch { background: color-mix(in srgb, var(--est) 22%, var(--surface)) !important; }
 .ssum .ssr { border-top-color: color-mix(in srgb, var(--est) 25%, var(--line)); }
@@ -2342,12 +2342,15 @@ function renderTicket() {
     /* 1/12 (Albert): mida (pes/volum/unitats) per calcular €/kg, €/l o €/u; si falta, es pot escriure o fer 1 o 2 fotos a l'envàs */
     let shots = null;
     if (l.id || (l.nn && l.create)) {
-      if (!l.size && l.id) { const it = state.items.find((x) => x.id === l.id); const seg = it && it.note ? it.note.split("·").map((x) => x.trim()).filter((x) => parseSize(x)) : []; if (seg.length) l.size = seg.join(" · "); }
+      /* 13/12: la mida de la nota del producte (p. ex. «llauna 330 ml») només com a proposta, i no si la línia és un paquet
+         (Coca-Cola: 10,80 € d'un paquet calculat com una sola llauna = 32,73 €/l) */
+      const pack = /\b(pack|pak|paq|caixa|caja)\b|\b\d+\s*[x×]\s*\d/i.test(l.text || "");
+      if (!l.size && l.id && !pack) { const it = state.items.find((x) => x.id === l.id); const seg = it && it.note ? it.note.split("·").map((x) => x.trim()).filter((x) => parseSize(x)) : []; if (seg.length) { l.size = seg.join(" · "); l.noteSize = true; } }
       const si = el("input", { type: "text", value: l.size || "", placeholder: "p. ex. 480 g, 6 × 1,5 l, 4 u", "aria-label": "Mida de " + l.text });
       out = el("span", { class: "tper" });
-      si.oninput = () => { l.size = si.value.trim(); upd(); };
+      si.oninput = () => { l.size = si.value.trim(); l.noteSize = false; upd(); };
       const cam = camBtn("tcam", "Foto a l'envàs de " + l.text, () => { l.shots = []; state.sizeLine = l; $("sizeFile").click(); }); if (l.reading) cam.disabled = true;
-      sz = el("div", { class: "tsize" }, el("span", { class: "tsl" }, l.remembered ? "Mida ✓" : "Mida"), si, cam, out);
+      sz = el("div", { class: "tsize" }, el("span", { class: "tsl" }, l.remembered ? "Mida ✓" : l.noteSize ? "Mida? (de la nota, comprova-la)" : "Mida"), si, cam, out);
       if (l.remembered) sz.title = "Mida recordada d'un tiquet anterior";
       upd(); if (!perUnit(l.eur, l.size)) sz.querySelector(".tsl").textContent = "Falta la mida";
       if (l.reading) shots = el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), (l.shots && l.shots.length > 1 ? "Llegint les 2 fotos…" : "Llegint la foto…") + " Busco la mida i les unitats.");
