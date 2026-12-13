@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-0911",
+   "at": "2026-12-13T08:11+00:00",
+   "desc": "Compra: simulació de la cistella amb preus aproximats de la IA per als productes sense preu"
+  },
+  {
    "id": "20261213-0905",
    "at": "2026-12-13T08:05+00:00",
    "desc": "Estimació: imports alineats a la dreta i «n de m sense preu» a sota"

@@ -643,6 +643,9 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .ssum .ssr { align-items: flex-start; } .ssum .ssl { min-width: 0; display: flex; flex-direction: column; }
 .ssum .ssv { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .ssum .ssr small { color: var(--muted); font-size: .75rem; font-weight: 400; } .ssum .tot { font-weight: 600; } .ssum .tot.best { color: var(--accent); }
+.ssum .sim { color: color-mix(in srgb, #c27c0e 70%, var(--fg)); border-top: 1.5px dashed color-mix(in srgb, var(--est) 55%, var(--line)); } .ssum .sim b { font-style: italic; }
+.ssum .ssbtn { padding: 4px 18px 14px; } .ssum .ssbtn .btn { width: 100%; }
+.prow .pest { font-style: italic; color: color-mix(in srgb, #c27c0e 70%, var(--fg)); }
 .ssum .ssh { margin: 0; padding: 6px 18px 12px; font-size: .85rem; color: var(--muted); }
 .scard .schs { font-size: .8rem; opacity: .85; }
 .scard .schc { margin-left: auto; font: 600 .85rem var(--font-body); opacity: .95; }
@@ -3087,19 +3090,45 @@ function shopSums(pool, groups, keys) {
     const v = cheapest(it, tags.length ? tags : allShops); if (v == null) pm++; else plan += v;
     const b = cheapest(it, allShops); if (b == null) bm++; else best += b;
   }
+  /* 13/12 (Albert): simulació. Els productes sense cap preu de tiquet ni a mà poden portar un preu aproximat demanat a la IA
+     (col·lecció aiPrices, a part: no es barreja mai amb els preus reals, l'historial ni les estadístiques). */
+  const est = state.aiEst || {}, noP = pool.filter((it) => cheapest(it, allShops) == null);
+  const withEst = noP.filter((it) => est[it.id] && est[it.id].eur > 0), todo = noP.filter((it) => !(est[it.id] && est[it.id].eur > 0));
+  const sim = plan + withEst.reduce((a, it) => a + est[it.id].eur * q(it), 0);
+  const AE = state.aiEstRun || {};
+  const sims = noP.length ? [
+    withEst.length ? el("div", { class: "ssr tot sim" }, el("span", { class: "ssl" }, "Simulació", el("small", {}, "amb preus de la IA")),
+      el("span", { class: "ssv" }, el("b", {}, "≈ " + eur(sim)), el("small", {}, withEst.length + " de " + pool.length + " estimats"), todo.length ? el("small", {}, todo.length + " sense preu") : null)) : null,
+    withEst.length ? el("p", { class: "ssh" }, "⚠️ " + withEst.length + (withEst.length === 1 ? " producte té" : " productes tenen") + " un preu aproximat de la IA, no contrastat amb cap tiquet. Serveix per fer-se una idea del cost de la cistella.") : null,
+    sampleFn && !state.readOnly ? el("div", { class: "ssbtn" }, AE.busy ? el("p", { class: "vhint" }, "La IA està estimant " + AE.n + " preus…")
+      : el("button", { class: "btn", onclick: () => aiEstimate(todo.length ? todo : noP) }, todo.length ? "✨ Estima amb IA els " + todo.length + " preus que falten" : "✨ Torna a estimar els preus aproximats"),
+      AE.err ? el("p", { class: "vhint" }, "No s'ha pogut estimar (" + AE.err + ").") : null) : null] : [];
   return el("section", { class: "scard ssum" }, el("div", { class: "sch" }, el("span", { class: "schn" }, "Estimació"), el("span", { class: "schs" }, "amb els últims preus")),
     ...rows,
     el("div", { class: "ssr tot" }, el("span", { class: "ssl" }, "Total de la compra"), fmt(plan, pm, pool.length)),
     el("div", { class: "ssr tot best" }, el("span", { class: "ssl" }, "Al més barat possible"), fmt(best, bm, pool.length)),
     best < plan - 0.005 ? el("p", { class: "ssh" }, "Comprant cada producte on és més barat t'estalviaries " + eur(plan - best) + ".")
-      : el("p", { class: "ssh" }, multi ? "Ja tens apuntat cada producte al súper on és més barat." : "Encara no hi ha cap producte de la llista amb preu a més d'un súper, per això els dos totals coincideixen. Amb més tiquets la comparació anirà sortint."));
+      : el("p", { class: "ssh" }, multi ? "Ja tens apuntat cada producte al súper on és més barat." : "Encara no hi ha cap producte de la llista amb preu a més d'un súper, per això els dos totals coincideixen. Amb més tiquets la comparació anirà sortint."),
+    ...sims);
+}
+async function aiEstimate(list) {
+  state.aiEstRun = { busy: true, n: list.length }; render();
+  try {
+    const prods = list.map((it) => ({ id: it.id, nom: it.name, nota: it.note || "", seccio: it.cat || "" }));
+    const r = await sampleFn.json("Ets un expert en preus de supermercat a Catalunya (Espanya), any 2026. Per a cada producte de la llista, dona un PREU APROXIMAT en euros d'una unitat del format més habitual que es compra (p. ex. llet: 1 brik d'1 l; ous: 1 dotzena; pa de motlle: 1 paquet; formatge: 1 tasca d'uns 250 g; fruita o verdura: 1 kg), a un súper normal (Mercadona, Bonpreu, Lidl...). Si la nota diu marca o mida, fes-la servir. Respon NOMÉS amb JSON: {\"p\":[{\"id\":\"...\",\"eur\":1.25,\"desc\":\"brik 1 l\"}]}\nProductes: " + JSON.stringify(prods), { modelTier: "default" });
+    const at = new Date().toISOString().slice(0, 10), upd = Object.assign({}, state.aiEst || {});
+    for (const x of (r && r.p) || []) { const v = Number(String(x.eur).replace(",", ".")); if (x.id && v > 0 && v < 500 && list.some((it) => it.id === x.id)) upd[x.id] = { eur: Math.round(v * 100) / 100, desc: String(x.desc || "").slice(0, 60), at }; }
+    state.aiEst = upd; await db.collection("aiPrices").doc("main").set({ p: upd });
+    state.aiEstRun = null;
+  } catch (e) { state.aiEstRun = { err: String((e && (e.code || e.message)) || "error") }; }
+  render();
 }
 /* 13/12 (Albert): a COMPRA, a cada producte, l'últim preu pagat (per unitat, kg o l) al súper de la targeta.
    Si un altre súper el té més barat, també es diu. Als genèrics: el més barat i el seu súper, i el preu als súpers de la compra. */
 function shopPriceLine(it, k, keys) {
   const tag = (o) => o.pu ? fmtPer(o.pu) + " · " + eur(o.eur) : eur(o.eur);
   const all = Object.keys(state.prices || {}).filter((x) => state.shops[x]).map((x) => ({ k: x, o: cmpPrice(x, it.id) })).filter((x) => x.o);
-  if (!all.length) return null;
+  if (!all.length) { const e = (state.aiEst || {})[it.id]; return e && e.eur > 0 ? el("span", { class: "pprice" }, el("span", { class: "pest" }, "≈ " + eur(e.eur) + (e.desc ? " (" + e.desc + ")" : "") + " · estimat per la IA")) : null; }
   const cmp = (a, b) => (a.o.pu && b.o.pu && a.o.pu.u === b.o.pu.u ? a.o.pu.v - b.o.pu.v : a.o.eur - b.o.eur);
   all.sort(cmp); const best = all[0], here = all.find((x) => x.k === k);
   const parts = [];
@@ -3626,6 +3655,7 @@ render();
   const timer = setTimeout(() => setSync("off", "Sense connexió"), 10000);
   db.doc("config/main").onSnapshot((s) => { const d = s.data(); state.cfg = d || {}; relCheck(d); state.cats = (d && Array.isArray(d.categories)) ? d.categories : []; state.shops = (d && d.shops && typeof d.shops === "object") ? d.shops : {}; state.routes = (d && d.routes && typeof d.routes === "object") ? d.routes : {}; render(); }, () => {});
   db.collection("prices").onSnapshot((snap) => { const P = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.p && typeof v.p === "object") P[d.id] = v.p; } state.prices = P; render(); }, () => {});
+  db.collection("aiPrices").doc("main").onSnapshot((d) => { const v = d && (typeof d.data === "function" ? d.data() : null); state.aiEst = (v && v.p) || {}; if (state.mode === "shop") render(); }, () => {});
   db.collection("priceLog").onSnapshot((snap) => { state.plog = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); }, () => {});
   db.collection("trips").onSnapshot((snap) => { state.tripsAll = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at); state.trips = state.tripsAll.filter((t) => !t.deleted).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
   db.collection("routes").onSnapshot((snap) => { const L = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.pos && typeof v.pos === "object") L[d.id] = v.pos; } state.learn = L; render(); }, () => {});
