@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-1230",
+   "at": "2026-12-13T11:30+00:00",
+   "desc": "Estimació: «Al més barat possible» en una sola línia"
+  },
+  {
    "id": "20261213-1227",
    "at": "2026-12-13T11:27+00:00",
    "desc": "Preus estimats per la IA en vermellós; la mida de la nota ja no s'aplica a paquets del tiquet"
