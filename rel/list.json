@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-2149",
+   "at": "2026-12-13T20:49+00:00",
+   "desc": "Edita el producte: preus i variants plegats; la fitxa sempre comença per dalt"
+  },
+  {
    "id": "20261213-2127",
    "at": "2026-12-13T20:27+00:00",
    "desc": "Edita el producte: la fitxa es desplaça i ja no es talla per dalt (súpers visibles)"

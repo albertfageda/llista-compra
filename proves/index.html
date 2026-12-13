@@ -467,6 +467,9 @@ li.needed .name { font-weight: inherit; }
 /* 13/12: la fitxa pot ser més alta que la pantalla (preus i variants): es desplaça per dins i no es talla per dalt */
 .qtybar.lpsheet { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 .qtybar.lpsheet > * { flex: none; }
+.lpsheet .lpfold { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.lpsheet .lpfold > summary { cursor: pointer; font: 600 .9rem var(--font-body); color: var(--accent); }
+.lpsheet .lpfold .pblock > .lpl:first-child { display: none; }
 .bssel { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; font: inherit; background: #fff; color: var(--fg); margin-bottom: 6px; }
 .byshop h3 { margin: 0 0 4px; font-size: 1rem; }
 .byshop h3 .cnt { font-weight: 400; color: var(--muted); }
@@ -3267,7 +3270,7 @@ function openNewProduct(nm, it) {
     lbl("Nom"), name, lbl("Línia de sota: marca · envàs, unitats i mida (opcional)"), note, lbl("Secció"), pick,
     lbl("On es compra (opcional)"), chips,
     lbl("Color de l'envàs (opcional)"), cols,
-    it ? variantBlock(it) : null,
+    it && variantsOf(it.id).length ? el("details", { class: "lpfold" }, el("summary", {}, "Preus i variants comprades (" + variantsOf(it.id).length + ")"), variantBlock(it)) : null,
     el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, it ? "Desa i marca unitats" : "Afegeix i marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, it ? "Desa" : "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
   bar.hidden = false; bar.scrollTop = 0;
 }
