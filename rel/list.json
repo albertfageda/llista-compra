@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-0919",
+   "at": "2026-12-13T08:19+00:00",
+   "desc": "Estimació: totals ressaltats (Total, Al més barat, Simulació)"
+  },
+  {
    "id": "20261213-0911",
    "at": "2026-12-13T08:11+00:00",
    "desc": "Compra: simulació de la cistella amb preus aproximats de la IA per als productes sense preu"
