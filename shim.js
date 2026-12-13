@@ -91,6 +91,9 @@
   // els productes nous o modificats que l'Albert confirma. Mai toca creus, quantitats, historial ni preus, i mai esborra productes.
   if (NS) window.__realRead = async () => { await ready; const g = async (c) => (await fdb.collection(c).get()).docs.map((d) => Object.assign({ id: d.id }, d.data()));
     const cfg = await fdb.doc("config/main").get(); return { config: cfg.data() || {}, items: await g("items"), trips: await g("trips"), prices: await g("prices") }; };
+  // Només a proves (13/12): llegeix de la real els tiquets, compres i preus per copiar-los a proves. No escriu res a la real.
+  if (NS) window.__realReadData = async () => { await ready; const g = async (c) => (await fdb.collection(c).get()).docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    return { trips: await g("trips"), prices: await g("prices"), priceLog: await g("priceLog"), tickets: await g("tickets"), pricePhotos: await g("pricePhotos") }; };
   if (NS) window.__saveBackup = async (stamp, json) => { await ready; await fdb.doc(P("backups/" + stamp)).set({ at: new Date().toISOString(), json }); };
   if (NS) window.__realApply = async (ops) => {
     await ready; const del = firebase.firestore.FieldValue.delete(); const keep = ["needed", "bought", "qty", "unit"];

@@ -1785,6 +1785,7 @@ function renderFromReal(w) {
         window.__realRead().then((real) => { state.fromReal = Object.assign({ step: "diff" }, frDiff(real)); renderMenu(); })
           .catch((e) => { state.fromReal = { step: "err", msg: String((e && (e.code || e.message)) || "") }; renderMenu(); });
       } }, "Mira què canviaria"))));
+    renderFromRealData(w);
     return;
   }
   if (T.step === "read") { w.append(el("p", { class: "vhint" }, "Llegint la llista real…")); return; }
@@ -1815,6 +1816,38 @@ function renderFromReal(w) {
       } catch (e) { state.fromReal = { step: "err", msg: String((e && (e.code || e.message)) || "") }; }
       renderMenu(); render();
     } }, T.busy ? "Aplicant…" : "Aplica " + n + " canvis a proves")));
+}
+/* 13/12 (Albert): copiar a proves els tiquets (amb les fotos), les compres i els preus de la real, per provar amb dades de veritat.
+   Només es llegeix la real. A proves, els tiquets i preus de prova que no són a la real es treuen. */
+function renderFromRealData(w) {
+  const D = state.frData || {};
+  const go = async () => {
+    state.frData = { step: "read" }; renderMenu();
+    try {
+      const r = await window.__realReadData();
+      state.frData = { step: "copy", done: 0, n: r.trips.length + r.prices.length + r.priceLog.length + r.tickets.length + r.pricePhotos.length }; renderMenu();
+      const step = () => { state.frData.done++; if (state.frData.done % 10 === 0 && state.menu === "fromreal") renderMenu(); };
+      const put = async (col, list) => { for (const d of list) { const { id, ...data } = d; await db.collection(col).doc(id).set(data); step(); } };
+      const ids = (list) => new Set(list.map((d) => d.id));
+      const rt = ids(r.trips), rp = ids(r.prices), rl = ids(r.priceLog);
+      await put("tickets", r.tickets); await put("pricePhotos", r.pricePhotos);
+      await put("trips", r.trips); await put("prices", r.prices); await put("priceLog", r.priceLog);
+      let gone = 0;
+      for (const t of state.tripsAll || state.trips || []) if (!rt.has(t.id)) { await db.collection("trips").doc(t.id).delete(); if (t.hasImg) await db.collection("tickets").doc(t.id).delete().catch(() => {}); gone++; }
+      for (const k of Object.keys(state.prices || {})) if (!rp.has(k)) { await db.collection("prices").doc(k).delete(); gone++; }
+      for (const g of state.plog || []) if (g.id && !rl.has(g.id)) { await db.collection("priceLog").doc(g.id).delete(); gone++; }
+      state.frData = { step: "done", t: r.trips.filter((t) => typeof t.total === "number" && !t.deleted).length, all: r.trips.length, p: r.prices.length, l: r.priceLog.length, gone };
+    } catch (e) { state.frData = { step: "err", msg: String((e && (e.code || e.message)) || "") }; }
+    if (state.menu === "fromreal") renderMenu(); render();
+  };
+  const body = D.step === "read" ? [el("p", { class: "vhint" }, "Llegint la real…")]
+    : D.step === "copy" ? [el("p", { class: "vhint" }, "Copiant a proves… " + D.done + " de " + D.n)]
+    : D.step === "done" ? [el("p", {}, el("b", {}, "Fet. "), D.all + " compres (" + D.t + " amb tiquet), preus de " + D.p + " súpers i " + D.l + " preus apuntats a mà."), D.gone ? el("p", { class: "vhint" }, "S'han tret " + D.gone + " dades de prova que no eren a la real.") : null]
+    : [el("p", { class: "vhint" }, "Copia a proves les compres, els tiquets amb les fotos i els preus de l'app real, perquè l'historial, les estadístiques i els preus de COMPRA surtin amb dades de veritat. Abans copia els productes (botó de dalt), perquè els tiquets hi apunten."),
+       el("p", { class: "vhint" }, "De la real només es llegeix. A proves se substitueixen els tiquets i preus de prova."),
+       D.step === "err" ? el("p", { class: "vhint" }, "No s'ha pogut copiar (" + D.msg + "). Torna-ho a provar.") : null,
+       el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: go }, "Copia tiquets i preus"))];
+  w.append(el("section", { class: "mcard" }, el("h3", {}, "Tiquets, compres i preus"), ...body));
 }
 /* 30/11 (Albert): «Passa el disseny a l'app real». Cada versió del codi queda guardada a rel/ (no es canvia mai);
    aquí l'administrador tria quina fa servir l'app real, i pot tornar a una d'anterior. No toca cap producte ni creu. */
@@ -3565,7 +3598,7 @@ $("btnMenu").onclick = (e) => {
     ddItem("theme", "Aparença i mà", () => openPanel("prefs")),
     ddItem("about", "Quant a", () => openPanel("about")),
     window.__llistaAccess ? ddItem("users", "Qui hi té accés", () => openPanel("acc")) : null,
-    window.__realRead && isAdmin() && !state.readOnly ? ddItem("fromreal", "Copia de l'app real", () => { state.fromReal = null; openPanel("fromreal"); }) : null,
+    window.__realRead && isAdmin() && !state.readOnly ? ddItem("fromreal", "Copia de l'app real", () => { state.fromReal = null; state.frData = null; openPanel("fromreal"); }) : null,
     window.__realRead && isAdmin() && !state.readOnly ? ddItem("toreal", "Passa a l'app real", () => { state.toReal = null; openPanel("toreal"); }) : null,
     window.__realSetRelease && isAdmin() && !state.readOnly ? ddItem("toreal", "Passa el disseny a l'app real", () => { state.toRel = null; openPanel("torel"); }) : null].filter(Boolean));
   dd.hidden = false; $("btnMenu").setAttribute("aria-expanded", "true");
