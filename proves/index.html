@@ -645,7 +645,7 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .ssum .ssr small { color: var(--muted); font-size: .75rem; font-weight: 400; } .ssum .tot { font-weight: 600; } .ssum .tot.best { color: var(--accent); }
 .ssum .sim { color: color-mix(in srgb, #c27c0e 70%, var(--fg)); border-top: 1.5px dashed color-mix(in srgb, var(--est) 55%, var(--line)); } .ssum .sim b { font-style: italic; }
 .ssum .ssbtn { padding: 4px 18px 14px; } .ssum .ssbtn .btn { width: 100%; }
-.prow .pest { font-style: italic; color: color-mix(in srgb, #c27c0e 70%, var(--fg)); }
+.prow .pest { font-style: italic; color: color-mix(in srgb, #5a62b0 80%, var(--fg)); }
 .ssum .ssh { margin: 0; padding: 6px 18px 12px; font-size: .85rem; color: var(--muted); }
 .scard .schs { font-size: .8rem; opacity: .85; }
 .scard .schc { margin-left: auto; font: 600 .85rem var(--font-body); opacity: .95; }
@@ -741,8 +741,8 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .ssum .ssr.tot { margin: 8px 12px 0; padding: 12px 14px; border: 0 !important; border-radius: 14px; background: color-mix(in srgb, var(--est) 16%, var(--surface)); font-size: 1.05rem; }
 .ssum .ssr.tot b { font-size: 1.35rem; }
 .ssum .ssr.tot + .ssr.tot { margin-top: 8px; }
-.ssum .ssr.tot.best { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.ssum .ssr.tot.sim { margin-top: 10px; background: color-mix(in srgb, var(--est) 10%, var(--surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--est) 60%, transparent); border: 0 !important; }
+.ssum .ssr.tot.best { background: var(--accent-soft); color: var(--accent); }
+.ssum .ssr.tot.sim { --simc: #5a62b0; margin-top: 10px; background: color-mix(in srgb, var(--simc) 14%, var(--surface)); color: color-mix(in srgb, var(--simc) 80%, var(--fg)); border: 0 !important; }
 .ssum .ssr:not(.tot) + .ssr.tot { margin-top: 14px; }
 .scard.ssum .sch { background: color-mix(in srgb, var(--est) 22%, var(--surface)) !important; }
 .ssum .ssr { border-top-color: color-mix(in srgb, var(--est) 25%, var(--line)); }

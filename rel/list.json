@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-0929",
+   "at": "2026-12-13T08:29+00:00",
+   "desc": "Estimació: totals sense vora; Simulació en color lila"
+  },
+  {
    "id": "20261213-0919",
    "at": "2026-12-13T08:19+00:00",
    "desc": "Estimació: totals ressaltats (Total, Al més barat, Simulació)"
