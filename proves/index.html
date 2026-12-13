@@ -730,6 +730,11 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .scard .schc, .scard .schs { font-size: .85rem !important; }
 .scard.gen { border-color: var(--accent) !important; }
 .scard.gen .sch { background: var(--accent-soft) !important; }
+/* 13/12 (Albert): l'estimació de preus, d'un color diferent dels súpers (ambre) */
+.scard.ssum { --est: #c27c0e; border-color: var(--est) !important; background: color-mix(in srgb, var(--est) 6%, var(--surface)); }
+.scard.ssum .sch { background: color-mix(in srgb, var(--est) 22%, var(--surface)) !important; }
+.ssum .ssr { border-top-color: color-mix(in srgb, var(--est) 25%, var(--line)); }
+.ssum .tot.best { color: var(--accent); }
 /* 30/11: Historial i estadístiques amb el criteri unificat */
 #menu .mcard, #menu .trip { border-color: var(--accent); border-radius: 18px; }
 #menu .mcard h3 { font-size: 1.1rem; }

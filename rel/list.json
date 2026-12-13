@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-0853",
+   "at": "2026-12-13T07:53+00:00",
+   "desc": "Compra: la targeta Estimació d'un color ambre, diferent dels súpers"
+  },
+  {
    "id": "20261213-0845",
    "at": "2026-12-13T07:45+00:00",
    "desc": "Copia de l'app real: també tiquets (amb fotos), compres i preus cap a proves"
