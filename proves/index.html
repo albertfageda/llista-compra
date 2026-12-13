@@ -464,6 +464,9 @@ li.needed .name { font-weight: inherit; }
 .revcard .revno { border-color: var(--cross) !important; color: var(--cross) !important; }
 .revdone { text-align: center; } .revdone .big { font: 700 1.2rem var(--font-body); }
 .qtybar.lpsheet.over { z-index: 40 !important; }
+/* 13/12: la fitxa pot ser més alta que la pantalla (preus i variants): es desplaça per dins i no es talla per dalt */
+.qtybar.lpsheet { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+.qtybar.lpsheet > * { flex: none; }
 .bssel { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; font: inherit; background: #fff; color: var(--fg); margin-bottom: 6px; }
 .byshop h3 { margin: 0 0 4px; font-size: 1rem; }
 .byshop h3 .cnt { font-weight: 400; color: var(--muted); }
@@ -3266,7 +3269,7 @@ function openNewProduct(nm, it) {
     lbl("Color de l'envàs (opcional)"), cols,
     it ? variantBlock(it) : null,
     el("div", { class: "lpcol rev" }, el("button", { class: "btn primary", onclick: () => go(true) }, it ? "Desa i marca unitats" : "Afegeix i marca unitats"), el("button", { class: "btn", onclick: () => go(false) }, it ? "Desa" : "Afegeix a la llista"), el("button", { class: "btn", onclick: closeLp }, "Cancel·la")));
-  bar.hidden = false;
+  bar.hidden = false; bar.scrollTop = 0;
 }
 function addBox(name) {
   if (state.readOnly) return null;
