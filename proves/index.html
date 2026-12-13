@@ -640,7 +640,9 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .scard .sch { display: flex; align-items: baseline; gap: 8px; padding: 12px 18px; background: var(--accent); color: #fff; }
 .scard .schn { font: 700 1.15rem var(--font-body); }
 .ssum .ssr { display: flex; justify-content: space-between; gap: 10px; padding: 8px 18px; border-top: 1px solid var(--line); }
-.ssum .ssr small { color: var(--muted); font-size: .75rem; } .ssum .tot { font-weight: 600; } .ssum .tot.best { color: var(--accent); }
+.ssum .ssr { align-items: flex-start; } .ssum .ssl { min-width: 0; display: flex; flex-direction: column; }
+.ssum .ssv { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.ssum .ssr small { color: var(--muted); font-size: .75rem; font-weight: 400; } .ssum .tot { font-weight: 600; } .ssum .tot.best { color: var(--accent); }
 .ssum .ssh { margin: 0; padding: 6px 18px 12px; font-size: .85rem; color: var(--muted); }
 .scard .schs { font-size: .8rem; opacity: .85; }
 .scard .schc { margin-left: auto; font: 600 .85rem var(--font-body); opacity: .95; }
@@ -3071,15 +3073,15 @@ function shopSums(pool, groups, keys) {
   const at = (k, it) => { const o = cmpPrice(k, it.id); return o ? o.eur * q(it) : null; };
   const cheapest = (it, ks) => { let m = null; for (const k of ks) { const v = at(k, it); if (v != null && (m == null || v < m)) m = v; } return m; };
   const allShops = Object.keys(state.shops);
-  let any = false; const rows = [], fmt = (v, miss) => el("span", { class: "ssv" }, el("b", {}, eur(v)), miss ? el("small", {}, " · " + miss + " sense preu") : null);
+  let any = false; const rows = [], fmt = (v, miss, tot) => el("span", { class: "ssv" }, el("b", {}, v == null ? "—" : eur(v)), miss ? el("small", {}, (miss === tot ? "cap amb preu" : miss + " de " + tot + " sense preu")) : null);
   for (const k of keys) {
     let t = 0, miss = 0, n = 0;
     for (const it of groups[k]) { const v = k ? at(k, it) : cheapest(it, allShops); if (v == null) miss++; else { t += v; n++; } }
-    rows.push(el("div", { class: "ssr" }, el("span", {}, k ? shopName(k) : "Genèrics (al més barat)"), n ? fmt(t, miss) : el("small", {}, "sense preus encara")));
+    rows.push(el("div", { class: "ssr" }, el("span", { class: "ssl" }, k ? shopName(k) : "Genèrics", !k ? el("small", {}, "al súper més barat") : null), fmt(n ? t : null, miss, groups[k].length)));
     if (n) any = true;
   }
   if (!any) return null;
-  let plan = 0, pm = 0, best = 0, bm = 0;
+  let plan = 0, pm = 0, best = 0, bm = 0; const multi = pool.some((it) => allShops.filter((k) => cmpPrice(k, it.id)).length > 1);
   for (const it of pool) {
     const tags = (it.shops || []).filter((x) => state.shops[x]);
     const v = cheapest(it, tags.length ? tags : allShops); if (v == null) pm++; else plan += v;
@@ -3087,9 +3089,10 @@ function shopSums(pool, groups, keys) {
   }
   return el("section", { class: "scard ssum" }, el("div", { class: "sch" }, el("span", { class: "schn" }, "Estimació"), el("span", { class: "schs" }, "amb els últims preus")),
     ...rows,
-    el("div", { class: "ssr tot" }, el("span", {}, "Total de la compra"), fmt(plan, pm)),
-    el("div", { class: "ssr tot best" }, el("span", {}, "Al més barat possible"), fmt(best, bm)),
-    best < plan - 0.005 ? el("p", { class: "ssh" }, "Comprant cada producte on és més barat t'estalviaries " + eur(plan - best) + ".") : null);
+    el("div", { class: "ssr tot" }, el("span", { class: "ssl" }, "Total de la compra"), fmt(plan, pm, pool.length)),
+    el("div", { class: "ssr tot best" }, el("span", { class: "ssl" }, "Al més barat possible"), fmt(best, bm, pool.length)),
+    best < plan - 0.005 ? el("p", { class: "ssh" }, "Comprant cada producte on és més barat t'estalviaries " + eur(plan - best) + ".")
+      : el("p", { class: "ssh" }, multi ? "Ja tens apuntat cada producte al súper on és més barat." : "Encara no hi ha cap producte de la llista amb preu a més d'un súper, per això els dos totals coincideixen. Amb més tiquets la comparació anirà sortint."));
 }
 /* 13/12 (Albert): a COMPRA, a cada producte, l'últim preu pagat (per unitat, kg o l) al súper de la targeta.
    Si un altre súper el té més barat, també es diu. Als genèrics: el més barat i el seu súper, i el preu als súpers de la compra. */

@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-0905",
+   "at": "2026-12-13T08:05+00:00",
+   "desc": "Estimació: imports alineats a la dreta i «n de m sense preu» a sota"
+  },
+  {
    "id": "20261213-0853",
    "at": "2026-12-13T07:53+00:00",
    "desc": "Compra: la targeta Estimació d'un color ambre, diferent dels súpers"
