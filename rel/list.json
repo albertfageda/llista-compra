@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261213-0840",
+   "at": "2026-12-13T07:40+00:00",
+   "desc": "Compra: últim preu per súper a cada producte i estimació del total (per súper i al més barat)"
+  },
+  {
    "id": "20261212-1541",
    "at": "2026-12-12T14:41+00:00",
    "desc": "Llista: el contorn verd del producte triat es veu sencer"

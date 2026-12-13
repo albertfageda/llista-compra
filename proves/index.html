@@ -639,6 +639,9 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .scard { background: var(--surface); border: 1.5px solid var(--accent); border-radius: 22px; margin: 0 0 18px; overflow: hidden; }
 .scard .sch { display: flex; align-items: baseline; gap: 8px; padding: 12px 18px; background: var(--accent); color: #fff; }
 .scard .schn { font: 700 1.15rem var(--font-body); }
+.ssum .ssr { display: flex; justify-content: space-between; gap: 10px; padding: 8px 18px; border-top: 1px solid var(--line); }
+.ssum .ssr small { color: var(--muted); font-size: .75rem; } .ssum .tot { font-weight: 600; } .ssum .tot.best { color: var(--accent); }
+.ssum .ssh { margin: 0; padding: 6px 18px 12px; font-size: .85rem; color: var(--muted); }
 .scard .schs { font-size: .8rem; opacity: .85; }
 .scard .schc { margin-left: auto; font: 600 .85rem var(--font-body); opacity: .95; }
 .scard.gen { border-color: var(--line); }
@@ -656,6 +659,9 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 .prow .pq { font-weight: 700; color: var(--accent); }
 .prow .pnote, .prow .palso { font-size: .8rem; color: var(--muted); }
 .prow .palso { color: var(--accent); font-weight: 600; }
+.prow .pprice { display: flex; flex-direction: column; font-size: .8rem; color: var(--muted); }
+.prow .pprice b { color: var(--fg); font-weight: 600; } .prow .pcheap { color: var(--accent); font-weight: 600; }
+.prow.done .pprice { opacity: .6; }
 .prow.done .pc { background: var(--accent); border-color: var(--accent); color: #fff; }
 .prow.done .pnm { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
 .prow.done .pnote, .prow.done .palso, .prow.done .pq { opacity: .6; }
@@ -2999,7 +3005,7 @@ function renderShopPlan(pool, list, searching) {
     const ck = el("span", { class: "pc", "aria-hidden": "true" }); ck.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
     const b = el("button", { class: "prow" + (it.bought ? " done" : ""), "data-id": it.id, "aria-label": (it.bought ? "Desmarca " : "Marca com a comprat ") + it.name, onclick: () => { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); } },
       ck, el("span", { class: "pt" }, el("span", { class: "pnm" }, it.name, fmtQty(it) ? el("span", { class: "pq" }, " " + fmtQty(it)) : null),
-        it.note ? el("span", { class: "pnote" }, it.note) : null, also.length ? el("span", { class: "palso" }, "També a " + also.map(shopName).join(", ")) : null));
+        it.note ? el("span", { class: "pnote" }, it.note) : null, shopPriceLine(it, k, keys), also.length ? el("span", { class: "palso" }, "També a " + also.map(shopName).join(", ")) : null));
     const wrap = el("div", { class: "prw" + (it.bought ? " done" : "") }, b);
     if (!state.readOnly) wrap.append(el("button", { class: "pmore", "aria-label": "Opcions de " + it.name, onclick: () => { state.lp = { id: it.id, step: "smenu" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
     return wrap;
@@ -3018,6 +3024,52 @@ function renderShopPlan(pool, list, searching) {
     return c;
   };
   for (const k of (pick != null ? [pick] : keys)) list.append(card(k));
+  const sum = shopSums(pool, groups, pick != null ? [pick] : keys); if (sum) list.append(sum);
+}
+/* 13/12 (Albert): al final de COMPRA, estimació amb els últims preus: per súper (els productes de cada targeta),
+   el total del pla tal com està apuntat i el total si cada producte es comprés al súper més barat. */
+function shopSums(pool, groups, keys) {
+  const q = (it) => it.qty > 0 ? it.qty : 1;
+  const at = (k, it) => { const o = cmpPrice(k, it.id); return o ? o.eur * q(it) : null; };
+  const cheapest = (it, ks) => { let m = null; for (const k of ks) { const v = at(k, it); if (v != null && (m == null || v < m)) m = v; } return m; };
+  const allShops = Object.keys(state.shops);
+  let any = false; const rows = [], fmt = (v, miss) => el("span", { class: "ssv" }, el("b", {}, eur(v)), miss ? el("small", {}, " · " + miss + " sense preu") : null);
+  for (const k of keys) {
+    let t = 0, miss = 0, n = 0;
+    for (const it of groups[k]) { const v = k ? at(k, it) : cheapest(it, allShops); if (v == null) miss++; else { t += v; n++; } }
+    rows.push(el("div", { class: "ssr" }, el("span", {}, k ? shopName(k) : "Genèrics (al més barat)"), n ? fmt(t, miss) : el("small", {}, "sense preus encara")));
+    if (n) any = true;
+  }
+  if (!any) return null;
+  let plan = 0, pm = 0, best = 0, bm = 0;
+  for (const it of pool) {
+    const tags = (it.shops || []).filter((x) => state.shops[x]);
+    const v = cheapest(it, tags.length ? tags : allShops); if (v == null) pm++; else plan += v;
+    const b = cheapest(it, allShops); if (b == null) bm++; else best += b;
+  }
+  return el("section", { class: "scard ssum" }, el("div", { class: "sch" }, el("span", { class: "schn" }, "Estimació"), el("span", { class: "schs" }, "amb els últims preus")),
+    ...rows,
+    el("div", { class: "ssr tot" }, el("span", {}, "Total de la compra"), fmt(plan, pm)),
+    el("div", { class: "ssr tot best" }, el("span", {}, "Al més barat possible"), fmt(best, bm)),
+    best < plan - 0.005 ? el("p", { class: "ssh" }, "Comprant cada producte on és més barat t'estalviaries " + eur(plan - best) + ".") : null);
+}
+/* 13/12 (Albert): a COMPRA, a cada producte, l'últim preu pagat (per unitat, kg o l) al súper de la targeta.
+   Si un altre súper el té més barat, també es diu. Als genèrics: el més barat i el seu súper, i el preu als súpers de la compra. */
+function shopPriceLine(it, k, keys) {
+  const tag = (o) => o.pu ? fmtPer(o.pu) + " · " + eur(o.eur) : eur(o.eur);
+  const all = Object.keys(state.prices || {}).filter((x) => state.shops[x]).map((x) => ({ k: x, o: cmpPrice(x, it.id) })).filter((x) => x.o);
+  if (!all.length) return null;
+  const cmp = (a, b) => (a.o.pu && b.o.pu && a.o.pu.u === b.o.pu.u ? a.o.pu.v - b.o.pu.v : a.o.eur - b.o.eur);
+  all.sort(cmp); const best = all[0], here = all.find((x) => x.k === k);
+  const parts = [];
+  if (k) {
+    if (here) parts.push(el("span", {}, "Últim aquí: ", el("b", {}, tag(here.o))));
+    if (best.k !== k && (!here || cmp(best, here) < 0)) parts.push(el("span", { class: "pcheap" }, "Més barat a " + shopName(best.k) + ": " + tag(best.o)));
+  } else {
+    parts.push(el("span", {}, "Més barat a " + shopName(best.k) + ": ", el("b", {}, tag(best.o))));
+    for (const x of all.filter((x) => x.k !== best.k && keys.includes(x.k)).slice(0, 2)) parts.push(el("span", {}, shopName(x.k) + ": " + tag(x.o)));
+  }
+  return parts.length ? el("span", { class: "pprice" }, ...parts) : null;
 }
 /* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
 function openPlanPick(it) {
