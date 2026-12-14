@@ -467,6 +467,15 @@ li.needed .name { font-weight: inherit; }
 /* 13/12: la fitxa pot ser més alta que la pantalla (preus i variants): es desplaça per dins i no es talla per dalt */
 .qtybar.lpsheet { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 .qtybar.lpsheet > * { flex: none; }
+.lpsheet .hlist { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.lpsheet .hrow { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--fg); }
+.lpsheet .hrow:first-child { border-top: 0; }
+.lpsheet .hrow .hd { color: var(--muted); font-size: .8rem; } .lpsheet .hrow .he { text-align: right; font-weight: 500; }
+.lpsheet .hrow .hp { grid-column: 3; text-align: right; color: var(--muted); font-size: .8rem; }
+.lpsheet .hrow .hv { grid-column: 1 / 3; grid-row: 2; color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpsheet .hrow.last { background: var(--accent-soft); } .lpsheet .hrow.last .hs, .lpsheet .hrow.last .he { font-weight: 700; }
+.lpsheet .hrow.old { opacity: .5; }
+.prow .phist { color: var(--accent); font-weight: 600; font-size: .78rem; }
 .lpsheet .lpfold { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
 .lpsheet .lpfold > summary { cursor: pointer; font: 600 .9rem var(--font-body); color: var(--accent); }
 .lpsheet .lpfold .pblock > .lpl:first-child { display: none; }
@@ -1382,6 +1391,21 @@ function renderLp() {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Esborrar «" + it.name + "»?"), x),
       el("p", { class: "lpmsg" }, "S'esborra del tot de la llista, no només es desmarca. No es podrà recuperar."),
       el("div", { class: "lpbtns" }, el("button", { class: "btn danger solid", onclick: async () => { closeLp(); try { await db.collection("items").doc(it.id).delete(); } catch (e) { showNote("No s'ha pogut esborrar."); } } }, "Sí, esborra"), el("button", { class: "btn", onclick: closeLp }, "No")));
+  } else if (L.step === "hist") {
+    /* 14/12 (Albert): al súper, l'historial de preus del producte (tots els súpers), del més recent al més antic.
+       L'últim preu de cada súper destacat; els de fa més de 6 mesos, en gris. */
+    const obs = priceObs(it.id), seen = {}, old = new Date(Date.now() - 183 * 864e5).toISOString().slice(0, 10);
+    const fd = (d) => d ? d.split("-").reverse().join("/") : "";
+    const rows = obs.map((o) => { const last = !seen[o.shop]; seen[o.shop] = 1;
+      return el("div", { class: "hrow" + (last ? " last" : "") + (o.date && o.date < old ? " old" : "") },
+        el("span", { class: "hd" }, fd(o.date)), el("span", { class: "hs" }, shopName(o.shop) + (last ? " · últim" : "")),
+        el("b", { class: "he" }, eur(o.eur)), el("span", { class: "hp" }, o.pu ? fmtPer(o.pu) : ""),
+        el("span", { class: "hv" }, [o.label, o.src === "a mà" ? "apuntat a mà" : ""].filter(Boolean).join(" · "))); });
+    const e = (state.aiEst || {})[it.id];
+    bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Historial de preus · " + it.name), x),
+      rows.length ? el("div", { class: "hlist" }, ...rows) : el("p", { class: "lpmsg" }, "Encara no hi ha cap preu d'aquest producte (ni de tiquets ni apuntat a mà)." + (e && e.eur > 0 ? " La IA l'estima a uns " + eur(e.eur) + (e.desc ? " (" + e.desc + ")" : "") + "." : "")),
+      rows.length ? el("p", { class: "lpmsg" }, "Del més recent al més antic. En negreta, l'últim preu de cada súper; en gris, els de fa més de 6 mesos.") : null,
+      el("div", { class: "lpcol" }, el("button", { class: "btn", onclick: () => { L.step = "smenu"; renderLp(); } }, "Més opcions"), el("button", { class: "btn primary", onclick: closeLp }, "D'acord")));
   } else if (L.step === "smenu") {
     /* 30/11 (Albert): des d'«Al súper» es pot treure un producte de la llista (p. ex. ja en tenies) o canviar-ne les unitats */
     const q = fmtQty(it);
@@ -1389,6 +1413,7 @@ function renderLp() {
       el("div", { class: "lpcol" },
         el("button", { class: "btn danger", onclick: async () => { closeLp(); render(); await write(it.id, { needed: false, bought: false, qty: null, unit: null }); showNote("«" + it.name + "» tret de la llista."); setTimeout(() => showNote(""), 3500); } }, "Treu de la llista"),
         el("button", { class: "btn", onclick: () => { L.step = "edit"; renderLp(); } }, "Edita el producte"),
+        el("button", { class: "btn", onclick: () => { L.step = "hist"; renderLp(); } }, "Historial de preus"),
         el("button", { class: "btn primary", onclick: () => { closeLp(); openQty(it.id, undefined, true); } }, "Canvia les unitats")));
   } else {
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, it.name), x),
@@ -3158,7 +3183,9 @@ function shopPriceLine(it, k, keys) {
     parts.push(el("span", {}, "Més barat a " + shopName(best.k) + ": ", el("b", {}, tag(best.o))));
     for (const x of all.filter((x) => x.k !== best.k && keys.includes(x.k)).slice(0, 2)) parts.push(el("span", {}, shopName(x.k) + ": " + tag(x.o)));
   }
-  return parts.length ? el("span", { class: "pprice" }, ...parts) : null;
+  if (!parts.length) return null;
+  parts.push(el("span", { class: "phist" }, "Historial ›"));
+  return el("span", { class: "pprice", role: "button", "aria-label": "Historial de preus de " + it.name, onclick: (ev) => { ev.stopPropagation(); state.lp = { id: it.id, step: "hist" }; $("lpsheet").classList.add("over"); renderLp(); } }, ...parts);
 }
 /* Canviar on es compra un producte (camp planShop; «Automàtic» = el pla decideix). */
 function openPlanPick(it) {

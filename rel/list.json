@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261214-1146",
+   "at": "2026-12-14T10:46+00:00",
+   "desc": "Compra: historial de preus del producte (tocant el preu o des de ⋯)"
+  },
+  {
    "id": "20261213-2149",
    "at": "2026-12-13T20:49+00:00",
    "desc": "Edita el producte: preus i variants plegats; la fitxa sempre comença per dalt"
