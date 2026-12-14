@@ -467,6 +467,7 @@ li.needed .name { font-weight: inherit; }
 /* 13/12: la fitxa pot ser més alta que la pantalla (preus i variants): es desplaça per dins i no es talla per dalt */
 .qtybar.lpsheet { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 .qtybar.lpsheet > * { flex: none; }
+.smrow.ren { display: flex; gap: 8px; align-items: center; } .smrow.ren input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font: inherit; } .smx.ok { background: var(--accent); color: #fff; border-color: var(--accent); }
 .lpsheet .hlist { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .lpsheet .hrow { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--fg); }
 .lpsheet .hrow:first-child { border-top: 0; }
@@ -1239,7 +1240,17 @@ function renderShopsPanel(w) {
       continue;
     }
     const inf = (state.cfg.shopInfo || {})[k];
+    /* 14/12 (Albert): canviar el nom d'un súper (p. ex. «Bonàrea»). Només canvia el nom que es veu: la clau, els preus i els tiquets es mantenen. */
+    if (state.shopRen === k) {
+      const inp = el("input", { type: "text", value: state.shops[k], "aria-label": "Nom nou de " + state.shops[k] });
+      const ok = () => { const nn = inp.value.trim(); state.shopRen = null; if (!nn || nn === state.shops[k]) { renderMenu(); return; } const shops = Object.assign({}, state.shops, { [k]: nn }); saveShops(shops, state.cfg.shopsOff || {}); };
+      inp.onkeydown = (e) => { if (e.key === "Enter") ok(); };
+      card.append(el("div", { class: "smrow ren" }, inp, el("button", { class: "smx", onclick: () => { state.shopRen = null; renderMenu(); } }, "No"), el("button", { class: "smx ok", onclick: ok }, "Desa")));
+      setTimeout(() => inp.focus(), 50);
+      continue;
+    }
     card.append(el("div", { class: "smrow" }, el("span", { class: "smn" }, state.shops[k], el("span", { class: "smc" }, (inf && inf.town ? inf.town + " · " : "") + (n ? n + (n === 1 ? " producte" : " productes") : "cap producte"))),
+      el("button", { class: "smx", "aria-label": "Canvia el nom de " + state.shops[k], onclick: () => { state.shopRen = k; state.shopDel = null; renderMenu(); } }, "✎"),
       el("button", { class: "smx", "aria-label": "Treu " + state.shops[k], onclick: () => { state.shopDel = k; renderMenu(); } }, "Treu")));
   }
   w.append(card);
