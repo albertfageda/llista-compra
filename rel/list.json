@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261217-2238",
+   "at": "2026-12-17T21:38+00:00",
+   "desc": "Compra: el desplegable «€» alineat a la dreta"
+  },
+  {
    "id": "20261217-2237",
    "at": "2026-12-17T21:37+00:00",
    "desc": "Compra: els preus plegats en un desplegable «€ ▾» al costat del nom"

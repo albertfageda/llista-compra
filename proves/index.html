@@ -480,7 +480,8 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .hrow.last { background: var(--accent-soft); } .lpsheet .hrow.last .hs, .lpsheet .hrow.last .he { font-weight: 700; }
 .lpsheet .hrow.old { opacity: .5; }
 .prow .phist { color: var(--accent); font-weight: 600; font-size: .78rem; }
-.prow .ptog { display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; font: 600 .75rem/1.6 var(--font-body); color: var(--accent); background: var(--surface); vertical-align: middle; }
+.prow .pt { flex: 1; } .prow .pnm { display: flex; align-items: baseline; gap: 4px; } .prow .pnm .pq { white-space: nowrap; }
+.prow .ptog { flex: none; display: inline-flex; align-items: center; margin-left: auto; align-self: center; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; font: 600 .75rem/1.6 var(--font-body); color: var(--accent); background: var(--surface); vertical-align: middle; }
 .prow .ptog.on { background: var(--accent-soft); border-color: transparent; } .prow .ptog.est { color: color-mix(in srgb, #c0392b 85%, var(--fg)); }
 .lpsheet .lpfold { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
 .lpsheet .lpfold > summary { cursor: pointer; font: 600 .9rem var(--font-body); color: var(--accent); }
