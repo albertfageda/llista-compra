@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261217-2241",
+   "at": "2026-12-17T21:41+00:00",
+   "desc": "Compra: el «€» obre directament els preus (últim aquí, més barat i comprat últimament)"
+  },
+  {
    "id": "20261217-2238",
    "at": "2026-12-17T21:38+00:00",
    "desc": "Compra: el desplegable «€» alineat a la dreta"
