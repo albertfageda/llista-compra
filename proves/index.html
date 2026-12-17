@@ -474,7 +474,7 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .hlist { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .lpsheet .hrow { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--fg); }
 .lpsheet .hrow:first-child { border-top: 0; }
-.lpsheet .hrow .hd { color: var(--muted); font-size: .8rem; } .lpsheet .hrow .he { text-align: right; font-weight: 500; }
+.lpsheet .hrow .hd { color: var(--muted); font-size: .8rem; } .lpsheet .hrow .he { text-align: right; font-weight: 600; }
 .lpsheet .hrow .hp { grid-column: 3; text-align: right; color: var(--muted); font-size: .8rem; }
 .lpsheet .hrow .hv { grid-column: 1 / 3; grid-row: 2; color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lpsheet .hrow.last { background: var(--accent-soft); } .lpsheet .hrow.last .hs, .lpsheet .hrow.last .he { font-weight: 700; }
@@ -482,6 +482,7 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .hsum { display: flex; flex-direction: column; gap: 6px; }
 .lpsheet .hsr { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--muted) 10%, var(--surface)); font-size: .95rem; }
 .lpsheet .hsr.best { background: var(--accent-soft); color: var(--accent); } .lpsheet .hsr b { white-space: nowrap; }
+.lpsheet .hsr { align-items: center; } .lpsheet .hsv { display: flex; flex-direction: column; align-items: flex-end; } .lpsheet .hsv b { font-size: 1.1rem; } .lpsheet .hsv small { font-size: .78rem; opacity: .8; }
 .prow .phist { color: var(--accent); font-weight: 600; font-size: .78rem; }
 .prow .pt { flex: 1; } .prow .pnm { display: flex; align-items: baseline; gap: 4px; } .prow .pnm .pq { white-space: nowrap; }
 .prow .ptog { flex: none; display: inline-flex; align-items: center; margin-left: auto; align-self: center; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; font: 600 .75rem/1.6 var(--font-body); color: var(--accent); background: var(--surface); vertical-align: middle; }
@@ -1422,17 +1423,17 @@ function renderLp() {
     const rows = obs.map((o) => { const last = !seen[o.shop]; seen[o.shop] = 1;
       return el("div", { class: "hrow" + (last ? " last" : "") + (o.date && o.date < old ? " old" : "") },
         el("span", { class: "hd" }, fd(o.date)), el("span", { class: "hs" }, shopName(o.shop) + (last ? " · últim" : "")),
-        el("b", { class: "he" }, eur(o.eur)), el("span", { class: "hp" }, o.pu ? fmtPer(o.pu) : ""),
+        el("b", { class: "he" }, o.pu ? fmtPer(o.pu) : eur(o.eur)), el("span", { class: "hp" }, o.pu ? eur(o.eur) : ""),
         el("span", { class: "hv" }, [o.label, o.src === "a mà" ? "apuntat a mà" : ""].filter(Boolean).join(" · "))); });
     const e = (state.aiEst || {})[it.id];
     /* resum a dalt: l'últim preu al súper on ets i el més barat de tots (per €/kg-l si es pot) */
     const lastBy = {}; for (const o of obs) if (!lastBy[o.shop]) lastBy[o.shop] = o;
     const lasts = Object.values(lastBy), cmpO = (a, b) => (a.pu && b.pu && a.pu.u === b.pu.u ? a.pu.v - b.pu.v : a.eur - b.eur);
     const cheap = lasts.slice().sort(cmpO)[0], here = L.shop ? lastBy[L.shop] : null;
-    const tagO = (o) => eur(o.eur) + (o.pu ? " · " + fmtPer(o.pu) : "");
+    const tagO = (o) => o.pu ? el("span", { class: "hsv" }, el("b", {}, fmtPer(o.pu)), el("small", {}, eur(o.eur))) : el("span", { class: "hsv" }, el("b", {}, eur(o.eur)));
     const sumBox = rows.length ? el("div", { class: "hsum" },
-      L.shop ? el("div", { class: "hsr" }, el("span", {}, "Últim a " + shopName(L.shop)), el("b", {}, here ? tagO(here) : "—")) : null,
-      cheap && (!here || cheap.shop !== L.shop) ? el("div", { class: "hsr best" }, el("span", {}, "Més barat: " + shopName(cheap.shop)), el("b", {}, tagO(cheap))) : here ? el("div", { class: "hsr best" }, el("span", {}, "Aquí és on és més barat"), el("b", {}, "✓")) : null) : null;
+      L.shop ? el("div", { class: "hsr" }, el("span", {}, "Últim a " + shopName(L.shop)), here ? tagO(here) : el("b", {}, "—")) : null,
+      cheap && (!here || cheap.shop !== L.shop) ? el("div", { class: "hsr best" }, el("span", {}, "Més barat: " + shopName(cheap.shop)), tagO(cheap)) : here ? el("div", { class: "hsr best" }, el("span", {}, "Aquí és on és més barat"), el("b", {}, "✓")) : null) : null;
     bar.replaceChildren(el("div", { class: "lphead" }, el("span", { class: "qn" }, "Preus · " + it.name), x),
       sumBox, rows.length ? el("label", { class: "lpl" }, "Comprat últimament") : null,
       rows.length ? el("div", { class: "hlist" }, ...rows) : el("p", { class: "lpmsg" }, "Encara no hi ha cap preu d'aquest producte (ni de tiquets ni apuntat a mà)." + (e && e.eur > 0 ? " La IA l'estima a uns " + eur(e.eur) + (e.desc ? " (" + e.desc + ")" : "") + "." : "")),
@@ -2684,7 +2685,7 @@ function priceObs(id) {
   }
   for (const g of state.plog || []) if (g.item === id && g.eur > 0) { const txt = g.v || it.name; out.push({ shop: g.shop, date: g.at, eur: g.eur, size: g.size || "", text: txt, key: "m|" + lineKey(txt), src: "a mà" }); seen[g.shop + "|" + g.at] = 1; }
   /* preus antics (d'abans de desar les línies): l'últim preu de cada súper */
-  for (const k of Object.keys(state.prices || {})) { const p = (state.prices[k] || {})[id]; if (p && p.eur > 0 && !seen[k + "|" + p.at]) { const txt = p.v || [it.name, p.size].filter(Boolean).join(" "); out.push({ shop: k, date: p.at || "", eur: p.eur, size: p.size || "", text: txt, key: (p.v ? k + "|" : "old|" + k + "|") + lineKey(txt), src: p.manual ? "a mà" : "tiquet" }); } }
+  for (const k of Object.keys(state.prices || {})) { const p = (state.prices[k] || {})[id]; if (p && p.eur > 0 && !seen[k + "|" + p.at] && !out.some((o) => o.shop === k && Math.abs(o.eur - p.eur) < 0.005 && (!p.v || lineKey(o.text) === lineKey(p.v)))) { const txt = p.v || [it.name, p.size].filter(Boolean).join(" "); out.push({ shop: k, date: p.at || "", eur: p.eur, size: p.size || "", text: txt, key: (p.v ? k + "|" : "old|" + k + "|") + lineKey(txt), src: p.manual ? "a mà" : "tiquet" }); } }
   for (const o of out) { o.label = lab[o.key] || prettyV(o.text); o.pu = perUnit(o.eur, o.size); }
   return out.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 }
