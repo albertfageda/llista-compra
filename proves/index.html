@@ -480,6 +480,8 @@ li.needed .name { font-weight: inherit; }
 .lpsheet .hrow.last { background: var(--accent-soft); } .lpsheet .hrow.last .hs, .lpsheet .hrow.last .he { font-weight: 700; }
 .lpsheet .hrow.old { opacity: .5; }
 .prow .phist { color: var(--accent); font-weight: 600; font-size: .78rem; }
+.prow .ptog { display: inline-flex; align-items: center; margin-left: 8px; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; font: 600 .75rem/1.6 var(--font-body); color: var(--accent); background: var(--surface); vertical-align: middle; }
+.prow .ptog.on { background: var(--accent-soft); border-color: transparent; } .prow .ptog.est { color: color-mix(in srgb, #c0392b 85%, var(--fg)); }
 .lpsheet .lpfold { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
 .lpsheet .lpfold > summary { cursor: pointer; font: 600 .9rem var(--font-body); color: var(--accent); }
 .lpsheet .lpfold .pblock > .lpl:first-child { display: none; }
@@ -3149,10 +3151,16 @@ function renderShopPlan(pool, list, searching) {
   }
   const row = (it, k) => {
     const also = k ? (it.shops || []).filter((x) => x !== k && state.shops[x]) : [];
+    /* 17/12 (Albert): al súper hi havia massa informació; els preus («Últim aquí», més barat, historial) queden plegats
+       en un desplegable «€» a la dreta del nom, i només surten si el toques */
+    const pline = shopPriceLine(it, k, keys), pkey = it.id + "|" + k, popen = !!(state.pOpen && state.pOpen[pkey]);
+    const est = pline && pline.querySelector(".pest");
+    const ptog = pline ? el("span", { class: "ptog" + (popen ? " on" : "") + (est ? " est" : ""), role: "button", tabindex: "0", "aria-expanded": String(popen), "aria-label": (popen ? "Amaga" : "Mostra") + " els preus de " + it.name,
+      onclick: (ev) => { ev.stopPropagation(); state.pOpen = Object.assign({}, state.pOpen, { [pkey]: !popen }); render(); } }, "€ " + (popen ? "▴" : "▾")) : null;
     const ck = el("span", { class: "pc", "aria-hidden": "true" }); ck.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
     const b = el("button", { class: "prow" + (it.bought ? " done" : ""), "data-id": it.id, "aria-label": (it.bought ? "Desmarca " : "Marca com a comprat ") + it.name, onclick: () => { trackTick(it.id, !it.bought); write(it.id, { bought: !it.bought }); } },
-      ck, el("span", { class: "pt" }, el("span", { class: "pnm" }, it.name, fmtQty(it) ? el("span", { class: "pq" }, " " + fmtQty(it)) : null),
-        it.note ? el("span", { class: "pnote" }, it.note) : null, shopPriceLine(it, k, keys), also.length ? el("span", { class: "palso" }, "També a " + also.map(shopName).join(", ")) : null));
+      ck, el("span", { class: "pt" }, el("span", { class: "pnm" }, it.name, fmtQty(it) ? el("span", { class: "pq" }, " " + fmtQty(it)) : null, ptog),
+        it.note ? el("span", { class: "pnote" }, it.note) : null, popen ? pline : null, also.length ? el("span", { class: "palso" }, "També a " + also.map(shopName).join(", ")) : null));
     const wrap = el("div", { class: "prw" + (it.bought ? " done" : "") }, b);
     if (!state.readOnly) wrap.append(el("button", { class: "pmore", "aria-label": "Opcions de " + it.name, onclick: () => { state.lp = { id: it.id, step: "smenu" }; $("lpsheet").classList.add("over"); renderLp(); } }, "⋯"));
     return wrap;

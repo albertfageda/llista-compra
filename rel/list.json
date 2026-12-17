@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261217-2237",
+   "at": "2026-12-17T21:37+00:00",
+   "desc": "Compra: els preus plegats en un desplegable «€ ▾» al costat del nom"
+  },
+  {
    "id": "20261217-2228",
    "at": "2026-12-17T21:28+00:00",
    "desc": "Tiquet: la línia que completes, només amb fons verd clar (sense marc)"
