@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261217-2156",
+   "at": "2026-12-17T20:56+00:00",
+   "desc": "Tiquet: esborrany desat sol mentre el revises; en tornar a obrir, «Continua el tiquet»"
+  },
+  {
    "id": "20261217-2120",
    "at": "2026-12-17T20:20+00:00",
    "desc": "Tiquet: després de la foto de la mida no torna a dalt; la línia que completes queda ressaltada"

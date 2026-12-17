@@ -2762,6 +2762,39 @@ async function rereadSaved(id) {
     await readTicket(blob, { trip: id, saved: true, prev: tr ? tripTicket(tr) : null });
   } catch (e) { pnl.replaceChildren(el("h4", {}, "No s'ha pogut carregar la foto"), el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "D'acord"))); }
 }
+/* 17/12 (Albert): esborrany del tiquet. Mentre revises un tiquet, cada pocs segons es desa al mòbil (tiquet, foto i línies).
+   Si l'app es tanca, en tornar-la a obrir surt «Continua el tiquet que revisaves». Les fotos de mida a mig llegir no es guarden. */
+const DRAFT_KEY = "tkdraft:" + (window.LLISTA_NS || "real");
+let draftArmed = false, draftLast = "", draftImg = null;
+function draftSave() {
+  try {
+    const t = state.ticket;
+    if (!t) { if (draftArmed) { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY + ":img"); draftArmed = false; draftLast = ""; draftImg = null; } return; }
+    draftArmed = true;
+    const lines = t.lines.map((l) => { const { shots, reading, ...rest } = l; return rest; });
+    const j = JSON.stringify({ t: Object.assign({}, t, { lines }), lastTrip: state.lastTrip || null, redoTrip: state.redoTrip || null });
+    if (j !== draftLast) { localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), d: j })); draftLast = j; }
+    const img = state.ticketImg || null;
+    if (img !== draftImg) { if (img) localStorage.setItem(DRAFT_KEY + ":img", img); else localStorage.removeItem(DRAFT_KEY + ":img"); draftImg = img; }
+  } catch (e) {}
+}
+setInterval(draftSave, 2000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") draftSave(); });
+function draftOffer() {
+  if (state.ticket || state.readOnly) return;
+  let D = null; try { const raw = localStorage.getItem(DRAFT_KEY); D = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (!D || !D.d) return;
+  let d = null; try { d = JSON.parse(D.d); } catch (e) {} if (!d || !d.t) return;
+  const t = d.t, pnl = $("tpanel"), mins = Math.round((Date.now() - D.at) / 60000);
+  const when = mins < 60 ? "fa " + Math.max(1, mins) + " min" : mins < 1440 ? "fa " + Math.round(mins / 60) + " h" : "fa " + Math.round(mins / 1440) + " dies";
+  const drop = () => { try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY + ":img"); } catch (e) {} pnl.hidden = true; pnl.replaceChildren(); };
+  pnl.hidden = false;
+  pnl.replaceChildren(el("h4", {}, "🧾 Tens un tiquet a mig revisar"),
+    el("p", { class: "vhint" }, [t.shop && state.shops[t.shop] ? state.shops[t.shop] : t.shopName || "", t.date ? t.date.split("-").reverse().join("/") : "", t.lines.length + " línies", "desat " + when].filter(Boolean).join(" · ")),
+    el("p", { class: "vhint" }, "L'app es va tancar abans de desar-lo. Pots continuar on el vas deixar."),
+    el("div", { class: "lpbtns" }, el("button", { class: "btn", onclick: drop }, "Descarta'l"),
+      el("button", { class: "btn primary", onclick: () => { state.ticket = t; state.lastTrip = d.lastTrip; state.redoTrip = d.redoTrip; try { state.ticketImg = localStorage.getItem(DRAFT_KEY + ":img") || null; } catch (e) {} draftImg = state.ticketImg; draftArmed = true; renderTicket(); window.scrollTo({ top: 0 }); } }, "Continua el tiquet")));
+}
 async function saveTicket() {
   const t = state.ticket; if (!t.shop) { showNote("Tria de quina botiga és el tiquet."); return; }
   if (t.shop === "__new") { const k = addShopNamed(t.shopName); if (!k) { showNote("Tria de quina botiga és el tiquet."); return; } t.shop = k; }
@@ -3751,6 +3784,7 @@ render();
   db.collection("items").onSnapshot((snap) => {
     state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     state.loaded = true;
+    if (!window.__draftOffered) { window.__draftOffered = true; setTimeout(draftOffer, 1200); }
     if (!snap.metadata.fromCache) { clearTimeout(timer); setSync("live", "En directe"); setTimeout(migrateV2, 1500); }
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && !state.cfg.milkDots) { state.cfg.milkDots = true; setTimeout(milkDots, 2000); }
     if (!snap.metadata.fromCache && window.LLISTA_NS && !state.readOnly && state.cfg && state.cfg.categories && !state.cfg.fish) { state.cfg.fish = true; setTimeout(addFish, 2500); }
