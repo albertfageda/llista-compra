@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261217-2120",
+   "at": "2026-12-17T20:20+00:00",
+   "desc": "Tiquet: després de la foto de la mida no torna a dalt; la línia que completes queda ressaltada"
+  },
+  {
    "id": "20261217-2032",
    "at": "2026-12-17T19:32+00:00",
    "desc": "Compra: estimació del que hi ha al carro (amb i sense IA), també a la barra de baix"

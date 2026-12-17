@@ -469,6 +469,7 @@ li.needed .name { font-weight: inherit; }
 /* 13/12: la fitxa pot ser més alta que la pantalla (preus i variants): es desplaça per dins i no es talla per dalt */
 .qtybar.lpsheet { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 .qtybar.lpsheet > * { flex: none; }
+.tline.act { box-shadow: 0 0 0 2.5px var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 .smrow.ren { display: flex; gap: 8px; align-items: center; } .smrow.ren input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font: inherit; } .smx.ok { background: var(--accent); color: #fff; border-color: var(--accent); }
 .lpsheet .hlist { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .lpsheet .hrow { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--fg); }
@@ -2343,8 +2344,18 @@ async function readTicket(file, opts) {
       el("div", { class: "vbtns" }, el("button", { class: "btn", onclick: () => { pnl.hidden = true; } }, "D'acord")));
   }
 }
+/* 17/12 (Albert): en tornar de fer la foto de la mida, la pantalla no salta a dalt: es manté on era i es centra la línia que s'està completant (ressaltada) */
 function renderTicket() {
   const t = state.ticket, pnl = $("tpanel"); if (!t) { pnl.hidden = true; return; }
+  const keepY = window.scrollY, hadKids = pnl.childElementCount > 0;
+  pnl.style.minHeight = hadKids ? pnl.offsetHeight + "px" : "";
+  renderTicketInner(t, pnl);
+  pnl.style.minHeight = "";
+  if (hadKids) window.scrollTo({ top: keepY });
+  const act = pnl.querySelector(".tline.act");
+  if (act) { const r = act.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 20) act.scrollIntoView({ block: "center" }); }
+}
+function renderTicketInner(t, pnl) {
   pnl.hidden = false; pnl.replaceChildren();
   const sel = el("select", { "aria-label": "Botiga" }, el("option", { value: "" }, "Tria la botiga…"), ...Object.keys(state.shops).map((k) => { const o = el("option", { value: k }, state.shops[k]); if (k === t.shop) o.selected = true; return o; }),
     t.shopName && !Object.keys(state.shops).some((k) => norm(state.shops[k]) === norm(t.shopName)) ? (() => { const o = el("option", { value: "__new" }, "＋ " + cap(t.shopName.trim()) + " (súper nou)"); if (t.shop === "__new") o.selected = true; return o; })() : null);
@@ -2408,7 +2419,7 @@ function renderTicket() {
         el("div", { class: "tshb" }, el("button", { type: "button", class: "btn", onclick: () => { state.sizeLine = l; $("sizeFile").click(); } }, "📷 Una altra foto"), el("button", { type: "button", class: "btn primary", onclick: () => readSizeShots(l) }, "Llegeix la mida")));
       else if (l.sizeMsg) shots = el("p", { class: "vhint tmiss" }, l.sizeMsg);
     }
-    ul.append(el("div", { class: "tline" + (l.id || (l.nn && l.create) ? "" : " off") }, head, l.fixed ? el("p", { class: "vhint tfix" }, "✓ " + l.fixed) : null, s2, sz, shots, nw));
+    ul.append(el("div", { class: "tline" + (l.id || (l.nn && l.create) ? "" : " off") + (state.sizeLine === l ? " act" : "") }, head, l.fixed ? el("p", { class: "vhint tfix" }, "✓ " + l.fixed) : null, s2, sz, shots, nw));
   });
   { const miss = t.lines.filter((l) => l.id && !perUnit(l.eur, l.size)).length; if (miss) pnl.append(el("p", { class: "vhint tmiss" }, "⚠ Falta la mida de " + miss + (miss === 1 ? " producte" : " productes") + ". Escriu-la o fes 📷 a l'envàs per poder comparar preus per kg, litre o unitat (opcional).")); }
   updWarn();
