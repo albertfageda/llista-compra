@@ -763,6 +763,7 @@ body.shopm { --rowfs: 16.8px !important; --rowh: 40px !important; --bsz: 24px !i
 .ssum .ssr.tot .ssv b { text-align: right; white-space: nowrap; } .ssum .ssr.tot .ssv small { grid-column: 2; grid-row: 2; text-align: right; white-space: nowrap; } .ssum .ssr.tot .ssl small { grid-column: 1; grid-row: 2; }
 .ssum .ssr.tot + .ssr.tot { margin-top: 8px; }
 .ssum .ssr.tot.best { background: var(--accent-soft); color: var(--accent); }
+.ssum .ssr.tot.cart { background: var(--accent); color: #fff; } .ssum .ssr.tot.cart small { color: #fff; opacity: .85; }
 .ssum .ssr.tot.sim { --simc: #c0392b; margin-top: 10px; background: color-mix(in srgb, var(--simc) 14%, var(--surface)); color: color-mix(in srgb, var(--simc) 80%, var(--fg)); border: 0 !important; }
 .ssum .ssr:not(.tot) + .ssr.tot { margin-top: 14px; }
 .scard.ssum .sch { background: color-mix(in srgb, var(--est) 22%, var(--surface)) !important; }
@@ -3031,7 +3032,7 @@ function renderInner() {
       sm.replaceChildren(el("div", { class: "cnt shopcnt" },
         el("span", { class: "sico num", "aria-hidden": "true" }, String(bought.length)),
         el("span", { class: "ct" }, el("span", { class: "sr" }, bought.length + " "), "de " + needed.length + (bought.length ? " al carro" : " productes al carro"),
-          !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : null),
+          !bought.length ? el("span", { class: "chint" }, "Toca els productes que ja tens al carro.") : (() => { const c = cartSum(bought); return c.n || c.ne ? el("span", { class: "chint" }, (c.ne ? "≈ " + eur(c.t + c.e) : eur(c.t)) + (c.miss ? " · " + c.miss + " sense preu" : "") + (c.ne ? " · amb IA" : "")) : null; })()),
         can ? el("button", { class: "clrall", "aria-label": "Desmarca tots els productes del carro", onclick: () => { state.unmarkAsk = true; render(); } }, xi) : null,
         can ? el("button", { class: "cacaba", onclick: () => { state.confirmClose = true; render(); } }, "Acaba la compra") : null));
     }
@@ -3157,18 +3158,34 @@ function shopSums(pool, groups, keys) {
   const AE = state.aiEstRun || {};
   const sims = noP.length ? [
     withEst.length ? el("div", { class: "ssr tot sim" }, el("span", { class: "ssl" }, "Simulació", el("small", {}, "amb preus de la IA")),
-      el("span", { class: "ssv" }, el("b", {}, "≈ " + eur(sim)), el("small", {}, withEst.length + " de " + pool.length + " estimats"), todo.length ? el("small", {}, todo.length + " sense preu") : null)) : null,
+      el("span", { class: "ssv" }, el("b", {}, "≈ " + eur(sim)), el("small", {}, withEst.length + " de " + pool.length + (withEst.length === 1 ? " estimat" : " estimats")), todo.length ? el("small", {}, todo.length + " sense preu") : null)) : null,
     withEst.length ? el("p", { class: "ssh" }, "⚠️ " + withEst.length + (withEst.length === 1 ? " producte té" : " productes tenen") + " un preu aproximat de la IA, no contrastat amb cap tiquet. Serveix per fer-se una idea del cost de la cistella.") : null,
     sampleFn && !state.readOnly ? el("div", { class: "ssbtn" }, AE.busy ? el("p", { class: "vhint" }, "La IA està estimant " + AE.n + " preus…")
       : el("button", { class: "btn", onclick: () => aiEstimate(todo.length ? todo : noP) }, todo.length ? "✨ Estima amb IA els " + todo.length + " preus que falten" : "✨ Torna a estimar els preus aproximats"),
       AE.err ? el("p", { class: "vhint" }, "No s'ha pogut estimar (" + AE.err + ").") : null) : null] : [];
   return el("section", { class: "scard ssum" }, el("div", { class: "sch" }, el("span", { class: "schn" }, "Estimació"), el("span", { class: "schs" }, "amb els últims preus")),
     ...rows,
+    ...(() => { const cart = pool.filter((it) => it.bought); if (!cart.length) return []; const c = cartSum(cart);
+      return [el("div", { class: "ssr tot cart" }, el("span", { class: "ssl" }, "Al carro (" + cart.length + ")"), fmt(c.n ? c.t : null, c.tot - c.n, c.tot)),
+        c.ne ? el("div", { class: "ssr tot sim" }, el("span", { class: "ssl" }, "Al carro amb la IA", el("small", {}, "amb preus estimats")), el("span", { class: "ssv" }, el("b", {}, "≈ " + eur(c.t + c.e)), el("small", {}, c.ne + (c.ne === 1 ? " estimat" : " estimats") + (c.miss ? " · " + c.miss + " sense preu" : "")))) : null]; })(),
     el("div", { class: "ssr tot" }, el("span", { class: "ssl" }, "Total de la compra"), fmt(plan, pm, pool.length)),
     el("div", { class: "ssr tot best" }, el("span", { class: "ssl" }, "Al més barat possible"), fmt(best, bm, pool.length)),
     best < plan - 0.005 ? el("p", { class: "ssh" }, "Comprant cada producte on és més barat t'estalviaries " + eur(plan - best) + ".")
       : el("p", { class: "ssh" }, multi ? "Ja tens apuntat cada producte al súper on és més barat." : "Encara no hi ha cap producte de la llista amb preu a més d'un súper, per això els dos totals coincideixen. Amb més tiquets la comparació anirà sortint."),
     ...sims);
+}
+/* 17/12 (Albert): el que portes al carro, amb els últims preus (al súper triat a la cinta, o al més barat dels apuntats).
+   Els que no tenen preu poden portar l'estimació de la IA, sempre a part. */
+function cartSum(items) {
+  const q = (it) => it.qty > 0 ? it.qty : 1, all = Object.keys(state.shops), est = state.aiEst || {};
+  let t = 0, n = 0, e = 0, ne = 0, miss = 0;
+  for (const it of items) {
+    const tags = (it.shops || []).filter((x) => state.shops[x]);
+    const ks = state.shopPick && state.shops[state.shopPick] && cmpPrice(state.shopPick, it.id) ? [state.shopPick] : tags.filter((k) => cmpPrice(k, it.id)).length ? tags : all;
+    let m = null; for (const k of ks) { const o = cmpPrice(k, it.id); if (o && (m == null || o.eur < m)) m = o.eur; }
+    if (m != null) { t += m * q(it); n++; } else if (est[it.id] && est[it.id].eur > 0) { e += est[it.id].eur * q(it); ne++; } else miss++;
+  }
+  return { t, n, e, ne, miss, tot: items.length };
 }
 async function aiEstimate(list) {
   state.aiEstRun = { busy: true, n: list.length }; render();

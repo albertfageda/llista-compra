@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261217-2032",
+   "at": "2026-12-17T19:32+00:00",
+   "desc": "Compra: estimació del que hi ha al carro (amb i sense IA), també a la barra de baix"
+  },
+  {
    "id": "20261217-0828",
    "at": "2026-12-17T07:28+00:00",
    "desc": "Llista: seccions una darrere l'altra; les columnes van dins de cada secció"
