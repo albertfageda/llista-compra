@@ -228,12 +228,14 @@ body.sheet .vmsg { max-width: 560px; }
 .views { display: flex; gap: 6px; }
 body.sheet .wrap { max-width: 1500px; }
 body.sheet .row1, body.sheet .row2, body.sheet #say, body.sheet .search, body.sheet .vpanel { max-width: 560px; width: 100%; }
-.grid { columns: 165px; column-gap: 16px; margin-top: 6px; }
-body.fs1 .grid { columns: 105px; column-gap: 10px; }
+.grid { margin-top: 6px; }
+.grid .its { columns: 165px; column-gap: 16px; }
+.grid .its .it { break-inside: avoid; }
+body.fs1 .grid .its { columns: 105px; column-gap: 10px; }
 body.fs1 .it { font-size: .7rem; gap: 4px; }
 body.fs1 .it .b { width: 14px; height: 14px; font-size: 8px; }
 body.fs1 .blk h3 { font-size: .58rem; }
-body.fs3 .grid { columns: 300px; }
+body.fs3 .grid .its { columns: 300px; }
 body.fs3 .it { font-size: 1.05rem; min-height: 38px; gap: 10px; }
 body.fs3 .it .b { width: 24px; height: 24px; font-size: 13px; }
 body.fs3 .blk h3 { font-size: .8rem; }
@@ -1027,9 +1029,11 @@ function renderSheet(pool, list) {
   for (const cat of catOrder()) {
     const items = pool.filter((i) => (i.cat || "Altres") === cat).sort((a, b) => a.name.localeCompare(b.name, "ca"));
     if (!items.length) continue;
-    const blk = el("div", { class: "blk hue", style: hueStyle(cat), "data-cat": cat }, el("h3", {}, catIcon(cat), cat));
+    /* 17/12 (Albert): les seccions van una darrere l'altra a tota l'amplada; les columnes (1, 2 o 3 segons la mida) són dins de cada secció */
+    const its = el("div", { class: "its" });
+    const blk = el("div", { class: "blk hue", style: hueStyle(cat), "data-cat": cat }, el("h3", {}, catIcon(cat), cat), its);
     for (const it of items) {
-      blk.append(el("button", { class: "it" + (state.qtyFor === it.id ? " spot" : "") + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
+      its.append(el("button", { class: "it" + (state.qtyFor === it.id ? " spot" : "") + (it.needed ? " on" : "") + (it.nobox ? " nobox" : "") + (it.bold ? " bold" : ""), "aria-pressed": String(!!it.needed), title: it.note || null, "data-id": it.id,
         onclick: () => toggleNeed(it) },
         (() => { const b = el("span", { class: "b", "aria-hidden": "true" }); if (it.needed) b.innerHTML = '<svg viewBox="0 0 10 10" width="62%" height="62%"><path d="M2 2l6 6M8 2l-6 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>'; return b; })(), el("span", { class: "n" }, pdot(it), it.name, fmtQty(it) && it.needed ? el("span", { class: "q" }, " " + fmtQty(it)) : null, it.note ? el("span", { class: "nt" }, it.note) : null),
         Array.isArray(it.shops) && it.shops.length ? el("span", { class: "shp", role: "button", tabindex: "0", "aria-label": "Súper: " + it.shops.map((k) => state.shops[k] || k).join(", ") + ". Toca per canviar-lo",
