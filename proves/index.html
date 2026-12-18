@@ -658,7 +658,7 @@ body.lefty .lpsheet .lpbtns, body.lefty .vbtns, body.lefty .summary .clrask, bod
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .blk.hue .it.on .b, :root:not([data-theme="light"]) section.cat.hue li.needed .box { background: hsl(var(--h) 48% 40%) !important; border-color: hsl(var(--h) 48% 40%) !important; } }
 :root[data-theme="dark"] .blk.hue .it.on .b, :root[data-theme="dark"] section.cat.hue li.needed .box { background: hsl(var(--h) 48% 40%) !important; border-color: hsl(var(--h) 48% 40%) !important; }
 .mtabs { display: flex; gap: 6px; margin: 0 0 12px; }
-.mtabs .chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
+.mtabs .chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 40px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
 .mtabs .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .meta .also { display: block; font: 600 .72rem var(--font-body); color: var(--accent); margin-top: 1px; }
 /* 29/11: «Al súper» simple: targeta àmplia per súper, famílies discretes, tatxat clar */
@@ -1985,7 +1985,7 @@ function renderMenu() {
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   /* pestanyes dins de «Súpers» i «Historial i estadístiques» */
   const tabs = (list) => el("div", { class: "mtabs", role: "tablist" }, ...list.map(([k, t]) => el("button", { class: "chip" + (state.menu === k ? " on" : ""), role: "tab", "aria-selected": String(state.menu === k), onclick: () => { state.shopDel = null; state.menu = k; renderMenu(); } }, t)));
-  if ((state.menu === "shops" || state.menu === "byshop") && !state.readOnly) w.append(tabs([["shops", "Afegeix o treu"], ["byshop", "Productes per súper"]]));
+  if ((state.menu === "shops" || state.menu === "byshop") && !state.readOnly) w.append(tabs([["shops", "Afegeix o treu"], ["byshop", "Productes"]]));
   if (state.menu === "hist" || state.menu === "stats") w.append(tabs([["hist", "Historial"], ["stats", "Estadístiques"]]));
   if (state.menu === "print") {
     w.append(el("section", { class: "mcard" }, el("p", { class: "vhint" }, "El full A4 amb tota la llista i les creus, com el de la nevera."),

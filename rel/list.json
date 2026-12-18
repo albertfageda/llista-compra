@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261218-2053",
+   "at": "2026-12-18T19:53+00:00",
+   "desc": "Menús: les pestanyes (Historial/Estadístiques, Súpers) ocupen tota la fila i fan la mateixa mida"
+  },
+  {
    "id": "20261217-2243",
    "at": "2026-12-17T21:43+00:00",
    "desc": "Preus: destacat el €/kg-l-u (el preu, a sota); sense compres repetides a l'historial"
