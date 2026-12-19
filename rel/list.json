@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1000",
+   "at": "2026-12-19T09:00+00:00",
+   "desc": "Altres compres: micròfon i icones com la cerca; icona de bosses a l'inici"
+  },
+  {
    "id": "20261219-0947",
    "at": "2026-12-19T08:47+00:00",
    "desc": "Inici: Compra al súper o Altres compres (foto, per a qui, enllaços)"
