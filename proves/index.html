@@ -3840,7 +3840,7 @@ function renderArea() {
   const O = state.oth = state.oth || { who: null, add: null };
   const ppl = people(), list = (state.other || []).filter((o) => !O.who || (o.who || []).includes(O.who)).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
   const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"));
-  const filt = el("div", { class: "who", role: "group", "aria-label": "Per a qui" }, ...[null, ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; renderArea(); } }, p || "Tots")));
+  const filt = el("div", { class: "who", role: "group", "aria-label": "Per a qui" }, ...[null, ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; renderArea(); } }, p || "Família")));
   const kids = [head, filt];
   if (!state.readOnly) kids.push(otherAddBox());
   if (!list.length) kids.push(el("p", { class: "vhint" }, O.who ? "No hi ha res per a " + O.who + "." : "Encara no hi ha res. Afegeix-hi una cosa amb una foto, un enllaç o el nom."));
@@ -3848,7 +3848,7 @@ function renderArea() {
     let host = ""; try { host = o.link ? new URL(o.link).hostname.replace(/^www\./, "") : ""; } catch (e) {}
     kids.push(el("div", { class: "ocard" + (o.done ? " done" : "") }, o.img ? el("img", { src: o.img, alt: "" }) : null,
       el("div", { class: "ob" }, el("span", { class: "on" }, o.name || "(sense nom)"),
-        (o.who || []).length ? el("div", { class: "otags" }, ...o.who.map((w) => el("span", { class: "otag" }, w))) : el("div", { class: "otags" }, el("span", { class: "otag" }, "Per a tothom")),
+        (o.who || []).length ? el("div", { class: "otags" }, ...o.who.map((w) => el("span", { class: "otag" }, w))) : el("div", { class: "otags" }, el("span", { class: "otag" }, "Família")),
         [o.price ? "≈ " + eur(o.price) : "", o.shop || "", o.note || ""].filter(Boolean).length ? el("span", { class: "om" }, [o.price ? "≈ " + eur(o.price) : "", o.shop || "", o.note || ""].filter(Boolean).join(" · ")) : null,
         el("div", { class: "oact" }, o.link ? el("a", { href: o.link, target: "_blank", rel: "noopener" }, "🔗 " + (host || "Obre l'enllaç")) : null,
           !state.readOnly ? el("button", { class: o.done ? "" : "ok", onclick: () => db.collection("other").doc(o.id).update({ done: !o.done }) }, o.done ? "Desfés" : "✓ Comprat") : null,
@@ -3891,7 +3891,7 @@ function otherAddBox() {
       return el("div", { class: "orow" }, el("span", { class: "oname" }, name, cam, mic), g); })(),
     D.busy ? el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "Mirant la foto…") : null,
     D.img ? el("div", { class: "orow" }, el("img", { class: "oprev", src: D.img, alt: "" }), el("span", { class: "vhint" }, [D.price ? "≈ " + eur(D.price) : "", D.shop || ""].filter(Boolean).join(" · ")), el("button", { type: "button", class: "aback", onclick: () => { D.img = null; D.price = null; D.shop = null; renderArea(); } }, "Treu la foto")) : null,
-    link, el("span", { class: "vhint" }, "Per a qui? (cap = per a tothom)"), whoBox, fin, gal,
+    link, el("span", { class: "vhint" }, "Per a qui? (cap = tota la família)"), whoBox, fin, gal,
     el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: save }, "Afegeix")));
 }
 (function shareIn() {

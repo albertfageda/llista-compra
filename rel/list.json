@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1007",
+   "at": "2026-12-19T09:07+00:00",
+   "desc": "Altres compres: «Tots» passa a «Família»"
+  },
+  {
    "id": "20261219-1000",
    "at": "2026-12-19T09:00+00:00",
    "desc": "Altres compres: micròfon i icones com la cerca; icona de bosses a l'inici"
