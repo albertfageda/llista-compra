@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1103",
+   "at": "2026-12-19T10:03+00:00",
+   "desc": "Altres compres: foto d'una llista -> la IA n'afegeix les coses no marcades"
+  },
+  {
    "id": "20261219-1057",
    "at": "2026-12-19T09:57+00:00",
    "desc": "Altres compres: la IA diu què veu a la foto"

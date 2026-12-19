@@ -987,6 +987,12 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .who .chip.on, #area .ocard .oact .ok { border-color: var(--accent); }
 /* 19/12 (Albert): igual que la cerca del súper: vora verda de 2px i micro vermell que batega mentre escolta */
 #area .oadd .oname input { border: 2px solid var(--accent); padding-left: 18px; }
+#area .olist { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1.5px solid var(--oline); border-radius: 14px; background: var(--surface); }
+#area .olit { display: flex; align-items: center; gap: 10px; min-height: 40px; font: 500 1rem var(--font-body); }
+#area .olit input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+#area .olit .otag { padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 .75rem/1.6 var(--font-body); }
+#area .oact2 button { white-space: nowrap; }
+#area .oact2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
 #area .ogrp { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 2px -4px; font: 700 1.05rem var(--font-body); color: var(--accent); }
 #area .ogrp span { font: 400 .82rem var(--font-body); color: var(--muted); }
 #area .oadd .oname .omic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
@@ -3887,7 +3893,14 @@ function otherAddBox() {
     if (!D.img) { D.busy = false; D.ai = "No s'ha pogut obrir la foto. Prova-ho amb una altra."; renderArea(); return; }
     if (!sampleFn) D.ai = "La IA no està disponible ara mateix: escriu o dicta què és.";
     if (sampleFn) { try { const big = await shrinkImg(f, 1280, 0.8); const blob = await (await fetch(big)).blob();
-      const r = await sampleFn.json("A la foto hi ha una cosa que la família vol comprar (roba, calçat, regal, joguina, llibre, aparell, mobles, etc.) o una captura d'una botiga web. Digues QUÈ és en poques paraules en català (p. ex. «Bambes Nike Air blanques», «Llibre El nom del vent»). Si hi surten, el preu en euros i la botiga o marca. Respon NOMÉS amb JSON: {\"name\":\"...\",\"price\":29.99,\"shop\":\"...\"}", { images: [blob], modelTier: "fast" });
+      /* 19/12 (Albert): si la foto és una LLISTA (escrita o impresa), la IA en treu les coses que falten: les marcades/ratllades ja estan comprades */
+      const r = await sampleFn.json("A la foto hi pot haver (A) UNA cosa que la família vol comprar (roba, calçat, regal, joguina, llibre, aparell, mobles, etc.) o una captura d'una botiga web, o bé (B) una LLISTA de coses per comprar (escrita a mà, impresa o a la pantalla). Cas A: digues QUÈ és en poques paraules en català (p. ex. «Bambes Nike Air blanques»), i si hi surten el preu en euros i la botiga o marca: {\"kind\":\"one\",\"name\":\"...\",\"price\":29.99,\"shop\":\"...\"}. Cas B: llegeix tots els elements de la llista. Els que estan marcats, ratllats, amb creu, amb un tic o encerclats com a fets JA ESTAN COMPRATS: posa'ls a done. Els que NO estan marcats són els que falten: posa'ls a items. Escriu cada element en català, curt, amb la quantitat o la mida si hi és; si al costat hi ha el nom d'una persona, posa'l a who. {\"kind\":\"list\",\"items\":[{\"name\":\"...\",\"who\":\"\"}],\"done\":[\"...\"]}. Respon NOMÉS amb el JSON.", { images: [blob], modelTier: "fast" });
+      if (r && r.kind === "list" && Array.isArray(r.items)) {
+        const its = r.items.map((x) => ({ name: String((x && x.name) || x || "").trim().slice(0, 80), who: x && x.who ? cap(String(x.who).trim()) : "", on: true })).filter((x) => x.name);
+        D.list = { items: its, done: Array.isArray(r.done) ? r.done.map(String).slice(0, 40) : [] }; D.img = null;
+        D.ai = its.length ? "✨ La IA hi veu una llista: " + its.length + (its.length === 1 ? " cosa per comprar" : " coses per comprar") + (D.list.done.length ? " (" + D.list.done.length + (D.list.done.length === 1 ? " ja marcada, no l'afegeixo)" : " ja marcades, no les afegeixo)") : "") + ". Desmarca el que no vulguis." : "✨ La IA hi veu una llista, però tot ja està marcat.";
+        D.busy = false; renderArea(); return;
+      }
       if (r && r.name) { const nm = String(r.name).slice(0, 80); if (!D.name.trim()) { D.name = nm; D.ai = "✨ La IA hi veu: " + nm + ". Si no és això, corregeix-ho."; } else D.ai = "✨ La IA hi veu: " + nm + " (he deixat el nom que havies escrit)."; } else D.ai = "La IA no ho ha reconegut: escriu o dicta què és."; const pr = Number(String((r && r.price) || "").replace(",", ".")); if (pr > 0) D.price = Math.round(pr * 100) / 100; if (r && r.shop) D.shop = String(r.shop).slice(0, 40);
     } catch (er) { D.ai = "No s'ha pogut llegir la foto amb la IA: escriu o dicta què és."; } }
     D.busy = false; renderArea(); };
@@ -3918,8 +3931,13 @@ function otherAddBox() {
     D.busy ? el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "La IA està mirant la foto…") : null,
     D.ai && !D.busy ? el("p", { class: "vhint", role: "status" }, D.ai) : null,
     D.img ? el("div", { class: "orow" }, el("img", { class: "oprev", src: D.img, alt: "" }), el("span", { class: "vhint" }, [D.price ? "≈ " + eur(D.price) : "", D.shop || ""].filter(Boolean).join(" · ")), el("button", { type: "button", class: "aback", onclick: () => { D.img = null; D.price = null; D.shop = null; D.ai = ""; renderArea(); } }, "Treu la foto")) : null,
-    link, el("span", { class: "vhint" }, "Per a qui?"), whoBox, fin, gal,
-    el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: save }, "Afegeix")));
+    D.list ? el("div", { class: "olist" }, ...D.list.items.map((x) => el("label", { class: "olit" }, el("input", { type: "checkbox", checked: x.on ? "" : null, onchange: (e) => { x.on = e.target.checked; } }), el("span", {}, cap(x.name)), x.who ? el("span", { class: "otag" }, x.who) : null)),
+      D.list.done.length ? el("span", { class: "vhint" }, "Ja comprades (marcades a la foto): " + D.list.done.join(", ")) : null,
+      el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { D.list = null; D.ai = ""; renderArea(); } }, "Descarta la llista"),
+        el("button", { type: "button", class: "btn primary", onclick: async () => { const sel = D.list.items.filter((x) => x.on); if (!sel.length) return; const at = Date.now(); const who0 = D.who.slice(); O.add = null; renderArea();
+          try { await Promise.all(sel.map((x, k) => db.collection("other").add({ name: cap(x.name), who: x.who ? [x.who] : who0, done: false, at: new Date(at - k).toISOString() }))); } catch (e) { showNote("No s'ha pogut desar."); } } }, "Afegeix a la llista"))) : null,
+    link, el("span", { class: "vhint" }, D.list ? "Per a qui? (per a les que no porten nom)" : "Per a qui?"), whoBox, fin, gal,
+    D.list ? null : el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: save }, "Afegeix")));
 }
 (function shareIn() {
   try { const u = new URL(location.href), t = u.searchParams.get("stitle"), x = u.searchParams.get("stext"), l = u.searchParams.get("surl");
