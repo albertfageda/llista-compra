@@ -746,6 +746,8 @@ body.fs3 { --rowfs: 16.8px; --rowh: 40px; --bsz: 24px; }
 /* 29/11 (Albert): filets de caixes i targetes en verd fosc, com la cinta dels súpers */
 .scard { border-color: var(--accent) !important; }
 #q, .row1 .modes, .row1 #btnMenu, .summary .cnt { border: 1px solid var(--accent) !important; }
+.modes.mtabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; margin: 0 0 12px; border: 1px solid var(--accent) !important; border-radius: 999px !important; }
+.modes.mtabs button { border-radius: 999px !important; font: 700 .9rem var(--font-body); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 29/11: píndola del carro a «Al súper», igual que la d'A casa */
 .summary .cnt.shopcnt .ct { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
 .summary .cnt.shopcnt .chint { font-size: .78rem; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1984,7 +1986,8 @@ function renderMenu() {
   const w = el("div", { class: "mw" }, el("div", { class: "mtop" }, el("h2", { class: "mttl" }, ttl),
     el("button", { class: "ibtn", "aria-label": "Tanca el menú", onclick: () => { state.menu = null; renderMenu(); } }, "✕")));
   /* pestanyes dins de «Súpers» i «Historial i estadístiques» */
-  const tabs = (list) => el("div", { class: "mtabs", role: "tablist" }, ...list.map(([k, t]) => el("button", { class: "chip" + (state.menu === k ? " on" : ""), role: "tab", "aria-selected": String(state.menu === k), onclick: () => { state.shopDel = null; state.menu = k; renderMenu(); } }, t)));
+  /* 19/12 (Albert): les pestanyes dels menús, amb el mateix interruptor que LLISTA / COMPRA */
+  const tabs = (list) => el("div", { class: "modes mtabs", role: "tablist" }, ...list.map(([k, t]) => el("button", { "aria-pressed": String(state.menu === k), role: "tab", "aria-selected": String(state.menu === k), onclick: () => { state.shopDel = null; state.menu = k; renderMenu(); } }, t)));
   if ((state.menu === "shops" || state.menu === "byshop") && !state.readOnly) w.append(tabs([["shops", "Afegeix o treu"], ["byshop", "Productes"]]));
   if (state.menu === "hist" || state.menu === "stats") w.append(tabs([["hist", "Historial"], ["stats", "Estadístiques"]]));
   if (state.menu === "print") {
