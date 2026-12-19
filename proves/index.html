@@ -973,6 +973,8 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .oadd { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 0; border-radius: 22px; background: var(--accent-soft); }
 #area .oadd .oaddt { margin: 0 0 4px; font: 800 1.35rem var(--font-body); color: var(--accent); }
 #area .oadd .oq { margin-top: 6px; font: 700 1.05rem var(--font-body); color: var(--fg); } #area .oadd .oq small { font-weight: 400; color: var(--muted); }
+#area .oadd .oq { display: flex; align-items: center; gap: 8px; } #area .oadd .oq i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 .8rem var(--font-body); font-style: normal; }
+#area .osech { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; } #area .osech .osec { margin: 0; }
 #area .osec { margin: 10px 2px 0; font: 800 1.35rem var(--font-body); color: var(--fg); }
 #area .oadd input { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 #area .oadd .orow { display: flex; gap: 8px; align-items: center; } #area .oadd .orow input { flex: 1; min-width: 0; }
@@ -3754,7 +3756,7 @@ $("qMic").onclick = dictate;
       $("qMic").classList.toggle("on", s === "listening" || s === "starting");
       const lis = !!voice.target && (s === "listening" || s === "starting" || s === "finishing");
       document.querySelectorAll(".omic").forEach((b) => { b.classList.toggle("on", lis); b.setAttribute("aria-label", lis ? "Para d'escoltar" : "Dicta què cal comprar"); });
-      if (voice.target && voice.target.isConnected) voice.target.placeholder = lis ? "Escoltant… digues què cal comprar" : "Escriu, dicta o fes una foto";
+      if (voice.target && voice.target.isConnected) voice.target.placeholder = lis ? "Escoltant… digues què cal comprar" : "Escriu-ho o dicta-ho";
       if (s === "idle") voice.target = null;
       if (s === "listening") vmsg("Escoltant… digues el producte.");
       if (s === "idle") vmsg("");
@@ -3889,8 +3891,8 @@ function renderArea() {
   const O = state.oth = state.oth || { who: null, add: null };
   const ppl = people(), list = (state.other || []).filter((o) => !O.who || (o.who || []).includes(O.who)).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
   /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
-  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"),
-    !state.readOnly && (state.other || []).length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Fet" : "Selecciona") : null);
+  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"));
+  const selBtn = !state.readOnly && (state.other || []).length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Fet" : "Selecciona") : null;
   const filt = el("div", { class: "who", role: "group", "aria-label": "Per a qui" }, ...[null, ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Family")));
   const kids = [head];
   if (O.sel) { const all = state.other || [], n = O.sel.length;
@@ -3902,7 +3904,7 @@ function renderArea() {
   if (lu && !state.readOnly && !O.sel) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));
   if (!state.readOnly) kids.push(otherAddBox());
   /* 19/12 (Albert): el filtre per destinatari va després de la targeta d'afegir */
-  kids.push(el("h3", { class: "osec" }, "Llista de compres"), filt);
+  kids.push(el("div", { class: "osech" }, el("h3", { class: "osec" }, "La llista"), selBtn), filt);
   if (!list.length) kids.push(el("p", { class: "vhint" }, O.who ? "No hi ha res per a " + O.who + "." : "Encara no hi ha res. Afegeix-hi una cosa amb una foto, un enllaç o el nom."));
   /* 19/12 (Albert): la llista es fa per persona: Family primer i després cada persona (una cosa per a dues persones surt a totes dues) */
   const orow = (o, g) => {
@@ -3943,7 +3945,7 @@ function renderArea() {
 }
 function otherAddBox() {
   const O = state.oth; const D = O.add = O.add || { name: "", link: "", who: O.who && O.who !== "Family" ? [O.who] : [], img: null, note: "", busy: false };
-  const name = el("input", { type: "text", value: D.name, placeholder: "Escriu, dicta o fes una foto", "aria-label": "Què cal comprar", oninput: (e) => { D.name = e.target.value; } });
+  const name = el("input", { type: "text", value: D.name, placeholder: "Escriu-ho o dicta-ho", "aria-label": "Què cal comprar", oninput: (e) => { D.name = e.target.value; } });
   const link = el("input", { type: "url", value: D.link, placeholder: "Enllaç d'una web (opcional)", "aria-label": "Enllaç", oninput: (e) => { D.link = e.target.value.trim(); } });
   const fin = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "" }), gal = el("input", { type: "file", accept: "image/*", hidden: "" });
   const onFile = async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -3983,7 +3985,7 @@ function otherAddBox() {
     O.add = null; renderArea();
     try { await oAdd([doc]); } catch (e) { showNote("No s'ha pogut desar."); }
   };
-  return el("div", { class: "oadd" }, el("h3", { class: "oaddt" }, "Afegeix una compra"), el("span", { class: "oq" }, "Què cal comprar?"),
+  return el("div", { class: "oadd" }, el("h3", { class: "oaddt" }, "Afegeix una compra"), el("span", { class: "oq" }, el("i", {}, "1"), "Què cal comprar?"),
     /* 19/12 (Albert): micròfon i les mateixes icones que la cerca del súper (càmera i micro dins la caixa) */
     (() => { const mic = el("button", { type: "button", class: "qmic omic" + (voice.target === name && voice.d && voice.d.active() ? " on" : ""), "aria-label": "Dicta què cal comprar", onclick: () => dictateTo(name, (t) => { D.name = t; }) }); mic.innerHTML = MIC_SVG;
       const cam = camBtn("qcam ocam", "Fes una foto", () => fin.click()); cam.innerHTML = CAM_SVG;
@@ -3997,7 +3999,7 @@ function otherAddBox() {
       el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { D.list = null; D.ai = ""; renderArea(); } }, "Descarta"),
         el("button", { type: "button", class: "btn primary", onclick: async () => { const sel = D.list.items; if (!sel.length) return; const at = Date.now(); const who0 = D.who.slice(); O.add = null; renderArea();
           try { await oAdd(sel.map((x, k) => ({ name: cap(x.name), who: x.who ? [x.who] : who0, done: !!x.on, at: new Date(at - k).toISOString() }))); } catch (e) { showNote("No s'ha pogut desar."); } } }, "Afegeix-les totes"))) : null,
-    link, el("span", { class: "oq" }, "Per a qui?", D.list ? el("small", {}, " (les que no porten nom)") : null), whoBox, fin, gal,
+    link, el("span", { class: "oq" }, el("i", {}, "2"), "Per a qui?", D.list ? el("small", {}, " (les que no porten nom)") : null), whoBox, fin, gal,
     D.list ? null : el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: save }, "Afegeix")));
 }
 (function shareIn() {

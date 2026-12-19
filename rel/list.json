@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-2157",
+   "at": "2026-12-19T20:57+00:00",
+   "desc": "Altres compres: passos numerats i Selecciona al costat de la llista"
+  },
+  {
    "id": "20261219-2156",
    "at": "2026-12-19T20:56+00:00",
    "desc": "Altres compres: targeta d'afegir més clara i filtre a sota"
