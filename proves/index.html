@@ -995,8 +995,9 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .oact2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
 #area .oundo { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); order: 99; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 0; border-radius: 999px; background: var(--fg); color: var(--bg); font: 400 .9rem var(--font-body); text-align: left; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .3); }
 #area .oundo b { flex: none; } #area .oundo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-#area .ogrp { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 2px -4px; font: 700 1.05rem var(--font-body); color: var(--accent); }
-#area .ogrp span { font: 400 .82rem var(--font-body); color: var(--muted); }
+/* 19/12 (Albert): el títol de cada persona molt més destacat que les targetes */
+#area .ogrp { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin: 14px 0 -2px; padding: 12px 18px; border-radius: 16px; background: var(--accent); color: #fff; font: 800 1.3rem var(--font-body); letter-spacing: .01em; box-shadow: 0 3px 10px hsl(150 40% 10% / .18); }
+#area .ogrp span { flex: none; padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / .2); font: 600 .8rem var(--font-body); color: #fff; }
 #area .oadd .oname .omic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
