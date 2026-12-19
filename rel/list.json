@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1116",
+   "at": "2026-12-19T10:16+00:00",
+   "desc": "Altres compres: llista per foto amb marcades com a comprades; selecciona i esborra de cop"
+  },
+  {
    "id": "20261219-1115",
    "at": "2026-12-19T10:15+00:00",
    "desc": "Altres compres: una targeta per persona com les dels súpers"

@@ -1003,6 +1003,12 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .oopts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 16px 12px 50px; }
 #area .oopts img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
 #area .oopts a, #area .oopts button { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--oline); background: var(--surface); color: var(--fg); font: 600 .85rem var(--font-body); text-decoration: none; cursor: pointer; }
+#area .prow.oselm .pc { border-radius: 6px; border-color: var(--muted) !important; background: none !important; color: transparent !important; }
+#area .prow.osel .pc { background: #c0392b !important; border-color: #c0392b !important; color: #fff !important; }
+#area .oselbar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); order: 99; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 22px; background: var(--fg); color: var(--bg); font: 500 .9rem var(--font-body); box-shadow: 0 6px 18px hsl(150 40% 10% / .3); }
+#area .oselbar span { flex: 1 1 100%; padding: 0 4px; }
+#area .oselbar button { height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid currentColor; background: none; color: inherit; font: 600 .85rem var(--font-body); cursor: pointer; }
+#area .oselbar .odel { margin-left: auto; background: #c0392b; border-color: #c0392b; color: #fff; } #area .oselbar .odel[disabled] { opacity: .5; }
 #area .ogrp { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin: 14px 0 -2px; padding: 12px 18px; border-radius: 16px; background: var(--accent); color: #fff; font: 800 1.3rem var(--font-body); letter-spacing: .01em; box-shadow: 0 3px 10px hsl(150 40% 10% / .18); }
 #area .ogrp span { flex: none; padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / .2); font: 600 .8rem var(--font-body); color: #fff; }
 #area .oadd .oname .omic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
@@ -3855,6 +3861,7 @@ function shrinkImg(file, max, q) { return new Promise(async (ok) => { try { cons
 function oPush(label, undo) { const O = state.oth = state.oth || { who: null, add: null }; O.undo = (O.undo || []).concat({ label, undo }).slice(-15); }
 async function oUndo() { const O = state.oth; const u = O && O.undo && O.undo.pop(); if (!u) return; renderArea(); try { await u.undo(); } catch (e) { showNote("No s'ha pogut desfer."); } }
 function oDel(o) { const { id, ...data } = o; oPush("esborrar «" + (o.name || "") + "»", () => db.collection("other").doc(id).set(data)); db.collection("other").doc(id).delete(); }
+function oDelMany(list) { if (!list.length) return; const saved = list.map(({ id, ...data }) => [id, data]); oPush("esborrar " + (list.length === 1 ? "«" + list[0].name + "»" : list.length + " coses"), () => Promise.all(saved.map(([id, d]) => db.collection("other").doc(id).set(d)))); list.forEach((o) => db.collection("other").doc(o.id).delete()); }
 function oDone(o) { oPush((o.done ? "desmarcar" : "marcar com a comprat") + " «" + (o.name || "") + "»", () => db.collection("other").doc(o.id).update({ done: !!o.done })); db.collection("other").doc(o.id).update({ done: !o.done }); }
 async function oAdd(docs) { const refs = await Promise.all(docs.map((d) => db.collection("other").add(d))); oPush(docs.length === 1 ? "afegir «" + docs[0].name + "»" : "afegir " + docs.length + " coses", () => Promise.all(refs.map((r) => db.collection("other").doc(r.id).delete()))); renderArea(); }
 function goHome() { state.area = "home"; renderArea(); }
@@ -3873,11 +3880,18 @@ function renderArea() {
   }
   const O = state.oth = state.oth || { who: null, add: null };
   const ppl = people(), list = (state.other || []).filter((o) => !O.who || (o.who || []).includes(O.who)).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
-  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"));
+  /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
+  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"),
+    !state.readOnly && (state.other || []).length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Fet" : "Selecciona") : null);
   const filt = el("div", { class: "who", role: "group", "aria-label": "Per a qui" }, ...[null, ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Family")));
   const kids = [head, filt];
+  if (O.sel) { const all = state.other || [], n = O.sel.length;
+    kids.push(el("div", { class: "oselbar" }, el("span", {}, n ? n + (n === 1 ? " seleccionada" : " seleccionades") : "Toca les coses que vulguis esborrar"),
+      el("button", { onclick: () => { O.sel = all.filter((o) => o.done).map((o) => o.id); renderArea(); } }, "Les comprades"),
+      el("button", { onclick: () => { O.sel = n === all.length ? [] : all.map((o) => o.id); renderArea(); } }, n === all.length ? "Cap" : "Totes"),
+      el("button", { class: "odel", disabled: n ? null : "", onclick: () => { const l = all.filter((o) => O.sel.includes(o.id)); O.sel = null; oDelMany(l); renderArea(); } }, "Esborra" + (n ? " (" + n + ")" : "")))); }
   const lu = (O.undo || []).slice(-1)[0];
-  if (lu && !state.readOnly) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));
+  if (lu && !state.readOnly && !O.sel) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));
   if (!state.readOnly) kids.push(otherAddBox());
   if (!list.length) kids.push(el("p", { class: "vhint" }, O.who ? "No hi ha res per a " + O.who + "." : "Encara no hi ha res. Afegeix-hi una cosa amb una foto, un enllaç o el nom."));
   /* 19/12 (Albert): la llista es fa per persona: Family primer i després cada persona (una cosa per a dues persones surt a totes dues) */
@@ -3888,11 +3902,11 @@ function renderArea() {
     const pc = el("span", { class: "pc", "aria-hidden": "true" }); pc.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
     const open = O.open === o.id + "|" + g;
     return el("div", { class: "orw" }, el("div", { class: "prw" + (o.done ? " done" : "") },
-      el("button", { class: "prow" + (o.done ? " done" : ""), "aria-label": (o.done ? "Desmarca " : "Marca com a comprat ") + (o.name || ""), onclick: () => { if (!state.readOnly) oDone(o); } }, pc,
+      el("button", { class: "prow" + (o.done ? " done" : "") + (O.sel ? " oselm" + (O.sel.includes(o.id) ? " osel" : "") : ""), "aria-pressed": O.sel ? String(O.sel.includes(o.id)) : null, "aria-label": O.sel ? "Selecciona " + (o.name || "") : (o.done ? "Desmarca " : "Marca com a comprat ") + (o.name || ""), onclick: () => { if (O.sel) { O.sel = O.sel.includes(o.id) ? O.sel.filter((x) => x !== o.id) : O.sel.concat(o.id); renderArea(); return; } if (!state.readOnly) oDone(o); } }, pc,
         o.img ? el("img", { class: "othumb", src: o.img, alt: "" }) : null,
         el("span", { class: "pt" }, el("span", { class: "pnm" }, o.name || "(sense nom)"), sub ? el("span", { class: "pnote" }, sub) : null)),
       o.link ? el("a", { class: "olnk", href: o.link, target: "_blank", rel: "noopener", "aria-label": "Obre l'enllaç " + host }, "🔗") : null,
-      !state.readOnly ? el("button", { class: "pmore", "aria-label": "Opcions de " + (o.name || ""), "aria-expanded": String(open), onclick: () => { O.open = open ? null : o.id + "|" + g; renderArea(); } }, "⋯") : null),
+      !state.readOnly && !O.sel ? el("button", { class: "pmore", "aria-label": "Opcions de " + (o.name || ""), "aria-expanded": String(open), onclick: () => { O.open = open ? null : o.id + "|" + g; renderArea(); } }, "⋯") : null),
       open ? el("div", { class: "oopts" }, o.img ? el("img", { src: o.img, alt: "" }) : null, o.link ? el("a", { href: o.link, target: "_blank", rel: "noopener" }, "🔗 " + (host || "Obre l'enllaç")) : null,
         el("button", { onclick: () => { O.open = null; oDel(o); } }, "Esborra")) : null);
   };
@@ -3932,9 +3946,10 @@ function otherAddBox() {
       if (r && r.kind === "list" && Array.isArray(r.items)) {
         /* 19/12 (Albert): es mostra TOTA la llista; les que a la foto tenen creu surten premarcades (si no n'hi ha cap de marcada, totes) */
         const its = r.items.map((x) => ({ name: String((x && x.name) || x || "").trim().slice(0, 80), who: x && x.who ? cap(String(x.who).trim()) : "", on: !!(x && (x.marked === true || x.marked === "true")) })).filter((x) => x.name);
-        const nOn = its.filter((x) => x.on).length; if (!nOn) its.forEach((x) => { x.on = true; });
+        /* 19/12 (Albert): s'afegeixen TOTES; les marcades a la foto entren com a ja comprades (on = comprat) */
+        const nOn = its.filter((x) => x.on).length;
         D.list = { items: its, done: [] }; D.img = null;
-        D.ai = its.length ? "✨ La IA hi veu una llista de " + its.length + (its.length === 1 ? " cosa" : " coses") + ". " + (nOn ? "He premarcat les " + nOn + " que tenen creu." : "Cap no té creu: les he marcat totes.") + " Marca o desmarca el que vulguis." : "✨ La IA hi veu una llista, però no n'ha pogut llegir res.";
+        D.ai = its.length ? "✨ La IA hi veu una llista de " + its.length + (its.length === 1 ? " cosa" : " coses") + ". " + (nOn ? (nOn === 1 ? "1 té marca i la poso com a ja comprada." : nOn + " tenen marca i les poso com a ja comprades.") : "Cap no té marca: totes queden pendents.") + " Ho pots canviar abans d'afegir-les." : "✨ La IA hi veu una llista, però no n'ha pogut llegir res.";
         D.busy = false; renderArea(); return;
       }
       if (r && r.name) { const nm = String(r.name).slice(0, 80); if (!D.name.trim()) { D.name = nm; D.ai = "✨ La IA hi veu: " + nm + ". Si no és això, corregeix-ho."; } else D.ai = "✨ La IA hi veu: " + nm + " (he deixat el nom que havies escrit)."; } else D.ai = "La IA no ho ha reconegut: escriu o dicta què és."; const pr = Number(String((r && r.price) || "").replace(",", ".")); if (pr > 0) D.price = Math.round(pr * 100) / 100; if (r && r.shop) D.shop = String(r.shop).slice(0, 40);
@@ -3967,11 +3982,11 @@ function otherAddBox() {
     D.busy ? el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "La IA està mirant la foto…") : null,
     D.ai && !D.busy ? el("p", { class: "vhint", role: "status" }, D.ai) : null,
     D.img ? el("div", { class: "orow" }, el("img", { class: "oprev", src: D.img, alt: "" }), el("span", { class: "vhint" }, [D.price ? "≈ " + eur(D.price) : "", D.shop || ""].filter(Boolean).join(" · ")), el("button", { type: "button", class: "aback", onclick: () => { D.img = null; D.price = null; D.shop = null; D.ai = ""; renderArea(); } }, "Treu la foto")) : null,
-    D.list ? el("div", { class: "olist" }, ...D.list.items.map((x) => el("label", { class: "olit" }, el("input", { type: "checkbox", checked: x.on ? "" : null, onchange: (e) => { x.on = e.target.checked; } }), el("span", {}, cap(x.name)), x.who ? el("span", { class: "otag" }, x.who) : null)),
+    D.list ? el("div", { class: "olist" }, el("span", { class: "vhint" }, "✓ = ja comprat · buit = pendent"), ...D.list.items.map((x) => el("label", { class: "olit" }, el("input", { type: "checkbox", checked: x.on ? "" : null, onchange: (e) => { x.on = e.target.checked; } }), el("span", {}, cap(x.name)), x.who ? el("span", { class: "otag" }, x.who) : null)),
       D.list.done.length ? el("span", { class: "vhint" }, "Ja comprades (marcades a la foto): " + D.list.done.join(", ")) : null,
       el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { D.list = null; D.ai = ""; renderArea(); } }, "Descarta"),
-        el("button", { type: "button", class: "btn primary", onclick: async () => { const sel = D.list.items.filter((x) => x.on); if (!sel.length) return; const at = Date.now(); const who0 = D.who.slice(); O.add = null; renderArea();
-          try { await oAdd(sel.map((x, k) => ({ name: cap(x.name), who: x.who ? [x.who] : who0, done: false, at: new Date(at - k).toISOString() }))); } catch (e) { showNote("No s'ha pogut desar."); } } }, "Afegeix-les"))) : null,
+        el("button", { type: "button", class: "btn primary", onclick: async () => { const sel = D.list.items; if (!sel.length) return; const at = Date.now(); const who0 = D.who.slice(); O.add = null; renderArea();
+          try { await oAdd(sel.map((x, k) => ({ name: cap(x.name), who: x.who ? [x.who] : who0, done: !!x.on, at: new Date(at - k).toISOString() }))); } catch (e) { showNote("No s'ha pogut desar."); } } }, "Afegeix-les totes"))) : null,
     link, el("span", { class: "vhint" }, D.list ? "Per a qui? (per a les que no porten nom)" : "Per a qui?"), whoBox, fin, gal,
     D.list ? null : el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: save }, "Afegeix")));
 }
