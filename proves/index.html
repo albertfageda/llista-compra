@@ -975,6 +975,9 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .oadd .oq { margin-top: 6px; font: 700 1.05rem var(--font-body); color: var(--fg); } #area .oadd .oq small { font-weight: 400; color: var(--muted); }
 #area .oadd .oq { display: flex; align-items: center; gap: 8px; } #area .oadd .oq i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 .8rem var(--font-body); font-style: normal; }
 #area .osech { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; } #area .osech .osec { margin: 0; }
+#area .ofilt { align-items: center; gap: 6px; } #area .ofilt .oflab { flex: none; width: 30px; height: 30px; display: grid; place-items: center; color: var(--fg); } #area .ofilt .oflab svg { width: 22px; height: 22px; }
+#area .who.ofilt .chip { height: 30px; padding: 0 12px; font-size: .82rem; border-width: 1px; border-style: dashed; }
+#area .who.ofilt .chip.on { background: var(--fg); border-color: var(--fg); border-style: solid; color: var(--bg); }
 #area .osec { margin: 10px 2px 0; font: 800 1.35rem var(--font-body); color: var(--fg); }
 #area .oadd input { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 #area .oadd .orow { display: flex; gap: 8px; align-items: center; } #area .oadd .orow input { flex: 1; min-width: 0; }
@@ -3756,7 +3759,7 @@ $("qMic").onclick = dictate;
       $("qMic").classList.toggle("on", s === "listening" || s === "starting");
       const lis = !!voice.target && (s === "listening" || s === "starting" || s === "finishing");
       document.querySelectorAll(".omic").forEach((b) => { b.classList.toggle("on", lis); b.setAttribute("aria-label", lis ? "Para d'escoltar" : "Dicta què cal comprar"); });
-      if (voice.target && voice.target.isConnected) voice.target.placeholder = lis ? "Escoltant… digues què cal comprar" : "Escriu-ho o dicta-ho";
+      if (voice.target && voice.target.isConnected) voice.target.placeholder = lis ? "Escoltant… digues què cal comprar" : "Escriu o dicta";
       if (s === "idle") voice.target = null;
       if (s === "listening") vmsg("Escoltant… digues el producte.");
       if (s === "idle") vmsg("");
@@ -3891,11 +3894,12 @@ function renderArea() {
     return;
   }
   const O = state.oth = state.oth || { who: null, add: null };
-  const ppl = people(), list = (state.other || []).filter((o) => !O.who || (o.who || []).includes(O.who)).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
+  const ppl = people(), list = (state.other || []).filter((o) => !O.who || (O.who === "Family" ? !(o.who || []).length : (o.who || []).includes(O.who))).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
   /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
   const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"));
   const selBtn = !state.readOnly && (state.other || []).length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
-  const filt = el("div", { class: "who", role: "group", "aria-label": "Per a qui" }, ...[null, ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Family")));
+  /* 19/12 (Albert): el filtre es diferencia del «Per a qui?»: etiqueta «Filtra», opció «Tots» i estil propi */
+  const filt = el("div", { class: "who ofilt", role: "group", "aria-label": "Filtra la llista" }, (() => { const f = el("span", { class: "oflab", title: "Filtra" }); f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>'; return f; })(), ...[null, "Family", ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Tots")));
   const kids = [head];
   if (O.sel) { const all = state.other || [], n = O.sel.length;
     kids.push(el("div", { class: "oselbar" }, el("span", {}, n ? n + (n === 1 ? " seleccionada" : " seleccionades") : "Toca les coses que vulguis esborrar"),
@@ -3948,7 +3952,7 @@ function renderArea() {
 }
 function otherAddBox() {
   const O = state.oth; const D = O.add = O.add || { name: "", link: "", who: O.who && O.who !== "Family" ? [O.who] : [], img: null, note: "", busy: false };
-  const name = el("input", { type: "text", value: D.name, placeholder: "Escriu-ho o dicta-ho", "aria-label": "Què cal comprar", oninput: (e) => { D.name = e.target.value; } });
+  const name = el("input", { type: "text", value: D.name, placeholder: "Escriu o dicta", "aria-label": "Què cal comprar", oninput: (e) => { D.name = e.target.value; } });
   const link = el("input", { type: "url", value: D.link, placeholder: "Enllaç d'una web (opcional)", "aria-label": "Enllaç", oninput: (e) => { D.link = e.target.value.trim(); } });
   const fin = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "" }), gal = el("input", { type: "file", accept: "image/*", hidden: "" });
   const onFile = async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;

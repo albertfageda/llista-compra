@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-0056",
+   "at": "2026-12-19T23:56+00:00",
+   "desc": "Altres compres: filtre amb embut, Tots i Family"
+  },
+  {
    "id": "20261220-0050",
    "at": "2026-12-19T23:50+00:00",
    "desc": "Altres compres: Cancel·la a Selecciona i tecla enrere"
