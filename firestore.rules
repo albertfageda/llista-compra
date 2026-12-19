@@ -43,5 +43,21 @@ service cloud.firestore {
       allow read, create, update: if isMember();
       allow delete: if isAdmin();
     }
+    // Altres compres (roba, regals, casa...): tots els membres poden afegir, marcar i esborrar (amb Desfés).
+    match /other/{id} {
+      allow read, write: if isMember();
+    }
+    // Preus a mà, fotos de preus i estimacions de la IA.
+    match /priceLog/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
+    match /pricePhotos/{id} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
+    match /aiPrices/{id} {
+      allow read, write: if isMember();
+    }
   }
 }

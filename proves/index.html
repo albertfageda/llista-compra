@@ -1009,6 +1009,8 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .oselbar span { flex: 1 1 100%; padding: 0 4px; }
 #area .oselbar button { height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid currentColor; background: none; color: inherit; font: 600 .85rem var(--font-body); cursor: pointer; }
 #area .oselbar .odel { margin-left: auto; background: #c0392b; border-color: #c0392b; color: #fff; } #area .oselbar .odel[disabled] { opacity: .5; }
+#area .hmenu { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; z-index: 3; }
+#area .hmenu svg { width: 24px; height: 24px; }
 #area .ogrp { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin: 14px 0 -2px; padding: 12px 18px; border-radius: 16px; background: var(--accent); color: #fff; font: 800 1.3rem var(--font-body); letter-spacing: .01em; box-shadow: 0 3px 10px hsl(150 40% 10% / .18); }
 #area .ogrp span { flex: none; padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / .2); font: 600 .8rem var(--font-body); color: #fff; }
 #area .oadd .oname .omic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
@@ -3873,7 +3875,9 @@ function renderArea() {
   A.hidden = false; document.body.classList.add("inarea");
   const pend = (state.other || []).filter((o) => !o.done).length, need = (state.items || []).filter((i) => i.needed && !i.bought).length;
   if (state.area === "home") {
-    A.replaceChildren(el("div", { class: "ain home" }, el("h2", {}, "Què voleu comprar?"),
+    /* 19/12 (Albert): el ☰ (passar el disseny a la real, aparença, accés...) també des de l'Inici */
+    const mb = el("button", { class: "hmenu", "aria-label": "Més opcions", onclick: () => { goSuper(); setTimeout(() => $("btnMenu").click(), 30); } }); mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+    A.replaceChildren(mb, el("div", { class: "ain home" }, el("h2", {}, "Què voleu comprar?"),
       el("button", { class: "hbtn pri", onclick: goSuper }, el("span", { class: "hi", "aria-hidden": "true" }, "🛒"), el("span", {}, "Compra al súper", el("small", {}, need ? need + (need === 1 ? " producte a la llista" : " productes a la llista") : "La llista de la compra"))),
       el("button", { class: "hbtn", onclick: goOther }, el("span", { class: "hi", "aria-hidden": "true" }, "🛍️"), el("span", {}, "Altres compres", el("small", {}, pend ? pend + (pend === 1 ? " cosa pendent" : " coses pendents") : "Roba, regals, casa… per a cadascú")))));
     return;
