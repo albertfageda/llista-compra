@@ -3817,6 +3817,8 @@ function closeDd() { $("dd").hidden = true; $("btnMenu").setAttribute("aria-expa
    després torna d'«Al súper» a «A casa», i a la pantalla principal demana prémer-la dues vegades per sortir. */
 function backStep() {
   if (!$("dd").hidden) { closeDd(); return true; }
+  /* 19/12: a Altres compres, enrere surt de Selecciona / tanca el ⋯ / torna a l'Inici */
+  if (state.area === "other") { const O = state.oth || {}; if (O.sel) { O.sel = null; renderArea(); return true; } if (O.open) { O.open = null; renderArea(); return true; } goHome(); return true; }
   if (state.lp) { closeLp(); render(); return true; }
   if (state.menu) { state.menu = null; renderMenu(); return true; }
   if (!$("qtybar").hidden) { closeQty(); render(); return true; }
@@ -3892,13 +3894,14 @@ function renderArea() {
   const ppl = people(), list = (state.other || []).filter((o) => !O.who || (o.who || []).includes(O.who)).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
   /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
   const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"));
-  const selBtn = !state.readOnly && (state.other || []).length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Fet" : "Selecciona") : null;
+  const selBtn = !state.readOnly && (state.other || []).length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
   const filt = el("div", { class: "who", role: "group", "aria-label": "Per a qui" }, ...[null, ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Family")));
   const kids = [head];
   if (O.sel) { const all = state.other || [], n = O.sel.length;
     kids.push(el("div", { class: "oselbar" }, el("span", {}, n ? n + (n === 1 ? " seleccionada" : " seleccionades") : "Toca les coses que vulguis esborrar"),
       el("button", { onclick: () => { O.sel = all.filter((o) => o.done).map((o) => o.id); renderArea(); } }, "Les comprades"),
       el("button", { onclick: () => { O.sel = n === all.length ? [] : all.map((o) => o.id); renderArea(); } }, n === all.length ? "Cap" : "Totes"),
+      el("button", { onclick: () => { O.sel = null; renderArea(); } }, "Cancel·la"),
       el("button", { class: "odel", disabled: n ? null : "", onclick: () => { const l = all.filter((o) => O.sel.includes(o.id)); O.sel = null; oDelMany(l); renderArea(); } }, "Esborra" + (n ? " (" + n + ")" : "")))); }
   const lu = (O.undo || []).slice(-1)[0];
   if (lu && !state.readOnly && !O.sel) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));

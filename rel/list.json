@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-0050",
+   "at": "2026-12-19T23:50+00:00",
+   "desc": "Altres compres: Cancel·la a Selecciona i tecla enrere"
+  },
+  {
    "id": "20261219-2157",
    "at": "2026-12-19T20:57+00:00",
    "desc": "Altres compres: passos numerats i Selecciona al costat de la llista"
