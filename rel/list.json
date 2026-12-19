@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-0947",
+   "at": "2026-12-19T08:47+00:00",
+   "desc": "Inici: Compra al súper o Altres compres (foto, per a qui, enllaços)"
+  },
+  {
    "id": "20261219-0943",
    "at": "2026-12-19T08:43+00:00",
    "desc": "Menús: pestanyes amb interruptor com LLISTA / COMPRA"
