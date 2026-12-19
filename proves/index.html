@@ -985,6 +985,9 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .who .chip, #area .oadd input, #area .oadd .ogal, #area .ocard .oact a, #area .ocard .oact button { border: 1.5px solid var(--oline); }
 #area .ocard { border: 1.5px solid var(--oline); }
 #area .who .chip.on, #area .ocard .oact .ok { border-color: var(--accent); }
+/* 19/12 (Albert): igual que la cerca del súper: vora verda de 2px i micro vermell que batega mentre escolta */
+#area .oadd .oname input { border: 2px solid var(--accent); padding-left: 18px; }
+#area .oadd .oname .omic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3719,7 +3722,9 @@ $("qMic").onclick = dictate;
     d.onState(({ state: s }) => {
       setMic(s === "listening" || s === "starting" || s === "finishing");
       $("qMic").classList.toggle("on", s === "listening" || s === "starting");
-      document.querySelectorAll(".omic").forEach((b) => b.classList.toggle("on", !!voice.target && (s === "listening" || s === "starting")));
+      const lis = !!voice.target && (s === "listening" || s === "starting" || s === "finishing");
+      document.querySelectorAll(".omic").forEach((b) => { b.classList.toggle("on", lis); b.setAttribute("aria-label", lis ? "Para d'escoltar" : "Dicta què cal comprar"); });
+      if (voice.target && voice.target.isConnected) voice.target.placeholder = lis ? "Escoltant… digues què cal comprar" : "Què cal comprar?";
       if (s === "idle") voice.target = null;
       if (s === "listening") vmsg("Escoltant… digues el producte.");
       if (s === "idle") vmsg("");
