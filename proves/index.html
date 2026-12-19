@@ -980,6 +980,11 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .oadd .oname svg { width: 20px; height: 20px; }
 #area .oadd .ogal { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--accent); display: grid; place-items: center; padding: 0; cursor: pointer; }
 #area .oadd .ogal svg { width: 22px; height: 22px; }
+/* 19/12 (Albert): filets més visibles */
+#area { --oline: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#area .who .chip, #area .oadd input, #area .oadd .ogal, #area .ocard .oact a, #area .ocard .oact button { border: 1.5px solid var(--oline); }
+#area .ocard { border: 1.5px solid var(--oline); }
+#area .who .chip.on, #area .ocard .oact .ok { border-color: var(--accent); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

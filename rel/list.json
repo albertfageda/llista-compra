@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1009",
+   "at": "2026-12-19T09:09+00:00",
+   "desc": "Altres compres: filets més visibles"
+  },
+  {
    "id": "20261219-1008",
    "at": "2026-12-19T09:08+00:00",
    "desc": "Altres compres: etiqueta «Family»"
