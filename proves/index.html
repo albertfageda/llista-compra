@@ -996,6 +996,13 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .oundo { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); order: 99; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 0; border-radius: 999px; background: var(--fg); color: var(--bg); font: 400 .9rem var(--font-body); text-align: left; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .3); }
 #area .oundo b { flex: none; } #area .oundo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 /* 19/12 (Albert): el títol de cada persona molt més destacat que les targetes */
+#area { --rowfs: 16.8px; --rowh: 44px; --bsz: 24px; --cd: var(--accent); }
+#area .scard { margin: 0; }
+#area .prow .othumb { flex: none; width: 34px; height: 34px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+#area .olnk { flex: none; display: grid; place-items: center; width: 36px; height: 36px; text-decoration: none; font-size: 1rem; }
+#area .oopts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 16px 12px 50px; }
+#area .oopts img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+#area .oopts a, #area .oopts button { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--oline); background: var(--surface); color: var(--fg); font: 600 .85rem var(--font-body); text-decoration: none; cursor: pointer; }
 #area .ogrp { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin: 14px 0 -2px; padding: 12px 18px; border-radius: 16px; background: var(--accent); color: #fff; font: 800 1.3rem var(--font-body); letter-spacing: .01em; box-shadow: 0 3px 10px hsl(150 40% 10% / .18); }
 #area .ogrp span { flex: none; padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / .2); font: 600 .8rem var(--font-body); color: #fff; }
 #area .oadd .oname .omic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
@@ -3874,6 +3881,21 @@ function renderArea() {
   if (!state.readOnly) kids.push(otherAddBox());
   if (!list.length) kids.push(el("p", { class: "vhint" }, O.who ? "No hi ha res per a " + O.who + "." : "Encara no hi ha res. Afegeix-hi una cosa amb una foto, un enllaç o el nom."));
   /* 19/12 (Albert): la llista es fa per persona: Family primer i després cada persona (una cosa per a dues persones surt a totes dues) */
+  const orow = (o, g) => {
+    const solo = !(o.who || []).length ? g === "Family" : o.who.length === 1 && o.who[0] === g;
+    let host = ""; try { host = o.link ? new URL(o.link).hostname.replace(/^www\./, "") : ""; } catch (e) {}
+    const sub = [solo ? "" : ((o.who || []).length ? o.who.join(", ") : "Family"), o.price ? "≈ " + eur(o.price) : "", o.shop || "", o.note || ""].filter(Boolean).join(" · ");
+    const pc = el("span", { class: "pc", "aria-hidden": "true" }); pc.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+    const open = O.open === o.id + "|" + g;
+    return el("div", { class: "orw" }, el("div", { class: "prw" + (o.done ? " done" : "") },
+      el("button", { class: "prow" + (o.done ? " done" : ""), "aria-label": (o.done ? "Desmarca " : "Marca com a comprat ") + (o.name || ""), onclick: () => { if (!state.readOnly) oDone(o); } }, pc,
+        o.img ? el("img", { class: "othumb", src: o.img, alt: "" }) : null,
+        el("span", { class: "pt" }, el("span", { class: "pnm" }, o.name || "(sense nom)"), sub ? el("span", { class: "pnote" }, sub) : null)),
+      o.link ? el("a", { class: "olnk", href: o.link, target: "_blank", rel: "noopener", "aria-label": "Obre l'enllaç " + host }, "🔗") : null,
+      !state.readOnly ? el("button", { class: "pmore", "aria-label": "Opcions de " + (o.name || ""), "aria-expanded": String(open), onclick: () => { O.open = open ? null : o.id + "|" + g; renderArea(); } }, "⋯") : null),
+      open ? el("div", { class: "oopts" }, o.img ? el("img", { src: o.img, alt: "" }) : null, o.link ? el("a", { href: o.link, target: "_blank", rel: "noopener" }, "🔗 " + (host || "Obre l'enllaç")) : null,
+        el("button", { onclick: () => { O.open = null; oDel(o); } }, "Esborra")) : null);
+  };
   const card = (o, g) => {
     const solo = !(o.who || []).length ? g === "Family" : o.who.length === 1 && o.who[0] === g;
     let host = ""; try { host = o.link ? new URL(o.link).hostname.replace(/^www\./, "") : ""; } catch (e) {}
@@ -3889,8 +3911,9 @@ function renderArea() {
   for (const [g, items] of groups) {
     if (!items.length) continue;
     const left = items.filter((o) => !o.done).length;
-    kids.push(el("h3", { class: "ogrp" }, g, el("span", {}, left ? left + (left === 1 ? " pendent" : " pendents") : "tot comprat")));
-    for (const o of items) kids.push(card(o, g));
+    /* 19/12 (Albert): mateixa interfície que les targetes dels súpers a COMPRA: una targeta per persona, una fila per cosa */
+    kids.push(el("section", { class: "scard ocardp" + (left ? "" : " alldone") }, el("div", { class: "sch" }, el("span", { class: "schn" }, g), el("span", { class: "schc" }, left ? "falten " + left : "tot comprat")),
+      ...items.map((o) => orow(o, g))));
   }
   A.replaceChildren(el("div", { class: "ain" }, ...kids));
 }

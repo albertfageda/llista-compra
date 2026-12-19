@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1115",
+   "at": "2026-12-19T10:15+00:00",
+   "desc": "Altres compres: una targeta per persona com les dels súpers"
+  },
+  {
    "id": "20261219-1114",
    "at": "2026-12-19T10:14+00:00",
    "desc": "Altres compres: títol de cada persona destacat"
