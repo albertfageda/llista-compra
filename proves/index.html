@@ -993,6 +993,8 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .olit .otag { padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 .75rem/1.6 var(--font-body); }
 #area .oact2 button { white-space: nowrap; }
 #area .oact2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+#area .oundo { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); order: 99; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 0; border-radius: 999px; background: var(--fg); color: var(--bg); font: 400 .9rem var(--font-body); text-align: left; cursor: pointer; box-shadow: 0 6px 18px hsl(150 40% 10% / .3); }
+#area .oundo b { flex: none; } #area .oundo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 #area .ogrp { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 2px -4px; font: 700 1.05rem var(--font-body); color: var(--accent); }
 #area .ogrp span { font: 400 .82rem var(--font-body); color: var(--muted); }
 #area .oadd .oname .omic.on { background: var(--cross); animation: pulse 1.2s ease-in-out infinite; }
@@ -3841,6 +3843,12 @@ function sumIco(k) { const i = el("span", { class: "sico", "aria-hidden": "true"
 const PEOPLE_DEF = ["Albert", "Marta", "Arià"];
 function people() { return (state.cfg && Array.isArray(state.cfg.people) && state.cfg.people.length ? state.cfg.people : PEOPLE_DEF); }
 function shrinkImg(file, max, q) { return new Promise(async (ok) => { try { const bmp = await createImageBitmap(file); const sc = Math.min(1, max / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); ok(cv.toDataURL("image/jpeg", q)); } catch (e) { ok(null); } }); }
+/* 19/12 (Albert): Desfés a Altres compres: cada pas (afegir, comprat, esborrar) es pot desfer, un rere l'altre */
+function oPush(label, undo) { const O = state.oth = state.oth || { who: null, add: null }; O.undo = (O.undo || []).concat({ label, undo }).slice(-15); }
+async function oUndo() { const O = state.oth; const u = O && O.undo && O.undo.pop(); if (!u) return; renderArea(); try { await u.undo(); } catch (e) { showNote("No s'ha pogut desfer."); } }
+function oDel(o) { const { id, ...data } = o; oPush("esborrar «" + (o.name || "") + "»", () => db.collection("other").doc(id).set(data)); db.collection("other").doc(id).delete(); }
+function oDone(o) { oPush((o.done ? "desmarcar" : "marcar com a comprat") + " «" + (o.name || "") + "»", () => db.collection("other").doc(o.id).update({ done: !!o.done })); db.collection("other").doc(o.id).update({ done: !o.done }); }
+async function oAdd(docs) { const refs = await Promise.all(docs.map((d) => db.collection("other").add(d))); oPush(docs.length === 1 ? "afegir «" + docs[0].name + "»" : "afegir " + docs.length + " coses", () => Promise.all(refs.map((r) => db.collection("other").doc(r.id).delete()))); renderArea(); }
 function goHome() { state.area = "home"; renderArea(); }
 function goSuper() { state.area = "super"; renderArea(); render(); }
 function goOther() { state.area = "other"; renderArea(); }
@@ -3860,6 +3868,8 @@ function renderArea() {
   const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"));
   const filt = el("div", { class: "who", role: "group", "aria-label": "Per a qui" }, ...[null, ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Family")));
   const kids = [head, filt];
+  const lu = (O.undo || []).slice(-1)[0];
+  if (lu && !state.readOnly) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));
   if (!state.readOnly) kids.push(otherAddBox());
   if (!list.length) kids.push(el("p", { class: "vhint" }, O.who ? "No hi ha res per a " + O.who + "." : "Encara no hi ha res. Afegeix-hi una cosa amb una foto, un enllaç o el nom."));
   /* 19/12 (Albert): la llista es fa per persona: Family primer i després cada persona (una cosa per a dues persones surt a totes dues) */
@@ -3871,8 +3881,8 @@ function renderArea() {
         solo ? null : (o.who || []).length ? el("div", { class: "otags" }, ...o.who.map((w) => el("span", { class: "otag" }, w))) : el("div", { class: "otags" }, el("span", { class: "otag" }, "Family")),
         [o.price ? "≈ " + eur(o.price) : "", o.shop || "", o.note || ""].filter(Boolean).length ? el("span", { class: "om" }, [o.price ? "≈ " + eur(o.price) : "", o.shop || "", o.note || ""].filter(Boolean).join(" · ")) : null,
         el("div", { class: "oact" }, o.link ? el("a", { href: o.link, target: "_blank", rel: "noopener" }, "🔗 " + (host || "Obre l'enllaç")) : null,
-          !state.readOnly ? el("button", { class: o.done ? "" : "ok", onclick: () => db.collection("other").doc(o.id).update({ done: !o.done }) }, o.done ? "Desfés" : "✓ Comprat") : null,
-          !state.readOnly ? el("button", { onclick: () => { if (O.del === o.id) { O.del = null; db.collection("other").doc(o.id).delete(); } else { O.del = o.id; renderArea(); } } }, O.del === o.id ? "Segur? Esborra" : "Esborra") : null)));
+          !state.readOnly ? el("button", { class: o.done ? "" : "ok", onclick: () => oDone(o) }, o.done ? "Pendent" : "✓ Comprat") : null,
+          !state.readOnly ? el("button", { onclick: () => oDel(o) }, "Esborra") : null)));
   };
   const groups = O.who ? [[O.who, list]] : [["Family", list.filter((o) => !(o.who || []).length)], ...ppl.concat((state.other || []).flatMap((o) => o.who || []).filter((w, i, a) => !ppl.includes(w) && a.indexOf(w) === i)).map((p) => [p, list.filter((o) => (o.who || []).includes(p))])];
   for (const [g, items] of groups) {
@@ -3922,7 +3932,7 @@ function otherAddBox() {
     let nm = D.name.trim(); if (!nm && lk) { try { nm = new URL(lk).hostname.replace(/^www\./, ""); } catch (e) { nm = "Enllaç"; } }
     const doc = Object.assign({ name: nm || "Foto", who: D.who.slice(), done: false, at: new Date().toISOString() }, lk ? { link: lk } : {}, D.img ? { img: D.img } : {}, D.price ? { price: D.price } : {}, D.shop ? { shop: D.shop } : {});
     O.add = null; renderArea();
-    try { await db.collection("other").add(doc); } catch (e) { showNote("No s'ha pogut desar."); }
+    try { await oAdd([doc]); } catch (e) { showNote("No s'ha pogut desar."); }
   };
   return el("div", { class: "oadd" }, el("b", {}, "Afegeix una cosa"),
     /* 19/12 (Albert): micròfon i les mateixes icones que la cerca del súper (càmera i micro dins la caixa) */
@@ -3937,7 +3947,7 @@ function otherAddBox() {
       D.list.done.length ? el("span", { class: "vhint" }, "Ja comprades (marcades a la foto): " + D.list.done.join(", ")) : null,
       el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { D.list = null; D.ai = ""; renderArea(); } }, "Descarta"),
         el("button", { type: "button", class: "btn primary", onclick: async () => { const sel = D.list.items.filter((x) => x.on); if (!sel.length) return; const at = Date.now(); const who0 = D.who.slice(); O.add = null; renderArea();
-          try { await Promise.all(sel.map((x, k) => db.collection("other").add({ name: cap(x.name), who: x.who ? [x.who] : who0, done: false, at: new Date(at - k).toISOString() }))); } catch (e) { showNote("No s'ha pogut desar."); } } }, "Afegeix-les"))) : null,
+          try { await oAdd(sel.map((x, k) => ({ name: cap(x.name), who: x.who ? [x.who] : who0, done: false, at: new Date(at - k).toISOString() }))); } catch (e) { showNote("No s'ha pogut desar."); } } }, "Afegeix-les"))) : null,
     link, el("span", { class: "vhint" }, D.list ? "Per a qui? (per a les que no porten nom)" : "Per a qui?"), whoBox, fin, gal,
     D.list ? null : el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: save }, "Afegeix")));
 }

@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1109",
+   "at": "2026-12-19T10:09+00:00",
+   "desc": "Altres compres: botó Desfés (pas a pas)"
+  },
+  {
    "id": "20261219-1106",
    "at": "2026-12-19T10:06+00:00",
    "desc": "Altres compres: foto de llista, totes visibles i premarcades les de la creu"
