@@ -3883,11 +3883,13 @@ function otherAddBox() {
   const link = el("input", { type: "url", value: D.link, placeholder: "Enllaç d'una web (opcional)", "aria-label": "Enllaç", oninput: (e) => { D.link = e.target.value.trim(); } });
   const fin = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "" }), gal = el("input", { type: "file", accept: "image/*", hidden: "" });
   const onFile = async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
-    D.busy = true; renderArea(); D.img = await shrinkImg(f, 480, 0.7);
+    D.busy = true; D.ai = ""; renderArea(); D.img = await shrinkImg(f, 480, 0.7);
+    if (!D.img) { D.busy = false; D.ai = "No s'ha pogut obrir la foto. Prova-ho amb una altra."; renderArea(); return; }
+    if (!sampleFn) D.ai = "La IA no està disponible ara mateix: escriu o dicta què és.";
     if (sampleFn) { try { const big = await shrinkImg(f, 1280, 0.8); const blob = await (await fetch(big)).blob();
       const r = await sampleFn.json("A la foto hi ha una cosa que la família vol comprar (roba, calçat, regal, joguina, llibre, aparell, mobles, etc.) o una captura d'una botiga web. Digues QUÈ és en poques paraules en català (p. ex. «Bambes Nike Air blanques», «Llibre El nom del vent»). Si hi surten, el preu en euros i la botiga o marca. Respon NOMÉS amb JSON: {\"name\":\"...\",\"price\":29.99,\"shop\":\"...\"}", { images: [blob], modelTier: "fast" });
-      if (r && r.name && !D.name) D.name = String(r.name).slice(0, 80); const pr = Number(String((r && r.price) || "").replace(",", ".")); if (pr > 0) D.price = Math.round(pr * 100) / 100; if (r && r.shop) D.shop = String(r.shop).slice(0, 40);
-    } catch (er) {} }
+      if (r && r.name) { const nm = String(r.name).slice(0, 80); if (!D.name.trim()) { D.name = nm; D.ai = "✨ La IA hi veu: " + nm + ". Si no és això, corregeix-ho."; } else D.ai = "✨ La IA hi veu: " + nm + " (he deixat el nom que havies escrit)."; } else D.ai = "La IA no ho ha reconegut: escriu o dicta què és."; const pr = Number(String((r && r.price) || "").replace(",", ".")); if (pr > 0) D.price = Math.round(pr * 100) / 100; if (r && r.shop) D.shop = String(r.shop).slice(0, 40);
+    } catch (er) { D.ai = "No s'ha pogut llegir la foto amb la IA: escriu o dicta què és."; } }
     D.busy = false; renderArea(); };
   fin.onchange = onFile; gal.onchange = onFile;
   /* es poden afegir altres destinataris (regals per a avis, amics...): queden a config/main.people */
@@ -3913,8 +3915,9 @@ function otherAddBox() {
       const cam = camBtn("qcam ocam", "Fes una foto", () => fin.click()); cam.innerHTML = CAM_SVG;
       const g = el("button", { type: "button", class: "ibtn ogal", "aria-label": "Tria una foto de la galeria", onclick: () => gal.click() }); g.innerHTML = GAL_SVG;
       return el("div", { class: "orow" }, el("span", { class: "oname" }, name, cam, mic), g); })(),
-    D.busy ? el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "Mirant la foto…") : null,
-    D.img ? el("div", { class: "orow" }, el("img", { class: "oprev", src: D.img, alt: "" }), el("span", { class: "vhint" }, [D.price ? "≈ " + eur(D.price) : "", D.shop || ""].filter(Boolean).join(" · ")), el("button", { type: "button", class: "aback", onclick: () => { D.img = null; D.price = null; D.shop = null; renderArea(); } }, "Treu la foto")) : null,
+    D.busy ? el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "La IA està mirant la foto…") : null,
+    D.ai && !D.busy ? el("p", { class: "vhint", role: "status" }, D.ai) : null,
+    D.img ? el("div", { class: "orow" }, el("img", { class: "oprev", src: D.img, alt: "" }), el("span", { class: "vhint" }, [D.price ? "≈ " + eur(D.price) : "", D.shop || ""].filter(Boolean).join(" · ")), el("button", { type: "button", class: "aback", onclick: () => { D.img = null; D.price = null; D.shop = null; D.ai = ""; renderArea(); } }, "Treu la foto")) : null,
     link, el("span", { class: "vhint" }, "Per a qui?"), whoBox, fin, gal,
     el("div", { class: "lpcol" }, el("button", { class: "btn primary", onclick: save }, "Afegeix")));
 }

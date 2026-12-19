@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261219-1057",
+   "at": "2026-12-19T09:57+00:00",
+   "desc": "Altres compres: la IA diu què veu a la foto"
+  },
+  {
    "id": "20261219-1014",
    "at": "2026-12-19T09:14+00:00",
    "desc": "Altres compres: llista per persona; Family per defecte a Per a qui"
