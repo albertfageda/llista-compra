@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-0350",
+   "at": "2026-12-20T02:50+00:00",
+   "desc": "Canviar la icona d'una llista (amb més icones, cerca i emoji lliure)"
+  },
+  {
    "id": "20261220-0320",
    "at": "2026-12-20T02:20+00:00",
    "desc": "Ordre: pendents a dalt, comprats a baix; dins de cada bloc, per ordre d'apuntat"
