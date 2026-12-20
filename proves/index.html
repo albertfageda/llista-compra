@@ -986,6 +986,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .edmb h3 { margin: 0; font: 800 1.2rem var(--font-body); } #area .edmb input { height: 46px; padding: 0 18px; border: 2px solid var(--accent); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 #area .edmact { display: flex; justify-content: space-between; align-items: center; gap: 8px; } #area .edmr { display: flex; gap: 8px; }
 #area .gcard .gsub { font: 700 .95rem var(--font-body); color: var(--accent); padding: 10px 16px 2px; text-transform: none; letter-spacing: 0; } #area .gcard .gsub i { background: var(--accent); }
+#area .hbtn.hdrag { position: relative; z-index: 5; box-shadow: 0 10px 26px hsl(150 40% 10% / .3); transition: none; }
 #area .home .gnew { margin-top: 4px; }
 #area .ltpl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1.5px solid var(--oline); background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; }
 #area .ltpl.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); } #area .ltpl .hi { font-size: 1.7rem; } #area .ltpl b { display: block; font: 700 1rem var(--font-body); } #area .ltpl small { display: block; font: 400 .82rem var(--font-body); color: var(--muted); }
@@ -3916,7 +3917,9 @@ const LTPL = {
 };
 const LICONS = ["🎒", "🏕️", "🎄", "🎁", "🎂", "🛍️", "🧳", "🏠", "🎉", "📚", "⚽", "📋"];
 function allLists() { const c = (state.cfg && state.cfg.lists) || []; const base = [{ id: "other", name: "Altres compres", icon: "🛍️", tpl: "persona" }, { id: "gifts", name: "Regals Tió i Reis", icon: "🎁", tpl: "regals", occ: true }];
-  const out = base.map((b) => Object.assign({}, b, c.find((x) => x.id === b.id) || {})); for (const x of c) if (!base.some((b) => b.id === x.id)) out.push(x); return out.filter((x) => !x.deleted); }
+  const out = base.map((b) => Object.assign({}, b, c.find((x) => x.id === b.id) || {})); for (const x of c) if (!base.some((b) => b.id === x.id)) out.push(x);
+  const ord = (state.cfg && state.cfg.listOrder) || [], ix = (x) => { const i = ord.indexOf(x.id); return i < 0 ? 999 : i; };
+  return out.filter((x) => !x.deleted).map((x, i) => [x, i]).sort((a, b) => ix(a[0]) - ix(b[0]) || a[1] - b[1]).map((a) => a[0]); }
 function curList() { return allLists().find((l) => l.id === state.cur) || allLists()[0]; }
 function saveLists(fn) { const c = ((state.cfg && state.cfg.lists) || []).slice(); const n = fn(c) || c; state.cfg = Object.assign({}, state.cfg, { lists: n }); db.doc("config/main").update({ lists: n }).catch(() => showNote("No s'ha pogut desar.")); }
 function otherOf(id) { return (state.other || []).filter((o) => (o.lid || "other") === id); }
@@ -3981,17 +3984,29 @@ function areaLongPress(key) {
   if (k === "list") { const all = (state.cfg && state.cfg.giftLists) || [], l = all.find((x) => x.id === v); if (!l) return;
     state.edm = { title: "Nom de la subllista", value: l.house, hint: l.occ ? "Llista de " + l.occ + "." : null, onSave: (n) => saveGiftLists(all.map((x) => (x.id === v ? Object.assign({}, x, { house: n }) : x))) }; }
   if (k === "hlist") { const l = allLists().find((x) => x.id === v); if (!l) return; const empty = l.tpl === "persona" ? !otherOf(v).length : !subsOf(v).length;
-    state.edm = { title: "Llista «" + l.name + "»", value: l.name, hint: empty ? "Canvia-li el nom o esborra-la." : "Canvia-li el nom. Per esborrar-la, primer buida-la.", onSave: (n) => saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, name: n }); c[i] = Object.assign({}, c[i], { name: n }); return c; }),
+    state.edm = { title: "Llista «" + l.name + "»", value: l.name, hint: (empty ? "Canvia-li el nom o esborra-la." : "Canvia-li el nom. Per esborrar-la, primer buida-la.") + " Per canviar l'ordre, mantén-la premuda i arrossega-la.", onSave: (n) => saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, name: n }); c[i] = Object.assign({}, c[i], { name: n }); return c; }),
       onDel: empty ? () => { saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, deleted: true }); c[i] = Object.assign({}, c[i], { deleted: true }); return c; }); oPush("esborrar la llista «" + l.name + "»", () => saveLists((c) => c.map((x) => (x.id === v ? Object.assign({}, x, { deleted: false }) : x)))); } : null, delLabel: "Esborra-la" }; }
   if (k === "gift") { const g = (state.gifts || []).find((x) => x.id === v); if (!g) return; const G = state.gft = state.gft || {}; G.open = null; G.form = { list: g.list, id: g.id, what: g.what, forWho: g.forWho || "", fromWho: g.fromWho || "" }; }
   renderArea();
 }
 (function areaLp() {
-  const A = $("area"); if (!A) return; let t = null, x0 = 0, y0 = 0, fired = false;
+  const A = $("area"); if (!A) return; let t = null, x0 = 0, y0 = 0, fired = false, drag = null;
   const clear = () => { clearTimeout(t); t = null; };
+  /* 20/12 (Albert): a l'Inici, pulsació llarga i arrossegar = canvia l'ordre de les llistes (el súper sempre a dalt); pulsació llarga i deixar anar = edita */
+  const endDrag = (e, cancel) => { const d = drag; drag = null; if (!d) return; d.el.classList.remove("hdrag"); d.el.style.transform = "";
+    if (cancel) return renderArea();
+    if (!d.moved) return areaLongPress(d.key);
+    const y = e.clientY, others = d.mids.filter((m) => m.id !== d.id), at = others.filter((m) => m.mid < y).length, ids = others.map((m) => m.id); ids.splice(at, 0, d.id);
+    const prev = (state.cfg && state.cfg.listOrder) || []; state.cfg = Object.assign({}, state.cfg, { listOrder: ids }); db.doc("config/main").update({ listOrder: ids }).catch(() => {});
+    oPush("canviar l'ordre de les llistes", () => { state.cfg = Object.assign({}, state.cfg, { listOrder: prev }); return db.doc("config/main").update({ listOrder: prev }); }); renderArea(); };
   A.addEventListener("pointerdown", (e) => { const tg = e.target.closest("[data-lp]"); fired = false; clear(); if (!tg) return; x0 = e.clientX; y0 = e.clientY;
-    t = setTimeout(() => { fired = true; t = null; if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) {} areaLongPress(tg.dataset.lp); }, 550); });
-  A.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });
+    t = setTimeout(() => { fired = true; t = null; if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) {}
+      if (tg.dataset.lp.startsWith("hlist:") && !state.readOnly) { drag = { el: tg, key: tg.dataset.lp, id: tg.dataset.lp.slice(6), y0, moved: false, mids: [...A.querySelectorAll('[data-lp^="hlist:"]')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.lp.slice(6), mid: r.top + r.height / 2 }; }) }; tg.classList.add("hdrag"); return; }
+      areaLongPress(tg.dataset.lp); }, 550); });
+  A.addEventListener("pointermove", (e) => { if (drag) { const dy = e.clientY - drag.y0; if (Math.abs(dy) > 8) drag.moved = true; drag.el.style.transform = "translateY(" + dy + "px) scale(1.02)"; return; } if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) clear(); });
+  A.addEventListener("touchmove", (e) => { if (drag) e.preventDefault(); }, { passive: false });
+  A.addEventListener("pointerup", (e) => { if (drag) endDrag(e, false); }, true);
+  A.addEventListener("pointercancel", (e) => { if (drag) endDrag(e, true); }, true);
   ["pointerup", "pointercancel", "scroll"].forEach((ev) => A.addEventListener(ev, clear, true));
   A.addEventListener("click", (e) => { if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); } }, true);
   A.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-lp]")) e.preventDefault(); });
