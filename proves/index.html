@@ -956,6 +956,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .hbtn .hi { font-size: 2rem; } #area .hbtn small { display: block; font: 400 .85rem var(--font-body); opacity: .8; margin-top: 2px; }
 #area .ahead { display: flex; align-items: center; gap: 10px; }
 #area .ahead h2 { flex: 1; margin: 0; font: 700 1.25rem var(--font-body); }
+#area .ahome { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; } #area .ahome svg { width: 24px; height: 24px; }
 #area .aback { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .9rem var(--font-body); cursor: pointer; }
 #area .who { display: flex; flex-wrap: wrap; gap: 6px; }
 #area .who .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
@@ -3981,7 +3982,7 @@ function allPeople() { const c = state.cfg || {}, set = new Set(); (c.people || 
 function goByP() { state.byp = state.byp || { mode: "for", who: null }; state.area = "byp"; renderArea(); }
 function renderByPerson(A) {
   const B = state.byp, ro = !!state.readOnly;
-  const kids = [el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Per persona"))];
+  const kids = [el("div", { class: "ahead" }, homeBack(), el("h2", {}, "Per persona"))];
   kids.push(el("div", { class: "who", role: "group", "aria-label": "Tipus de vista" }, ...[["for", "Per a qui és"], ["buy", "Qui ho compra"]].map(([m, t]) => el("button", { type: "button", class: "chip" + (B.mode === m ? " on" : ""), "aria-pressed": String(B.mode === m), onclick: () => { B.mode = m; renderArea(); } }, t))));
   kids.push(el("div", { class: "who", role: "group", "aria-label": "Persona" }, ...allPeople().map((p) => el("button", { type: "button", class: "chip" + (B.who === p ? " on" : ""), "aria-pressed": String(B.who === p), onclick: () => { B.who = B.who === p ? null : p; renderArea(); } }, p))));
   if (!B.who) kids.push(el("p", { class: "vhint" }, "Tria una persona per veure què li toca a totes les llistes."));
@@ -4005,6 +4006,7 @@ function renderByPerson(A) {
   }
   A.replaceChildren(el("div", { class: "ain" }, ...kids));
 }
+function homeBack() { const b = el("button", { class: "ahome", "aria-label": "Torna a l'Inici", title: "Inici", onclick: goHome }); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; return b; }
 function goHome() { state.area = "home"; renderArea(); }
 function goSuper() { state.area = "super"; renderArea(); render(); }
 const GIFT_SEASON = "2026-27";
@@ -4140,7 +4142,7 @@ function areaLongPress(key) {
 })();
 function renderGifts(A) {
   const G = state.gft = state.gft || {}; const CL = curList(), T = LTPL[CL.tpl] || LTPL.grups, lists = subsOf(CL.id), lids = lists.map((x) => x.id), gifts = (state.gifts || []).filter((x) => lids.includes(x.list) || x.list === CL.id);
-  const kids = [el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name + " ", CL.occ ? el("small", { class: "gseas" }, GIFT_SEASON) : null))];
+  const kids = [el("div", { class: "ahead" }, homeBack(), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name + " ", CL.occ ? el("small", { class: "gseas" }, GIFT_SEASON) : null))];
   const ro = !!state.readOnly;
   /* nova llista: casa + Tió o Reis */
   if (!ro) {
@@ -4229,7 +4231,7 @@ function renderArea() {
   const CL = curList(), mine = otherOf(CL.id);
   const ppl = people(), list = mine.filter((o) => !O.who || (O.who === "Family" ? !(o.who || []).length : (o.who || []).includes(O.who))).sort((a, b) => (a.done - b.done) || (a.at || "").localeCompare(b.at || ""));
   /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
-  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name));
+  const head = el("div", { class: "ahead" }, homeBack(), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name));
   const selBtn = !state.readOnly && mine.length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
   /* 19/12 (Albert): el filtre es diferencia del «Per a qui?»: etiqueta «Filtra», opció «Tots» i estil propi */
   const filt = el("div", { class: "who ofilt", role: "group", "aria-label": "Filtra la llista" }, (() => { const f = el("span", { class: "oflab", title: "Filtra" }); f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>'; return f; })(), ...[null, "Family", ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Tots")));

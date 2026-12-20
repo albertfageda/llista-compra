@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2358",
+   "at": "2026-12-20T22:58+00:00",
+   "desc": "Llistes: «‹ Inici» passa a fletxa rodona"
+  },
+  {
    "id": "20261220-2352",
    "at": "2026-12-20T22:52+00:00",
    "desc": "Enrere: reserva d'historial perquè no surti de l'app"
