@@ -2,9 +2,54 @@
  "default": "20261130-0107",
  "versions": [
   {
-   "id": "20261220-2110",
-   "at": "2026-12-20T20:10+00:00",
-   "desc": "Inici: arrossega les llistes per ordenar-les"
+   "id": "20261220-1400",
+   "at": "2026-12-20T13:00+00:00",
+   "desc": "En refrescar l'app es manté la pantalla (súper o llista) on eres"
+  },
+  {
+   "id": "20261220-1330",
+   "at": "2026-12-20T12:30+00:00",
+   "desc": "L'edició d'un producte s'obre al lloc del mateix producte i fa scroll fins allà"
+  },
+  {
+   "id": "20261220-1250",
+   "at": "2026-12-20T11:50+00:00",
+   "desc": "Destinataris en majúscules i més separats a les llistes"
+  },
+  {
+   "id": "20261220-0440",
+   "at": "2026-12-20T03:10+00:00",
+   "desc": "Amagat el botó «Per persona» de l'inici"
+  },
+  {
+   "id": "20261220-0420",
+   "at": "2026-12-20T03:20+00:00",
+   "desc": "La icona de la llista es mostra al títol de dins"
+  },
+  {
+   "id": "20261220-0350",
+   "at": "2026-12-20T02:50+00:00",
+   "desc": "Canviar la icona d'una llista (amb més icones, cerca i emoji lliure)"
+  },
+  {
+   "id": "20261220-0320",
+   "at": "2026-12-20T02:20+00:00",
+   "desc": "Ordre: pendents a dalt, comprats a baix; dins de cada bloc, per ordre d'apuntat"
+  },
+  {
+   "id": "20261220-0300",
+   "at": "2026-12-20T02:00+00:00",
+   "desc": "Conversió d'«Altres compres» al format nou, sense passar res a Regals Tió i Reis"
+  },
+  {
+   "id": "20261220-0245",
+   "at": "2026-12-20T01:45+00:00",
+   "desc": "Igual que l'anterior, però «Altres compres» també es pot convertir al format nou"
+  },
+  {
+   "id": "20261220-0215",
+   "at": "2026-12-20T01:15+00:00",
+   "desc": "Llista única flexible: productes directes o en subllistes, qui ho compra, quantitat/preu opcionals, moure, passa al súper, per persona, arxivar amb data, repetir i convertir llistes antigues"
   },
   {
    "id": "20261220-0130",
