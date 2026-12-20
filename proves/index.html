@@ -986,6 +986,11 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .edmb h3 { margin: 0; font: 800 1.2rem var(--font-body); } #area .edmb input { height: 46px; padding: 0 18px; border: 2px solid var(--accent); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 #area .edmact { display: flex; justify-content: space-between; align-items: center; gap: 8px; } #area .edmr { display: flex; gap: 8px; }
 #area .gcard .gsub { font: 700 .95rem var(--font-body); color: var(--accent); padding: 10px 16px 2px; text-transform: none; letter-spacing: 0; } #area .gcard .gsub i { background: var(--accent); }
+#area .home .gnew { margin-top: 4px; }
+#area .ltpl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1.5px solid var(--oline); background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; }
+#area .ltpl.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); } #area .ltpl .hi { font-size: 1.7rem; } #area .ltpl b { display: block; font: 700 1rem var(--font-body); } #area .ltpl small { display: block; font: 400 .82rem var(--font-body); color: var(--muted); }
+#area .licons { display: flex; flex-wrap: wrap; gap: 6px; } #area .licons .chip { height: 40px; min-width: 44px; padding: 0 8px; font-size: 1.3rem; border-radius: 12px; border: 1.5px solid var(--oline); background: var(--surface); } #area .licons .chip.on { border: 2px solid var(--accent); background: var(--accent-soft); }
+#area .home { justify-content: flex-start; padding-top: 90px; }
 #area .gnew { height: 48px; border-radius: 999px; border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--accent); font: 700 1rem var(--font-body); cursor: pointer; }
 #area .gcard .pnote.gwho { display: flex; flex-wrap: wrap; gap: 2px 14px; } #area .gcard .gwho b { color: var(--fg); font-weight: 600; }
 #area .gaddrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 6px 14px 12px; }
@@ -3898,11 +3903,43 @@ async function oUndo() { const O = state.oth; const u = O && O.undo && O.undo.po
 function oDel(o) { const { id, ...data } = o; oPush("esborrar «" + (o.name || "") + "»", () => db.collection("other").doc(id).set(data)); db.collection("other").doc(id).delete(); }
 function oDelMany(list) { if (!list.length) return; const saved = list.map(({ id, ...data }) => [id, data]); oPush("esborrar " + (list.length === 1 ? "«" + list[0].name + "»" : list.length + " coses"), () => Promise.all(saved.map(([id, d]) => db.collection("other").doc(id).set(d)))); list.forEach((o) => db.collection("other").doc(o.id).delete()); }
 function oDone(o) { oPush((o.done ? "desmarcar" : "marcar com a comprat") + " «" + (o.name || "") + "»", () => db.collection("other").doc(o.id).update({ done: !!o.done })); db.collection("other").doc(o.id).update({ done: !o.done }); }
-async function oAdd(docs) { const refs = await Promise.all(docs.map((d) => db.collection("other").add(d))); oPush(docs.length === 1 ? "afegir «" + docs[0].name + "»" : "afegir " + docs.length + " coses", () => Promise.all(refs.map((r) => db.collection("other").doc(r.id).delete()))); renderArea(); }
+async function oAdd(docs) { const lid = state.cur && state.cur !== "other" ? state.cur : null; if (lid) docs = docs.map((d) => Object.assign({}, d, { lid })); const refs = await Promise.all(docs.map((d) => db.collection("other").add(d))); oPush(docs.length === 1 ? "afegir «" + docs[0].name + "»" : "afegir " + docs.length + " coses", () => Promise.all(refs.map((r) => db.collection("other").doc(r.id).delete()))); renderArea(); }
 function goHome() { state.area = "home"; renderArea(); }
 function goSuper() { state.area = "super"; renderArea(); render(); }
 const GIFT_SEASON = "2026-27";
-function goGifts() { state.area = "gifts"; renderArea(); }
+/* 20/12 (Albert): llistes i esdeveniments genèrics. Altres compres i Regals Tió i Reis són dues llistes més (les seves dades no es mouen).
+   Plantilles: «persona» = coses per a cada persona (foto/IA, enllaç); «regals» i «grups» = subllistes (cases o grups) amb què, per a qui i qui ho compra/fa. */
+const LTPL = {
+  persona: { name: "Compres per persona", desc: "Què cal comprar i per a qui, amb foto, IA i enllaços. Com «Altres compres».", icon: "🛍️" },
+  regals: { name: "Regals per cases", desc: "Subllistes per casa; cada regal amb per a qui i qui el fa. Com «Tió i Reis».", icon: "🎁", sub: "casa", q1: "Quin regal?", q3: "Qui el fa?", by: "El fa", add: "+ Afegeix un regal" },
+  grups: { name: "Preparatius amb grups", desc: "Subllistes per grups (roba, higiene…); què cal, per a qui i qui ho compra. P. ex. colònies.", icon: "🎒", sub: "grup", q1: "Què cal?", q3: "Qui ho compra?", by: "Ho compra", add: "+ Afegeix una cosa" },
+};
+const LICONS = ["🎒", "🏕️", "🎄", "🎁", "🎂", "🛍️", "🧳", "🏠", "🎉", "📚", "⚽", "📋"];
+function allLists() { const c = (state.cfg && state.cfg.lists) || []; const base = [{ id: "other", name: "Altres compres", icon: "🛍️", tpl: "persona" }, { id: "gifts", name: "Regals Tió i Reis", icon: "🎁", tpl: "regals", occ: true }];
+  const out = base.map((b) => Object.assign({}, b, c.find((x) => x.id === b.id) || {})); for (const x of c) if (!base.some((b) => b.id === x.id)) out.push(x); return out.filter((x) => !x.deleted); }
+function curList() { return allLists().find((l) => l.id === state.cur) || allLists()[0]; }
+function saveLists(fn) { const c = ((state.cfg && state.cfg.lists) || []).slice(); const n = fn(c) || c; state.cfg = Object.assign({}, state.cfg, { lists: n }); db.doc("config/main").update({ lists: n }).catch(() => showNote("No s'ha pogut desar.")); }
+function otherOf(id) { return (state.other || []).filter((o) => (o.lid || "other") === id); }
+function subsOf(id) { return ((state.cfg && state.cfg.giftLists) || []).filter((l) => (l.lid || "gifts") === id && (id !== "gifts" || l.season === GIFT_SEASON)); }
+function goList(id) { const l = allLists().find((x) => x.id === id); if (!l) return; state.cur = id; state.oth = null; state.gft = null; state.area = l.tpl === "persona" ? "other" : "gifts"; renderArea(); }
+function listSub(l) {
+  if (l.tpl === "persona") { const p = otherOf(l.id).filter((o) => !o.done).length; return p ? p + (p === 1 ? " cosa pendent" : " coses pendents") : (l.id === "other" ? "Roba, regals, casa… per a cadascú" : "Buida"); }
+  const subs = subsOf(l.id), ids = subs.map((x) => x.id), g = (state.gifts || []).filter((x) => ids.includes(x.list)), w = l.tpl === "regals" ? ["regal", "regals"] : ["cosa", "coses"];
+  return g.length ? g.length + " " + (g.length === 1 ? w[0] : w[1]) + " · " + g.filter((x) => !x.done).length + " per comprar" : (subs.length ? subs.length + (subs.length === 1 ? " subllista" : " subllistes") : "Buida");
+}
+function newListBox() {
+  const N = state.newL; const ni = el("input", { type: "text", value: N.name, placeholder: "P. ex. Colònies Arià", "aria-label": "Nom de la llista", oninput: (e) => { N.name = e.target.value; } });
+  setTimeout(() => { if (!N.name) ni.focus(); }, 30);
+  return el("div", { class: "oadd nlist" }, el("h3", { class: "oaddt" }, "Nova llista o esdeveniment"),
+    el("span", { class: "oq" }, el("i", {}, "1"), "Com es diu?"), ni,
+    el("span", { class: "oq" }, el("i", {}, "2"), "Quin tipus?"),
+    ...Object.entries(LTPL).map(([k, t]) => el("button", { type: "button", class: "ltpl" + (N.tpl === k ? " on" : ""), "aria-pressed": String(N.tpl === k), onclick: () => { N.tpl = k; if (!N.iconSet) N.icon = t.icon; renderArea(); } }, el("span", { class: "hi" }, t.icon), el("span", {}, el("b", {}, t.name), el("small", {}, t.desc)))),
+    el("span", { class: "oq" }, el("i", {}, "3"), "Icona"), el("div", { class: "licons" }, ...LICONS.map((ic) => el("button", { type: "button", class: "chip" + (N.icon === ic ? " on" : ""), onclick: () => { N.icon = ic; N.iconSet = true; renderArea(); } }, ic))),
+    el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { state.newL = null; renderArea(); } }, "Cancel·la"),
+      el("button", { type: "button", class: "btn primary", onclick: () => { const nm = cap(N.name.trim()); if (!nm) { ni.focus(); return; } const id = "l" + Date.now().toString(36);
+        saveLists((c) => c.concat({ id, name: nm, icon: N.icon || LTPL[N.tpl].icon, tpl: N.tpl, at: new Date().toISOString() })); oPush("crear la llista «" + nm + "»", () => saveLists((c) => c.filter((x) => x.id !== id))); state.newL = null; goList(id); } }, "Crea-la")));
+}
+function goGifts() { goList("gifts"); }
 function giftSub() { const g = (state.gifts || []).filter((x) => x.season === GIFT_SEASON), n = giftLists().length; return g.length ? g.length + (g.length === 1 ? " regal" : " regals") + " · " + g.filter((x) => !x.done).length + " per comprar" : (n ? n + (n === 1 ? " llista" : " llistes") : "Festes " + GIFT_SEASON + ", per cases"); }
 function giftLists() { return ((state.cfg && state.cfg.giftLists) || []).filter((l) => l.season === GIFT_SEASON); }
 function saveGiftLists(all) { state.cfg = Object.assign({}, state.cfg, { giftLists: all }); db.doc("config/main").update({ giftLists: all }).catch(() => showNote("No s'ha pogut desar.")); }
@@ -3942,7 +3979,10 @@ function areaLongPress(key) {
   if (k === "person") state.edm = { title: "Edita «" + v + "»", value: v, hint: "Canvia el nom (també a les coses i regals on surt) o treu-la de les opcions.", onSave: (n) => renamePerson(v, n),
     onDel: () => { const pp = people().filter((x) => x !== v); state.cfg = Object.assign({}, state.cfg, { people: pp }); db.doc("config/main").update({ people: pp }).catch(() => {}); oPush("treure " + v, () => { const q = people().concat(v); state.cfg = Object.assign({}, state.cfg, { people: q }); return db.doc("config/main").update({ people: q }); }); }, delLabel: "Treu-la" };
   if (k === "list") { const all = (state.cfg && state.cfg.giftLists) || [], l = all.find((x) => x.id === v); if (!l) return;
-    state.edm = { title: "Nom de la casa", value: l.house, hint: "Llista de " + l.occ + ".", onSave: (n) => saveGiftLists(all.map((x) => (x.id === v ? Object.assign({}, x, { house: n }) : x))) }; }
+    state.edm = { title: "Nom de la subllista", value: l.house, hint: l.occ ? "Llista de " + l.occ + "." : null, onSave: (n) => saveGiftLists(all.map((x) => (x.id === v ? Object.assign({}, x, { house: n }) : x))) }; }
+  if (k === "hlist") { const l = allLists().find((x) => x.id === v); if (!l) return; const empty = l.tpl === "persona" ? !otherOf(v).length : !subsOf(v).length;
+    state.edm = { title: "Llista «" + l.name + "»", value: l.name, hint: empty ? "Canvia-li el nom o esborra-la." : "Canvia-li el nom. Per esborrar-la, primer buida-la.", onSave: (n) => saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, name: n }); c[i] = Object.assign({}, c[i], { name: n }); return c; }),
+      onDel: empty ? () => { saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, deleted: true }); c[i] = Object.assign({}, c[i], { deleted: true }); return c; }); oPush("esborrar la llista «" + l.name + "»", () => saveLists((c) => c.map((x) => (x.id === v ? Object.assign({}, x, { deleted: false }) : x)))); } : null, delLabel: "Esborra-la" }; }
   if (k === "gift") { const g = (state.gifts || []).find((x) => x.id === v); if (!g) return; const G = state.gft = state.gft || {}; G.open = null; G.form = { list: g.list, id: g.id, what: g.what, forWho: g.forWho || "", fromWho: g.fromWho || "" }; }
   renderArea();
 }
@@ -3957,23 +3997,23 @@ function areaLongPress(key) {
   A.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-lp]")) e.preventDefault(); });
 })();
 function renderGifts(A) {
-  const G = state.gft = state.gft || {}; const lists = giftLists(), gifts = (state.gifts || []).filter((x) => x.season === GIFT_SEASON);
-  const kids = [el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Regals Tió i Reis ", el("small", { class: "gseas" }, GIFT_SEASON)))];
+  const G = state.gft = state.gft || {}; const CL = curList(), T = LTPL[CL.tpl] || LTPL.grups, lists = subsOf(CL.id), lids = lists.map((x) => x.id), gifts = (state.gifts || []).filter((x) => lids.includes(x.list));
+  const kids = [el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, CL.name + " ", CL.occ ? el("small", { class: "gseas" }, GIFT_SEASON) : null))];
   const ro = !!state.readOnly;
   /* nova llista: casa + Tió o Reis */
   if (!ro) {
-    if (G.newList) { const nl = G.nl = G.nl || { house: "", occ: "Tió" };
-      const hi = el("input", { type: "text", value: nl.house, placeholder: "Casa (p. ex. Cal avi)", "aria-label": "Casa", oninput: (e) => { nl.house = e.target.value; } });
+    if (G.newList) { const nl = G.nl = G.nl || { house: "", occ: CL.occ ? "Tió" : "" };
+      const hi = el("input", { type: "text", value: nl.house, placeholder: T.sub === "casa" ? "Casa (p. ex. Cal avi)" : "Grup (p. ex. Roba, Higiene)", "aria-label": "Casa", oninput: (e) => { nl.house = e.target.value; } });
       setTimeout(() => { if (!nl.house) hi.focus(); }, 30);
-      kids.push(el("div", { class: "oadd" }, el("h3", { class: "oaddt" }, "Nova llista"), el("span", { class: "oq" }, el("i", {}, "1"), "A quina casa?"), hi,
-        el("span", { class: "oq" }, el("i", {}, "2"), "Tió o Reis?"), el("div", { class: "who" }, ...["Tió", "Reis", "Tió i Reis"].map((o) => el("button", { type: "button", class: "chip" + (nl.occ === o ? " on" : ""), onclick: () => { nl.occ = o; renderArea(); } }, o))),
+      kids.push(el("div", { class: "oadd" }, el("h3", { class: "oaddt" }, "Nova subllista"), el("span", { class: "oq" }, el("i", {}, "1"), T.sub === "casa" ? "A quina casa?" : "Quin grup?"), hi,
+        CL.occ ? el("span", { class: "oq" }, el("i", {}, "2"), "Tió o Reis?") : null, CL.occ ? el("div", { class: "who" }, ...["Tió", "Reis", "Tió i Reis"].map((o) => el("button", { type: "button", class: "chip" + (nl.occ === o ? " on" : ""), onclick: () => { nl.occ = o; renderArea(); } }, o))) : null,
         el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { G.newList = false; G.nl = null; renderArea(); } }, "Cancel·la"),
-          el("button", { type: "button", class: "btn primary", onclick: () => { const h = cap(nl.house.trim()); if (!h) { hi.focus(); return; } const all = ((state.cfg && state.cfg.giftLists) || []).slice(); const occs = nl.occ === "Tió i Reis" ? ["Tió", "Reis"] : [nl.occ];
-            for (const o of occs) if (!all.some((l) => l.season === GIFT_SEASON && l.house === h && l.occ === o)) all.push({ id: "g" + Date.now().toString(36) + o.charAt(0), season: GIFT_SEASON, house: h, occ: o });
-            saveGiftLists(all); G.newList = false; G.nl = null; renderArea(); } }, "Crea la llista"))));
-    } else kids.push(el("button", { class: "gnew", onclick: () => { G.newList = true; G.form = null; renderArea(); } }, "+ Nova llista (casa · Tió o Reis)"));
+          el("button", { type: "button", class: "btn primary", onclick: () => { const h = cap(nl.house.trim()); if (!h) { hi.focus(); return; } const all = ((state.cfg && state.cfg.giftLists) || []).slice(); const occs = !CL.occ ? [""] : nl.occ === "Tió i Reis" ? ["Tió", "Reis"] : [nl.occ];
+            for (const o of occs) if (!all.some((l) => (l.lid || "gifts") === CL.id && l.season === GIFT_SEASON && l.house === h && (l.occ || "") === o)) all.push(Object.assign({ id: "g" + Date.now().toString(36) + (o.charAt(0) || "x"), season: GIFT_SEASON, house: h }, o ? { occ: o } : {}, CL.id !== "gifts" ? { lid: CL.id } : {}));
+            saveGiftLists(all); G.newList = false; G.nl = null; renderArea(); } }, "Crea-la"))));
+    } else kids.push(el("button", { class: "gnew", onclick: () => { G.newList = true; G.form = null; renderArea(); } }, CL.occ ? "+ Nova llista (casa · Tió o Reis)" : "+ Nova subllista (" + T.sub + ")"));
   }
-  if (!lists.length) kids.push(el("p", { class: "vhint" }, "Encara no hi ha cap llista. Crea'n una per a cada casa on fareu Tió o Reis."));
+  if (!lists.length) kids.push(el("p", { class: "vhint" }, CL.occ ? "Encara no hi ha cap llista. Crea'n una per a cada casa on fareu Tió o Reis." : "Encara no hi ha cap subllista. Crea'n una per a cada " + T.sub + "."));
   for (const l of lists.slice().sort((a, b) => (a.occ === b.occ ? 0 : a.occ === "Tió" ? -1 : 1) || a.house.localeCompare(b.house))) {
     const gs = gifts.filter((g) => g.list === l.id).sort((a, b) => (!a.forWho - !b.forWho) || (a.forWho || "").localeCompare(b.forWho || "") || (a.at || "").localeCompare(b.at || ""));
     const left = gs.filter((g) => !g.done).length;
@@ -3982,7 +4022,7 @@ function renderGifts(A) {
       const open = G.open === g.id;
       return [hd, el("div", { class: "orw" }, el("div", { class: "prw" + (g.done ? " done" : "") },
         el("button", { class: "prow" + (g.done ? " done" : ""), "data-lp": "gift:" + g.id, "aria-label": (g.done ? "Desmarca " : "Marca com a comprat ") + g.what, onclick: () => { if (ro) return; oPush((g.done ? "desmarcar" : "marcar") + " «" + g.what + "»", () => db.collection("gifts").doc(g.id).update({ done: !!g.done })); db.collection("gifts").doc(g.id).update({ done: !g.done }); } }, pc,
-          el("span", { class: "pt" }, el("span", { class: "pnm" }, g.what), el("span", { class: "pnote gwho" }, el("span", {}, "El fa ", el("b", {}, g.fromWho || "?"))))),
+          el("span", { class: "pt" }, el("span", { class: "pnm" }, g.what), el("span", { class: "pnote gwho" }, el("span", {}, T.by + " ", el("b", {}, g.fromWho || "?"))))),
         !ro ? el("button", { class: "pmore", "aria-label": "Opcions de " + g.what, onclick: () => { G.open = open ? null : g.id; renderArea(); } }, "⋯") : null),
         open ? el("div", { class: "oopts" }, el("button", { onclick: () => { G.open = null; G.form = { list: l.id, id: g.id, what: g.what, forWho: g.forWho || "", fromWho: g.fromWho || "" }; renderArea(); } }, "Edita"),
           el("button", { onclick: () => { G.open = null; const { id, ...d } = g; oPush("esborrar «" + g.what + "»", () => db.collection("gifts").doc(id).set(d)); db.collection("gifts").doc(id).delete(); renderArea(); } }, "Esborra")) : null)].filter(Boolean); });
@@ -3991,22 +4031,22 @@ function renderGifts(A) {
     if (F) { const wi = el("input", { type: "text", value: F.what, placeholder: "Escriu o dicta", "aria-label": "Quin regal", oninput: (e) => { F.what = e.target.value; } });
       const mic = el("button", { type: "button", class: "qmic omic", "aria-label": "Dicta el regal", onclick: () => dictateTo(wi, (t) => { F.what = t; }) }); mic.innerHTML = MIC_SVG;
       if (!F.what) setTimeout(() => wi.focus(), 30);
-      form = el("div", { class: "gform" }, el("span", { class: "oq" }, el("i", {}, "1"), "Quin regal?"), el("div", { class: "orow" }, el("span", { class: "oname" }, wi, mic)),
+      form = el("div", { class: "gform" }, el("span", { class: "oq" }, el("i", {}, "1"), T.q1), el("div", { class: "orow" }, el("span", { class: "oname" }, wi, mic)),
         el("span", { class: "oq" }, el("i", {}, "2"), "Per a qui?"), personPick(F.forWho, (p) => { F.forWho = p; }, "Per a qui"),
-        el("span", { class: "oq" }, el("i", {}, "3"), "Qui el fa?"), personPick(F.fromWho, (p) => { F.fromWho = p; }, "Qui el fa"),
+        el("span", { class: "oq" }, el("i", {}, "3"), T.q3), personPick(F.fromWho, (p) => { F.fromWho = p; }, "Qui el fa"),
         el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { G.form = null; renderArea(); } }, "Cancel·la"),
           el("button", { type: "button", class: "btn primary", onclick: async () => { const w = cap((F.what || "").trim()); if (!w) { wi.focus(); return; } const d = { what: w, forWho: F.forWho || "", fromWho: F.fromWho || "" }; G.form = null; renderArea();
             try { if (F.id) { const old = gifts.find((x) => x.id === F.id) || {}; oPush("editar «" + w + "»", () => db.collection("gifts").doc(F.id).update({ what: old.what || "", forWho: old.forWho || "", fromWho: old.fromWho || "" })); await db.collection("gifts").doc(F.id).update(d); }
               else { const r = await db.collection("gifts").add(Object.assign(d, { list: l.id, season: GIFT_SEASON, done: false, at: new Date().toISOString() })); oPush("afegir «" + w + "»", () => db.collection("gifts").doc(r.id).delete()); renderArea(); } } catch (e) { showNote("No s'ha pogut desar."); } } }, F.id ? "Desa" : "Afegeix"))); }
-    kids.push(el("section", { class: "scard gcard" + (gs.length && !left ? " alldone" : "") }, el("div", { class: "sch", "data-lp": "list:" + l.id }, el("span", { class: "schn" }, (l.occ === "Tió" ? "🪵 " : "👑 ") + l.house + " · " + l.occ), el("span", { class: "schc" }, gs.length ? (left ? left + " per comprar" : "tot comprat") : "")),
-      ...rows, form || (!ro ? el("div", { class: "gaddrow" }, el("button", { class: "gadd", onclick: () => { G.form = { list: l.id, what: "", forWho: "", fromWho: "" }; G.open = null; renderArea(); } }, "+ Afegeix un regal"),
+    kids.push(el("section", { class: "scard gcard" + (gs.length && !left ? " alldone" : "") }, el("div", { class: "sch", "data-lp": "list:" + l.id }, el("span", { class: "schn" }, l.occ ? (l.occ === "Tió" ? "🪵 " : "👑 ") + l.house + " · " + l.occ : l.house), el("span", { class: "schc" }, gs.length ? (left ? left + " per comprar" : "tot comprat") : "")),
+      ...rows, form || (!ro ? el("div", { class: "gaddrow" }, el("button", { class: "gadd", onclick: () => { G.form = { list: l.id, what: "", forWho: "", fromWho: "" }; G.open = null; renderArea(); } }, T.add),
         !gs.length ? el("button", { class: "gdel", onclick: () => { const all = ((state.cfg && state.cfg.giftLists) || []).filter((x) => x.id !== l.id); oPush("esborrar la llista " + l.house, () => saveGiftLists(((state.cfg && state.cfg.giftLists) || []).concat(l))); saveGiftLists(all); renderArea(); } }, "Esborra la llista") : null) : null)));
   }
   const lu = ((state.oth && state.oth.undo) || []).slice(-1)[0];
   if (lu && !ro) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));
   A.replaceChildren(el("div", { class: "ain" }, ...kids)); finishArea(A);
 }
-function goOther() { state.area = "other"; renderArea(); }
+function goOther() { goList("other"); }
 function renderArea() {
   const A = $("area"); if (!A) return;
   if (state.area === "gifts") { A.hidden = false; document.body.classList.add("inarea"); renderGifts(A); return; }
@@ -4018,20 +4058,21 @@ function renderArea() {
     const mb = el("button", { class: "hmenu", "aria-label": "Més opcions", onclick: () => { goSuper(); setTimeout(() => $("btnMenu").click(), 30); } }); mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     A.replaceChildren(mb, el("div", { class: "ain home" }, el("h2", {}, "Què voleu comprar?"),
       el("button", { class: "hbtn pri", onclick: goSuper }, el("span", { class: "hi", "aria-hidden": "true" }, "🛒"), el("span", {}, "Compra al súper", el("small", {}, need ? need + (need === 1 ? " producte a la llista" : " productes a la llista") : "La llista de la compra"))),
-      el("button", { class: "hbtn", onclick: goOther }, el("span", { class: "hi", "aria-hidden": "true" }, "🛍️"), el("span", {}, "Altres compres", el("small", {}, pend ? pend + (pend === 1 ? " cosa pendent" : " coses pendents") : "Roba, regals, casa… per a cadascú"))),
-      /* 20/12 (Albert): Regals de festes (Tió i Reis), amb llistes per casa */
-      el("button", { class: "hbtn", onclick: goGifts }, el("span", { class: "hi", "aria-hidden": "true" }, "🎁"), el("span", {}, "Regals Tió i Reis", el("small", {}, giftSub())))));
+      ...allLists().map((l) => el("button", { class: "hbtn", "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", {}, l.name, el("small", {}, listSub(l))))),
+      state.readOnly ? null : state.newL ? newListBox() : el("button", { class: "gnew", onclick: () => { state.newL = { name: "", tpl: "grups", icon: "🎒" }; renderArea(); } }, "+ Nova llista / esdeveniment")));
+    finishArea(A);
     return;
   }
   const O = state.oth = state.oth || { who: null, add: null };
-  const ppl = people(), list = (state.other || []).filter((o) => !O.who || (O.who === "Family" ? !(o.who || []).length : (o.who || []).includes(O.who))).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
+  const CL = curList(), mine = otherOf(CL.id);
+  const ppl = people(), list = mine.filter((o) => !O.who || (O.who === "Family" ? !(o.who || []).length : (o.who || []).includes(O.who))).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
   /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
-  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, "Altres compres"));
-  const selBtn = !state.readOnly && (state.other || []).length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
+  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, CL.name));
+  const selBtn = !state.readOnly && mine.length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
   /* 19/12 (Albert): el filtre es diferencia del «Per a qui?»: etiqueta «Filtra», opció «Tots» i estil propi */
   const filt = el("div", { class: "who ofilt", role: "group", "aria-label": "Filtra la llista" }, (() => { const f = el("span", { class: "oflab", title: "Filtra" }); f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>'; return f; })(), ...[null, "Family", ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Tots")));
   const kids = [head];
-  if (O.sel) { const all = state.other || [], n = O.sel.length;
+  if (O.sel) { const all = mine, n = O.sel.length;
     kids.push(el("div", { class: "oselbar" }, el("span", {}, n ? n + (n === 1 ? " seleccionada" : " seleccionades") : "Toca les coses que vulguis esborrar"),
       el("button", { onclick: () => { O.sel = all.filter((o) => o.done).map((o) => o.id); renderArea(); } }, "Les comprades"),
       el("button", { onclick: () => { O.sel = n === all.length ? [] : all.map((o) => o.id); renderArea(); } }, n === all.length ? "Cap" : "Totes"),
@@ -4070,7 +4111,7 @@ function renderArea() {
           !state.readOnly ? el("button", { class: o.done ? "" : "ok", onclick: () => oDone(o) }, o.done ? "Pendent" : "✓ Comprat") : null,
           !state.readOnly ? el("button", { onclick: () => oDel(o) }, "Esborra") : null)));
   };
-  const groups = O.who ? [[O.who, list]] : [["Family", list.filter((o) => !(o.who || []).length)], ...ppl.concat((state.other || []).flatMap((o) => o.who || []).filter((w, i, a) => !ppl.includes(w) && a.indexOf(w) === i)).map((p) => [p, list.filter((o) => (o.who || []).includes(p))])];
+  const groups = O.who ? [[O.who, list]] : [["Family", list.filter((o) => !(o.who || []).length)], ...ppl.concat(mine.flatMap((o) => o.who || []).filter((w, i, a) => !ppl.includes(w) && a.indexOf(w) === i)).map((p) => [p, list.filter((o) => (o.who || []).includes(p))])];
   for (const [g, items] of groups) {
     if (!items.length) continue;
     const left = items.filter((o) => !o.done).length;
