@@ -56,6 +56,10 @@ service cloud.firestore {
       allow read, create, update: if isMember();
       allow delete: if isAdmin();
     }
+    // Regals de festes (Tió i Reis).
+    match /gifts/{id} {
+      allow read, write: if isMember();
+    }
     match /aiPrices/{id} {
       allow read, write: if isMember();
     }
