@@ -3870,15 +3870,21 @@ function backStep() {
   return false;
 }
 (function () {
-  try { history.replaceState({ llista: 0 }, ""); history.pushState({ llista: 1 }, ""); } catch (e) { return; }
-  let armed = 0, leaving = false;
-  window.addEventListener("popstate", () => {
-    if (leaving) return;
-    if (backStep()) { history.pushState({ llista: 1 }, ""); return; }
-    if (Date.now() - armed < 3000) { leaving = true; showNote(""); history.back(); return; }
+  /* 20/12: Chrome (Android) salta les entrades d'historial creades sense tocar la pantalla. Per això es fa una
+     reserva d'entrades (D) cada vegada que l'usuari toca, i cada «enrere» en gasta una. A l'Inici, sense res a fer,
+     es baixa a l'entrada 0 i l'enrere següent ja surt de l'app. */
+  const D = 6; let d = 0, armed = 0, skip = 0;
+  try { history.replaceState({ llista: 0 }, ""); } catch (e) { return; }
+  const top = () => { if (Date.now() - armed < 3000) return; while (d < D) { d++; history.pushState({ llista: d }, ""); } };
+  ["click", "keydown", "touchend"].forEach((ev) => window.addEventListener(ev, (e) => { if (e.isTrusted) try { top(); } catch (x) {} }, true));
+  try { top(); } catch (e) {}
+  window.addEventListener("popstate", (e) => {
+    d = (e.state && e.state.llista) || 0;
+    if (skip) { skip--; return; }
+    if (backStep()) return;
     armed = Date.now(); showNote("Prem enrere un altre cop per sortir.");
     setTimeout(() => { if ($("note").textContent === "Prem enrere un altre cop per sortir.") showNote(""); }, 3000);
-    history.pushState({ llista: 1 }, "");
+    if (d > 0) { skip = 1; history.go(-d); }
   });
 })();
 const DDI = { home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>', about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', price: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', ticket: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
