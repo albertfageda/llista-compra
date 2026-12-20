@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2140",
+   "at": "2026-12-20T20:40+00:00",
+   "desc": "Edita llista: opció per treure la data"
+  },
+  {
    "id": "20261220-2130",
    "at": "2026-12-20T20:30+00:00",
    "desc": "Inici: data a la fila del títol, a la dreta"
