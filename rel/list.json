@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2157",
+   "at": "2026-12-20T20:57+00:00",
+   "desc": "Inici: títol fins a 2 files, data a sota"
+  },
+  {
    "id": "20261220-2140",
    "at": "2026-12-20T20:40+00:00",
    "desc": "Edita llista: opció per treure la data"
