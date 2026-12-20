@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-0245",
+   "at": "2026-12-20T01:45+00:00",
+   "desc": "Igual que l'anterior, però «Altres compres» també es pot convertir al format nou"
+  },
+  {
    "id": "20261220-0215",
    "at": "2026-12-20T01:15+00:00",
    "desc": "Llista única flexible: productes directes o en subllistes, qui ho compra, quantitat/preu opcionals, moure, passa al súper, per persona, arxivar amb data, repetir i convertir llistes antigues"
