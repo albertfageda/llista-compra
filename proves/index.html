@@ -957,6 +957,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .ahead { display: flex; align-items: center; gap: 10px; }
 #area .ahead h2 { flex: 1; margin: 0; font: 700 1.25rem var(--font-body); }
 #area .ahome { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; } #area .ahome svg { width: 24px; height: 24px; }
+#area .gtop2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; } #area .gtop2 > button { flex: 1 1 140px; margin: 0; height: 48px; font-size: 1rem; } #area .gdirect { padding: 4px 6px 8px; } #area .gdirect .gform { margin-top: 6px; }
 #area .aback { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .9rem var(--font-body); cursor: pointer; }
 #area .who { display: flex; flex-wrap: wrap; gap: 6px; }
 #area .who .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
@@ -4155,12 +4156,13 @@ function renderGifts(A) {
           el("button", { type: "button", class: "btn primary", onclick: () => { const h = cap(nl.house.trim()); if (!h) { hi.focus(); return; } const all = ((state.cfg && state.cfg.giftLists) || []).slice(); const occs = !CL.occ ? [""] : nl.occ === "Tió i Reis" ? ["Tió", "Reis"] : [nl.occ];
             for (const o of occs) if (!all.some((l) => (l.lid || "gifts") === CL.id && l.season === GIFT_SEASON && l.house === h && (l.occ || "") === o)) all.push(Object.assign({ id: "g" + Date.now().toString(36) + (o.charAt(0) || "x"), season: GIFT_SEASON, house: h }, o ? { occ: o } : {}, CL.id !== "gifts" ? { lid: CL.id } : {}));
             saveGiftLists(all); G.newList = false; G.nl = null; renderArea(); } }, "Crea-la"))));
-    } else kids.push(el("button", { class: "gnew", onclick: () => { G.newList = true; G.form = null; renderArea(); } }, CL.occ ? "+ Nova llista (casa · Tió o Reis)" : "+ Nova subllista (" + T.sub + ")"));
+    } else kids.push(el("div", { class: "gtop2" }, el("button", { class: "gnew", onclick: () => { G.newList = true; G.form = null; renderArea(); } }, CL.occ ? "+ Afegeix una casa" : "+ Afegeix una subllista"),
+      el("button", { class: "gadd", onclick: () => { G.form = { list: CL.id, what: "", forWho: [], fromWho: [], qty: "", price: "" }; G.open = null; G.newList = false; renderArea(); } }, T.add)));
   }
   /* 20/12 (Albert): flexible: es poden afegir productes directament a la llista (sense subllista) o dins d'una subllista */
   const hasDirect = gifts.some((x) => x.list === CL.id);
   if (!lists.length && !hasDirect && false) kids.push(el("p", { class: "vhint" }, CL.occ ? "Encara no hi ha cap llista. Crea'n una per a cada casa on fareu Tió o Reis." : "Encara no hi ha cap subllista. Crea'n una per a cada " + T.sub + "."));
-  const dests = [{ id: CL.id, label: "Sense subllista" }].concat(lists.map((x) => ({ id: x.id, label: x.occ ? x.house + " · " + x.occ : x.house })));
+  const dests = [{ id: CL.id, label: "Directament a la llista" }].concat(lists.map((x) => ({ id: x.id, label: x.occ ? x.house + " · " + x.occ : x.house })));
   const cardFor = (l, direct) => {
     const gs = gifts.filter((g) => g.list === l.id).sort((a, b) => (!fk(a) - !fk(b)) || fk(a).localeCompare(fk(b)) || (!!a.done - !!b.done) || (a.at || "").localeCompare(b.at || ""));
     const left = gs.filter((g) => !g.done).length, tot = gs.reduce((a, g) => a + (g.price || 0) * (g.qty || 1), 0);
@@ -4193,7 +4195,9 @@ function renderGifts(A) {
               else { const r = await db.collection("gifts").add(Object.assign(d, { list: l.id, season: GIFT_SEASON, done: false, at: new Date().toISOString() })); oPush("afegir «" + w + "»", () => db.collection("gifts").doc(r.id).delete()); renderArea(); } } catch (e) { showNote("No s'ha pogut desar."); } } }, F.id ? "Desa" : "Afegeix"))); }
     const inl = !!(F && F.id && form), rowsX = inl ? rows.map((r) => (r && r.getAttribute && r.getAttribute("data-gid") === F.id ? form : r)) : rows;
     if (form) setTimeout(() => { try { form.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 60);
-    kids.push(el("section", { class: "scard gcard" + (gs.length && !left ? " alldone" : "") }, el("div", Object.assign({ class: "sch" }, direct ? {} : { "data-lp": "list:" + l.id }), el("span", { class: "schn" }, direct ? (lists.length ? "Sense subllista" : (CL.tpl === "regals" ? "Regals" : "Què cal comprar")) : l.occ ? (l.occ === "Tió" ? "🪵 " : "👑 ") + l.house + " · " + l.occ : l.house), el("span", { class: "schc" }, gs.length ? (left ? left + " per comprar" : "tot comprat") + (tot ? " · " + eur(tot) : "") : "")),
+    /* 20/12 (Albert): les coses directes van a la llista sense targeta «Sense subllista»; s'afegeixen amb el botó de dalt */
+    if (direct) { if (gs.length || form) kids.push(el("section", { class: "gcard gdirect" }, ...rowsX, inl ? null : form)); return; }
+    kids.push(el("section", { class: "scard gcard" + (gs.length && !left ? " alldone" : "") }, el("div", Object.assign({ class: "sch" }, direct ? {} : { "data-lp": "list:" + l.id }), el("span", { class: "schn" }, direct ? "" : l.occ ? (l.occ === "Tió" ? "🪵 " : "👑 ") + l.house + " · " + l.occ : l.house), el("span", { class: "schc" }, gs.length ? (left ? left + " per comprar" : "tot comprat") + (tot ? " · " + eur(tot) : "") : "")),
       ...rowsX, (inl ? null : form) || (!ro ? el("div", { class: "gaddrow" }, el("button", { class: "gadd", onclick: () => { G.form = { list: l.id, what: "", forWho: [], fromWho: [], qty: "", price: "" }; G.open = null; renderArea(); } }, T.add),
         !gs.length && !direct ? el("button", { class: "gdel", onclick: () => { const all = ((state.cfg && state.cfg.giftLists) || []).filter((x) => x.id !== l.id); oPush("esborrar la llista " + l.house, () => saveGiftLists(((state.cfg && state.cfg.giftLists) || []).concat(l))); saveGiftLists(all); renderArea(); } }, "Esborra la llista") : null) : null)));
   };
