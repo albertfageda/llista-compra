@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261221-0013",
+   "at": "2026-12-20T23:13+00:00",
+   "desc": "Aparença: Mà Esquerra a l'esquerra, Dreta a la dreta"
+  },
+  {
    "id": "20261221-0003",
    "at": "2026-12-20T23:03+00:00",
    "desc": "Llistes amb grups: sense targeta «Sense subllista», 2 botons a dalt"

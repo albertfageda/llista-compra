@@ -2091,7 +2091,7 @@ function renderToRel(w) {
 function renderPrefs(w) {
   const seg = (key, opts) => el("div", { class: "prefseg" }, ...opts.map(([v, label]) => el("button", { class: "chip" + (lsGet(key) === v ? " on" : ""), onclick: () => { lsSet(key, v); applyPrefs(); renderMenu(); } }, label)));
   w.append(el("section", { class: "mcard" }, el("h3", {}, "Aparença"), el("p", { class: "vhint" }, "«Automàtic» segueix el mode clar o fosc del mòbil."), seg("theme", [["", "Automàtic"], ["light", "Clar"], ["dark", "Fosc"]])),
-    el("section", { class: "mcard" }, el("h3", {}, "Mà"), el("p", { class: "vhint" }, "Els botons dels diàlegs es posen al costat de la mà amb què toques la pantalla."), seg("hand", [["", "Dreta"], ["left", "Esquerra"]])),
+    el("section", { class: "mcard" }, el("h3", {}, "Mà"), el("p", { class: "vhint" }, "Els botons dels diàlegs es posen al costat de la mà amb què toques la pantalla."), seg("hand", [["left", "Esquerra"], ["", "Dreta"]])),
     el("p", { class: "vhint" }, "Només s'aplica a aquest mòbil."));
 }
 function renderMenu() {
