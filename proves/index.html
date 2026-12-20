@@ -4174,7 +4174,7 @@ function renderArea() {
     const mb = el("button", { class: "hmenu", "aria-label": "Més opcions", onclick: () => { goSuper(); setTimeout(() => $("btnMenu").click(), 30); } }); mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     A.replaceChildren(mb, el("div", { class: "ain home" }, el("h2", {}, "Què voleu comprar?"),
       el("button", { class: "hbtn pri", onclick: goSuper }, el("span", { class: "hi", "aria-hidden": "true" }, "🛒"), el("span", {}, "Compra al súper", el("small", {}, need ? need + (need === 1 ? " producte a la llista" : " productes a la llista") : "La llista de la compra"))),
-      el("button", { class: "hbtn", onclick: goByP }, el("span", { class: "hi", "aria-hidden": "true" }, "👥"), el("span", {}, "Per persona", el("small", {}, "Què ha de comprar o rebre cadascú"))),
+      /* «Per persona» amagat (20/12): el codi es manté (goByP) per tornar-lo a posar dins de les llistes */
       ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn", "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", {}, l.name, el("small", {}, listSub(l))))),
       state.readOnly ? null : state.newL ? newListBox() : el("button", { class: "gnew", onclick: () => { state.newL = { name: "", tpl: "grups", icon: "🎒" }; renderArea(); } }, "+ Nova llista / esdeveniment"),
       ...archBox()));

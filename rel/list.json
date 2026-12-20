@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-0440",
+   "at": "2026-12-20T03:10+00:00",
+   "desc": "Amagat el botó «Per persona» de l'inici"
+  },
+  {
    "id": "20261220-0420",
    "at": "2026-12-20T03:20+00:00",
    "desc": "La icona de la llista es mostra al títol de dins"
