@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2332",
+   "at": "2026-12-20T22:32+00:00",
+   "desc": "Inici: llistes completades més pàl·lides, vitola inclosa"
+  },
+  {
    "id": "20261220-2329",
    "at": "2026-12-20T22:29+00:00",
    "desc": "Inici: vitola «Completada» a les llistes acabades"
