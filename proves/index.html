@@ -3981,7 +3981,7 @@ function renderByPerson(A) {
     if (B.mode === "for") for (const o of state.other || []) { if ((o.who || []).includes(B.who)) push(lists.find((x) => x.id === (o.lid || "other")), { o }); }
     if (!groups.size) kids.push(el("p", { class: "vhint" }, "No hi ha res apuntat per a " + B.who + "."));
     for (const { top, rows } of groups.values()) {
-      rows.sort((a, b) => (!!(a.g || a.o).done - !!(b.g || b.o).done));
+      rows.sort((a, b) => (!!(a.g || a.o).done - !!(b.g || b.o).done) || ((a.g || a.o).at || "").localeCompare((b.g || b.o).at || ""));
       const left = rows.filter((r) => !(r.g || r.o).done).length;
       kids.push(el("section", { class: "scard gcard" }, el("div", { class: "sch" }, el("span", { class: "schn" }, (top.icon || "📋") + " " + top.name), el("span", { class: "schc" }, left ? left + " per comprar" : "tot comprat")),
         ...rows.map((r) => { const it = r.g || r.o, nm = r.g ? r.g.what : (r.o.name || "(sense nom)"); const pc = el("span", { class: "pc", "aria-hidden": "true" }); pc.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
@@ -4105,7 +4105,7 @@ function renderGifts(A) {
   if (!lists.length && !hasDirect && false) kids.push(el("p", { class: "vhint" }, CL.occ ? "Encara no hi ha cap llista. Crea'n una per a cada casa on fareu Tió o Reis." : "Encara no hi ha cap subllista. Crea'n una per a cada " + T.sub + "."));
   const dests = [{ id: CL.id, label: "Sense subllista" }].concat(lists.map((x) => ({ id: x.id, label: x.occ ? x.house + " · " + x.occ : x.house })));
   const cardFor = (l, direct) => {
-    const gs = gifts.filter((g) => g.list === l.id).sort((a, b) => (!fk(a) - !fk(b)) || fk(a).localeCompare(fk(b)) || (a.at || "").localeCompare(b.at || ""));
+    const gs = gifts.filter((g) => g.list === l.id).sort((a, b) => (!fk(a) - !fk(b)) || fk(a).localeCompare(fk(b)) || (!!a.done - !!b.done) || (a.at || "").localeCompare(b.at || ""));
     const left = gs.filter((g) => !g.done).length, tot = gs.reduce((a, g) => a + (g.price || 0) * (g.qty || 1), 0);
     /* 20/12 (Albert): dins de cada llista, els regals agrupats per destinatari */
     let lastFor = null; const rows = gs.flatMap((g) => { const hd = fk(g) !== lastFor ? el("div", { class: "sfam gsub" }, el("i", { "aria-hidden": "true" }), fk(g) ? "Per a " + fk(g) : "Sense destinatari") : null; lastFor = fk(g); const pc = el("span", { class: "pc", "aria-hidden": "true" }); pc.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
@@ -4167,7 +4167,7 @@ function renderArea() {
   }
   const O = state.oth = state.oth || { who: null, add: null };
   const CL = curList(), mine = otherOf(CL.id);
-  const ppl = people(), list = mine.filter((o) => !O.who || (O.who === "Family" ? !(o.who || []).length : (o.who || []).includes(O.who))).sort((a, b) => (a.done - b.done) || (b.at || "").localeCompare(a.at || ""));
+  const ppl = people(), list = mine.filter((o) => !O.who || (O.who === "Family" ? !(o.who || []).length : (o.who || []).includes(O.who))).sort((a, b) => (a.done - b.done) || (a.at || "").localeCompare(b.at || ""));
   /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
   const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, CL.name));
   const selBtn = !state.readOnly && mine.length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
