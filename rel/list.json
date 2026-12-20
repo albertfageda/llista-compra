@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2325",
+   "at": "2026-12-20T22:25+00:00",
+   "desc": "Inici: títol «Llistes» i botó + com el ☰"
+  },
+  {
    "id": "20261220-2320",
    "at": "2026-12-20T22:20+00:00",
    "desc": "Inici: pàl·lid igual que les targetes acabades"
