@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-1250",
+   "at": "2026-12-20T11:50+00:00",
+   "desc": "Destinataris en majúscules i més separats a les llistes"
+  },
+  {
    "id": "20261220-0440",
    "at": "2026-12-20T03:10+00:00",
    "desc": "Amagat el botó «Per persona» de l'inici"
