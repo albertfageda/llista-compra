@@ -949,6 +949,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .ain { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
 #area .home { min-height: 100dvh; justify-content: center; gap: 18px; }
 #area .home h2 { font: 700 1.5rem var(--font-body); margin: 0 0 6px; text-align: center; }
+#area .home .htitle { position: relative; padding: 0 44px; } #area .home .htitle h2 { white-space: nowrap; font-size: clamp(1.15rem, 6.3vw, 1.5rem); } #area .home .hplus { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 1.7rem/1 var(--font-body); display: grid; place-items: center; cursor: pointer; padding: 0 0 3px; }
 #area .hbtn { display: flex; align-items: center; gap: 16px; padding: 22px 20px; border-radius: 22px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); font: 700 1.2rem var(--font-body); text-align: left; cursor: pointer; }
 #area .hbtn.pri { background: var(--accent); color: #fff; }
 #area .hbtn .hi { font-size: 2rem; } #area .hbtn small { display: block; font: 400 .85rem var(--font-body); opacity: .8; margin-top: 2px; }
@@ -4199,7 +4200,7 @@ function renderArea() {
   if (state.area === "home") {
     /* 19/12 (Albert): el ☰ (passar el disseny a la real, aparença, accés...) també des de l'Inici */
     const mb = el("button", { class: "hmenu", "aria-label": "Més opcions", onclick: () => { goSuper(); setTimeout(() => $("btnMenu").click(), 30); } }); mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-    A.replaceChildren(mb, el("div", { class: "ain home" }, el("h2", {}, "Què voleu comprar?"),
+    A.replaceChildren(mb, el("div", { class: "ain home" }, el("div", { class: "htitle" }, el("h2", {}, "Què voleu comprar?"), state.readOnly ? null : el("button", { class: "hplus", "aria-label": "Nova llista o esdeveniment", title: "Nova llista o esdeveniment", onclick: () => { if (!state.newL) state.newL = { name: "", tpl: "grups", icon: "🎒" }; renderArea(); setTimeout(() => { const n = $("area").querySelector(".nlist"); if (n) n.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } }, "+")),
       el("button", { class: "hbtn pri", onclick: goSuper }, el("span", { class: "hi", "aria-hidden": "true" }, "🛒"), el("span", {}, "Compra al súper", el("small", {}, need ? need + (need === 1 ? " producte a la llista" : " productes a la llista") : "La llista de la compra"))),
       /* «Per persona» amagat (20/12): el codi es manté (goByP) per tornar-lo a posar dins de les llistes */
       ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn", "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", { class: "hbody" }, el("span", { class: "htop" }, el("span", { class: "htit" }, l.name)), l.date ? el("small", { class: "hdate" }, dmy(l.date)) : null, el("small", {}, listSub(l))))),
