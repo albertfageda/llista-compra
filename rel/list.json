@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2320",
+   "at": "2026-12-20T22:20+00:00",
+   "desc": "Inici: llistes sense res per comprar en pàl·lid"
+  },
+  {
    "id": "20261220-2206",
    "at": "2026-12-20T21:06+00:00",
    "desc": "Inici: botó + al costat del títol per crear llista"
