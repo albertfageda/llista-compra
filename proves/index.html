@@ -4101,7 +4101,7 @@ function areaLongPress(key) {
 })();
 function renderGifts(A) {
   const G = state.gft = state.gft || {}; const CL = curList(), T = LTPL[CL.tpl] || LTPL.grups, lists = subsOf(CL.id), lids = lists.map((x) => x.id), gifts = (state.gifts || []).filter((x) => lids.includes(x.list) || x.list === CL.id);
-  const kids = [el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, CL.name + " ", CL.occ ? el("small", { class: "gseas" }, GIFT_SEASON) : null))];
+  const kids = [el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name + " ", CL.occ ? el("small", { class: "gseas" }, GIFT_SEASON) : null))];
   const ro = !!state.readOnly;
   /* nova llista: casa + Tió o Reis */
   if (!ro) {
@@ -4185,7 +4185,7 @@ function renderArea() {
   const CL = curList(), mine = otherOf(CL.id);
   const ppl = people(), list = mine.filter((o) => !O.who || (O.who === "Family" ? !(o.who || []).length : (o.who || []).includes(O.who))).sort((a, b) => (a.done - b.done) || (a.at || "").localeCompare(b.at || ""));
   /* 19/12 (Albert): seleccionar diverses coses i esborrar-les de cop */
-  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, CL.name));
+  const head = el("div", { class: "ahead" }, el("button", { class: "aback", onclick: goHome }, "‹ Inici"), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name));
   const selBtn = !state.readOnly && mine.length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
   /* 19/12 (Albert): el filtre es diferencia del «Per a qui?»: etiqueta «Filtra», opció «Tots» i estil propi */
   const filt = el("div", { class: "who ofilt", role: "group", "aria-label": "Filtra la llista" }, (() => { const f = el("span", { class: "oflab", title: "Filtra" }); f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>'; return f; })(), ...[null, "Family", ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Tots")));
