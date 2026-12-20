@@ -985,6 +985,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .edmb { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: var(--surface); }
 #area .edmb h3 { margin: 0; font: 800 1.2rem var(--font-body); } #area .edmb input { height: 46px; padding: 0 18px; border: 2px solid var(--accent); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); }
 #area .edmact { display: flex; justify-content: space-between; align-items: center; gap: 8px; } #area .edmr { display: flex; gap: 8px; }
+#area .gcard .gsub { font: 700 .95rem var(--font-body); color: var(--accent); padding: 10px 16px 2px; text-transform: none; letter-spacing: 0; } #area .gcard .gsub i { background: var(--accent); }
 #area .gnew { height: 48px; border-radius: 999px; border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--accent); font: 700 1rem var(--font-body); cursor: pointer; }
 #area .gcard .pnote.gwho { display: flex; flex-wrap: wrap; gap: 2px 14px; } #area .gcard .gwho b { color: var(--fg); font-weight: 600; }
 #area .gaddrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 6px 14px 12px; }
@@ -3974,16 +3975,17 @@ function renderGifts(A) {
   }
   if (!lists.length) kids.push(el("p", { class: "vhint" }, "Encara no hi ha cap llista. Crea'n una per a cada casa on fareu Tió o Reis."));
   for (const l of lists.slice().sort((a, b) => (a.occ === b.occ ? 0 : a.occ === "Tió" ? -1 : 1) || a.house.localeCompare(b.house))) {
-    const gs = gifts.filter((g) => g.list === l.id).sort((a, b) => (a.forWho || "").localeCompare(b.forWho || "") || (a.at || "").localeCompare(b.at || ""));
+    const gs = gifts.filter((g) => g.list === l.id).sort((a, b) => (!a.forWho - !b.forWho) || (a.forWho || "").localeCompare(b.forWho || "") || (a.at || "").localeCompare(b.at || ""));
     const left = gs.filter((g) => !g.done).length;
-    const rows = gs.map((g) => { const pc = el("span", { class: "pc", "aria-hidden": "true" }); pc.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+    /* 20/12 (Albert): dins de cada llista, els regals agrupats per destinatari */
+    let lastFor = null; const rows = gs.flatMap((g) => { const hd = (g.forWho || "") !== lastFor ? el("div", { class: "sfam gsub" }, el("i", { "aria-hidden": "true" }), g.forWho ? "Per a " + g.forWho : "Sense destinatari") : null; lastFor = g.forWho || ""; const pc = el("span", { class: "pc", "aria-hidden": "true" }); pc.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
       const open = G.open === g.id;
-      return el("div", { class: "orw" }, el("div", { class: "prw" + (g.done ? " done" : "") },
+      return [hd, el("div", { class: "orw" }, el("div", { class: "prw" + (g.done ? " done" : "") },
         el("button", { class: "prow" + (g.done ? " done" : ""), "data-lp": "gift:" + g.id, "aria-label": (g.done ? "Desmarca " : "Marca com a comprat ") + g.what, onclick: () => { if (ro) return; oPush((g.done ? "desmarcar" : "marcar") + " «" + g.what + "»", () => db.collection("gifts").doc(g.id).update({ done: !!g.done })); db.collection("gifts").doc(g.id).update({ done: !g.done }); } }, pc,
-          el("span", { class: "pt" }, el("span", { class: "pnm" }, g.what), el("span", { class: "pnote gwho" }, el("span", {}, "Per a ", el("b", {}, g.forWho || "?")), el("span", {}, "El fa ", el("b", {}, g.fromWho || "?"))))),
+          el("span", { class: "pt" }, el("span", { class: "pnm" }, g.what), el("span", { class: "pnote gwho" }, el("span", {}, "El fa ", el("b", {}, g.fromWho || "?"))))),
         !ro ? el("button", { class: "pmore", "aria-label": "Opcions de " + g.what, onclick: () => { G.open = open ? null : g.id; renderArea(); } }, "⋯") : null),
         open ? el("div", { class: "oopts" }, el("button", { onclick: () => { G.open = null; G.form = { list: l.id, id: g.id, what: g.what, forWho: g.forWho || "", fromWho: g.fromWho || "" }; renderArea(); } }, "Edita"),
-          el("button", { onclick: () => { G.open = null; const { id, ...d } = g; oPush("esborrar «" + g.what + "»", () => db.collection("gifts").doc(id).set(d)); db.collection("gifts").doc(id).delete(); renderArea(); } }, "Esborra")) : null); });
+          el("button", { onclick: () => { G.open = null; const { id, ...d } = g; oPush("esborrar «" + g.what + "»", () => db.collection("gifts").doc(id).set(d)); db.collection("gifts").doc(id).delete(); renderArea(); } }, "Esborra")) : null)].filter(Boolean); });
     const F = G.form && G.form.list === l.id ? G.form : null;
     let form = null;
     if (F) { const wi = el("input", { type: "text", value: F.what, placeholder: "Escriu o dicta", "aria-label": "Quin regal", oninput: (e) => { F.what = e.target.value; } });

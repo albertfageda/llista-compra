@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-0120",
+   "at": "2026-12-20T00:20+00:00",
+   "desc": "Regals agrupats per destinatari"
+  },
+  {
    "id": "20261220-0113",
    "at": "2026-12-20T00:13+00:00",
    "desc": "Pulsació llarga per editar: persones, cases, regals i súpers"
