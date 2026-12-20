@@ -3956,14 +3956,13 @@ function finishArea(A) {
   const pp = people();
   A.querySelectorAll(".who .chip").forEach((c) => { const t = c.textContent.trim(); if (pp.includes(t)) c.dataset.lp = "person:" + t; });
   const E = state.edm; if (!E) return;
-  const inp = el("input", { type: "text", value: E.value, "aria-label": E.title });
-  const save = () => { const v = cap(inp.value.trim()); if (!v) { inp.focus(); return; } state.edm = null; E.onSave(v); renderArea(); };
-  inp.onkeydown = (e) => { if (e.key === "Enter") save(); };
-  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  const inp = E.confirm ? null : el("input", { type: "text", value: E.value, "aria-label": E.title });
+  const save = () => { if (E.confirm) { state.edm = null; renderArea(); return; } const v = cap(inp.value.trim()); if (!v) { inp.focus(); return; } state.edm = null; E.onSave(v); renderArea(); };
+  if (inp) { inp.onkeydown = (e) => { if (e.key === "Enter") save(); }; setTimeout(() => { inp.focus(); inp.select(); }, 30); }
   A.append(el("div", { class: "edm", onclick: (e) => { if (e.target.classList.contains("edm")) { state.edm = null; renderArea(); } } }, el("div", { class: "edmb", role: "dialog", "aria-label": E.title },
     el("h3", {}, E.title), E.hint ? el("p", { class: "vhint" }, E.hint) : null, inp,
     el("div", { class: "edmact" }, E.onDel ? el("button", { class: "gdel", onclick: () => { state.edm = null; E.onDel(); renderArea(); } }, E.delLabel || "Treu-la") : el("span"),
-      el("span", { class: "edmr" }, el("button", { class: "aback", onclick: () => { state.edm = null; renderArea(); } }, "Cancel·la"), el("button", { class: "btn primary", onclick: save }, "Desa"))))));
+      el("span", { class: "edmr" }, el("button", { class: "aback", onclick: () => { state.edm = null; renderArea(); } }, "Cancel·la"), E.confirm ? null : el("button", { class: "btn primary", onclick: save }, "Desa"))))));
 }
 function renamePerson(a, b) {
   if (a === b) return; const pp = people().map((x) => (x === a ? b : x)).filter((x, i, arr) => arr.indexOf(x) === i);
@@ -3980,9 +3979,11 @@ function areaLongPress(key) {
     onDel: () => { const pp = people().filter((x) => x !== v); state.cfg = Object.assign({}, state.cfg, { people: pp }); db.doc("config/main").update({ people: pp }).catch(() => {}); oPush("treure " + v, () => { const q = people().concat(v); state.cfg = Object.assign({}, state.cfg, { people: q }); return db.doc("config/main").update({ people: q }); }); }, delLabel: "Treu-la" };
   if (k === "list") { const all = (state.cfg && state.cfg.giftLists) || [], l = all.find((x) => x.id === v); if (!l) return;
     state.edm = { title: "Nom de la subllista", value: l.house, hint: l.occ ? "Llista de " + l.occ + "." : null, onSave: (n) => saveGiftLists(all.map((x) => (x.id === v ? Object.assign({}, x, { house: n }) : x))) }; }
-  if (k === "hlist") { const l = allLists().find((x) => x.id === v); if (!l) return; const empty = l.tpl === "persona" ? !otherOf(v).length : !subsOf(v).length;
-    state.edm = { title: "Llista «" + l.name + "»", value: l.name, hint: empty ? "Canvia-li el nom o esborra-la." : "Canvia-li el nom. Per esborrar-la, primer buida-la.", onSave: (n) => saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, name: n }); c[i] = Object.assign({}, c[i], { name: n }); return c; }),
-      onDel: empty ? () => { saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, deleted: true }); c[i] = Object.assign({}, c[i], { deleted: true }); return c; }); oPush("esborrar la llista «" + l.name + "»", () => saveLists((c) => c.map((x) => (x.id === v ? Object.assign({}, x, { deleted: false }) : x)))); } : null, delLabel: "Esborra-la" }; }
+  if (k === "hlist") { const l = allLists().find((x) => x.id === v); if (!l) return; const n = l.tpl === "persona" ? otherOf(v).length : subsOf(v).length; const empty = !n;
+    /* 20/12 (Albert): una llista es pot esborrar sempre; si té coses, primer es demana confirmació (i «Desfés» la recupera) */
+    const doDel = () => { saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, deleted: true }); c[i] = Object.assign({}, c[i], { deleted: true }); return c; }); oPush("esborrar la llista «" + l.name + "»", () => saveLists((c) => c.map((x) => (x.id === v ? Object.assign({}, x, { deleted: false }) : x)))); };
+    state.edm = { title: "Llista «" + l.name + "»", value: l.name, hint: "Canvia-li el nom o esborra-la" + (empty ? "." : " (té " + n + (l.tpl === "persona" ? (n === 1 ? " cosa" : " coses") : (n === 1 ? " subllista" : " subllistes")) + " dins)."), onSave: (nm) => saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, name: nm }); c[i] = Object.assign({}, c[i], { name: nm }); return c; }),
+      onDel: empty ? doDel : () => { state.edm = { confirm: true, title: "Esborrar «" + l.name + "»?", hint: "Desapareixerà de l'inici amb tot el que conté (" + n + (l.tpl === "persona" ? (n === 1 ? " cosa" : " coses") : (n === 1 ? " subllista" : " subllistes")) + "). Es pot recuperar amb «Desfés» des de dins de qualsevol llista.", onDel: doDel, delLabel: "Sí, esborra-la" }; }, delLabel: "Esborra-la" }; }
   if (k === "gift") { const g = (state.gifts || []).find((x) => x.id === v); if (!g) return; const G = state.gft = state.gft || {}; G.open = null; G.form = { list: g.list, id: g.id, what: g.what, forWho: g.forWho || "", fromWho: g.fromWho || "" }; }
   renderArea();
 }
