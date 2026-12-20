@@ -990,6 +990,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .gcard .gsub { font: 800 .86rem var(--font-body); color: var(--accent); padding: 16px 16px 4px; text-transform: uppercase; letter-spacing: .07em; } #area .gcard .gsub i { background: var(--accent); }
 #area .hbtn.hdrag { position: relative; z-index: 5; box-shadow: 0 10px 26px hsl(150 40% 10% / .3); transition: none; }
 #area .ldate { display: flex; align-items: center; gap: 10px; } #area .ldate input { height: 44px; padding: 0 16px; border: 1.5px solid var(--oline); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); } #area label.ldate span { font: 600 .95rem var(--font-body); }
+#area .hbtn small.hdate { font-weight: 600; opacity: .9; }
 #area .hsort { align-self: center; border: 0; background: none; color: var(--accent); font: 600 .9rem var(--font-body); padding: 6px 10px; cursor: pointer; }
 #area .home .gnew { margin-top: 4px; }
 #area .ltpl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1.5px solid var(--oline); background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; }
@@ -4201,7 +4202,7 @@ function renderArea() {
     A.replaceChildren(mb, el("div", { class: "ain home" }, el("h2", {}, "Què voleu comprar?"),
       el("button", { class: "hbtn pri", onclick: goSuper }, el("span", { class: "hi", "aria-hidden": "true" }, "🛒"), el("span", {}, "Compra al súper", el("small", {}, need ? need + (need === 1 ? " producte a la llista" : " productes a la llista") : "La llista de la compra"))),
       /* «Per persona» amagat (20/12): el codi es manté (goByP) per tornar-lo a posar dins de les llistes */
-      ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn", "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", {}, l.name, el("small", {}, (l.date ? "📅 " + dmy(l.date) + " · " : "") + listSub(l))))),
+      ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn", "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", {}, l.name, l.date ? el("small", { class: "hdate" }, dmy(l.date)) : null, el("small", {}, listSub(l))))),
       !state.readOnly && ((state.cfg && state.cfg.listOrder) || []).length ? el("button", { class: "linkbtn hsort", onclick: () => { const prev = state.cfg.listOrder; state.cfg = Object.assign({}, state.cfg, { listOrder: [] }); db.doc("config/main").update({ listOrder: [] }).catch(() => {}); oPush("tornar a ordenar per data", () => { state.cfg = Object.assign({}, state.cfg, { listOrder: prev }); return db.doc("config/main").update({ listOrder: prev }); }); renderArea(); } }, "📅 Torna a ordenar per data") : null,
       state.readOnly ? null : state.newL ? newListBox() : el("button", { class: "gnew", onclick: () => { state.newL = { name: "", tpl: "grups", icon: "🎒" }; renderArea(); } }, "+ Nova llista / esdeveniment"),
       ...archBox()));
