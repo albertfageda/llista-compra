@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-1400",
+   "at": "2026-12-20T13:00+00:00",
+   "desc": "En refrescar l'app es manté la pantalla (súper o llista) on eres"
+  },
+  {
    "id": "20261220-1330",
    "at": "2026-12-20T12:30+00:00",
    "desc": "L'edició d'un producte s'obre al lloc del mateix producte i fa scroll fins allà"

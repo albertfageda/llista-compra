@@ -4166,6 +4166,8 @@ function renderGifts(A) {
 function goOther() { goList("other"); }
 function renderArea() {
   const A = $("area"); if (!A) return;
+  /* 20/12 (Albert): en refrescar (estirar la pantalla) es torna a la mateixa pantalla, no a l'inici */
+  try { sessionStorage.setItem("scr", JSON.stringify({ area: state.area, cur: state.cur || null })); } catch (e) {}
   if (state.area === "gifts") { A.hidden = false; document.body.classList.add("inarea"); renderGifts(A); return; }
   if (state.area === "byp") { A.hidden = false; document.body.classList.add("inarea"); renderByPerson(A); return; }
   if (state.area !== "home" && state.area !== "other") { A.hidden = true; A.replaceChildren(); document.body.classList.remove("inarea"); return; }
@@ -4308,6 +4310,7 @@ function otherAddBox() {
     state.area = "other"; history.replaceState(null, "", location.pathname);
   } catch (e) {}
 })();
+if (!state.area) { try { const sv = JSON.parse(sessionStorage.getItem("scr") || "null"); if (sv && ["home", "super", "other", "gifts"].includes(sv.area)) { state.area = sv.area; if (sv.cur) state.cur = sv.cur; } } catch (e) {} }
 if (!state.area) state.area = "home";
 try { renderArea(); } catch (e) { console.error(e); }
 function ddItem(ico, t, fn) { const i = el("span", { class: "ddi", "aria-hidden": "true" }); i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + DDI[ico] + "</svg>"; return el("button", { role: "menuitem", onclick: () => { closeDd(); fn(); } }, i, t); }
