@@ -3865,6 +3865,8 @@ function backStep() {
   if (state.confirmClose || state.unmarkAsk || state.clearAsk) { state.confirmClose = false; state.unmarkAsk = false; state.clearAsk = false; render(); return true; }
   if (state.q) { state.q = ""; $("q").value = ""; render(); return true; }
   if (state.mode === "shop") { $("modeHome").click(); return true; }
+  /* 20/12 (Albert): des de la llista del súper, enrere torna a l'Inici en lloc de sortir */
+  if (state.area === "super") { goHome(); return true; }
   return false;
 }
 (function () {
