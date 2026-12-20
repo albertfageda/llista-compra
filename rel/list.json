@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2130",
+   "at": "2026-12-20T20:30+00:00",
+   "desc": "Inici: data a la fila del títol, a la dreta"
+  },
+  {
    "id": "20261220-2127",
    "at": "2026-12-20T20:27+00:00",
    "desc": "Inici: data sense icona i comptador a la fila de sota"
