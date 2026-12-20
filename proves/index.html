@@ -989,6 +989,8 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .edmact { display: flex; justify-content: space-between; align-items: center; gap: 8px; } #area .edmr { display: flex; gap: 8px; }
 #area .gcard .gsub { font: 800 .86rem var(--font-body); color: var(--accent); padding: 16px 16px 4px; text-transform: uppercase; letter-spacing: .07em; } #area .gcard .gsub i { background: var(--accent); }
 #area .hbtn.hdrag { position: relative; z-index: 5; box-shadow: 0 10px 26px hsl(150 40% 10% / .3); transition: none; }
+#area .ldate { display: flex; align-items: center; gap: 10px; } #area .ldate input { height: 44px; padding: 0 16px; border: 1.5px solid var(--oline); border-radius: 999px; font: 400 1rem var(--font-body); background: var(--surface); color: var(--fg); } #area label.ldate span { font: 600 .95rem var(--font-body); }
+#area .hsort { align-self: center; border: 0; background: none; color: var(--accent); font: 600 .9rem var(--font-body); padding: 6px 10px; cursor: pointer; }
 #area .home .gnew { margin-top: 4px; }
 #area .ltpl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1.5px solid var(--oline); background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; }
 #area .ltpl.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); } #area .ltpl .hi { font-size: 1.7rem; } #area .ltpl b { display: block; font: 700 1rem var(--font-body); } #area .ltpl small { display: block; font: 400 .82rem var(--font-body); color: var(--muted); }
@@ -4004,8 +4006,9 @@ const LTPL = {
 const LICONS = ["🎒", "🏕️", "🎄", "🎁", "🎂", "🛍️", "🧳", "🏠", "🎉", "📚", "⚽", "📋"];
 function allLists() { const c = (state.cfg && state.cfg.lists) || []; const base = [{ id: "other", name: "Altres compres", icon: "🛍️", tpl: "persona" }, { id: "gifts", name: "Regals Tió i Reis", icon: "🎁", tpl: "regals", occ: true }];
   const out = base.map((b) => Object.assign({}, b, c.find((x) => x.id === b.id) || {})); for (const x of c) if (!base.some((b) => b.id === x.id)) out.push(x);
-  const ord = (state.cfg && state.cfg.listOrder) || [], ix = (x) => { const i = ord.indexOf(x.id); return i < 0 ? 999 : i; };
-  return out.filter((x) => !x.deleted).map((x, i) => [x, i]).sort((a, b) => ix(a[0]) - ix(b[0]) || a[1] - b[1]).map((a) => a[0]); }
+  /* 20/12 (Albert): per defecte, per data (les que en tenen, de la més propera a la més llunyana; després les altres). Si s'arrosseguen, mana l'ordre manual */
+  const ord = (state.cfg && state.cfg.listOrder) || [], ix = (x) => { const i = ord.indexOf(x.id); return i < 0 ? 999 : i; }, dk = (x) => x.date || "9999";
+  return out.filter((x) => !x.deleted).map((x, i) => [x, i]).sort((a, b) => (ord.length ? ix(a[0]) - ix(b[0]) : dk(a[0]).localeCompare(dk(b[0]))) || a[1] - b[1]).map((a) => a[0]); }
 function curList() { return allLists().find((l) => l.id === state.cur) || allLists()[0]; }
 function saveLists(fn) { const c = ((state.cfg && state.cfg.lists) || []).slice(); const n = fn(c) || c; state.cfg = Object.assign({}, state.cfg, { lists: n }); db.doc("config/main").update({ lists: n }).catch(() => showNote("No s'ha pogut desar.")); }
 function otherOf(id) { return (state.other || []).filter((o) => (o.lid || "other") === id); }
@@ -4038,9 +4041,11 @@ function newListBox() {
   return el("div", { class: "oadd nlist" }, el("h3", { class: "oaddt" }, "Nova llista o esdeveniment"),
     el("span", { class: "oq" }, el("i", {}, "1"), "Com es diu?"), ni,
     el("span", { class: "oq" }, el("i", {}, "2"), "Icona"), iconPicker(N.icon, (ic) => { N.icon = ic; N.iconSet = true; renderArea(); }),
+    /* 20/12 (Albert): data opcional de la llista o esdeveniment */
+    el("span", { class: "oq" }, el("i", {}, "3"), "Data", el("small", {}, " (opcional)")), el("div", { class: "ldate" }, el("input", { type: "date", value: N.date || "", "aria-label": "Data de l'esdeveniment", onchange: (e) => { N.date = e.target.value; } }), N.date ? el("button", { type: "button", class: "aback", onclick: () => { N.date = ""; renderArea(); } }, "Treu-la") : null),
     el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { state.newL = null; renderArea(); } }, "Cancel·la"),
       el("button", { type: "button", class: "btn primary", onclick: () => { const nm = cap(N.name.trim()); if (!nm) { ni.focus(); return; } const id = "l" + Date.now().toString(36);
-        saveLists((c) => c.concat({ id, name: nm, icon: N.icon || LTPL[N.tpl].icon, tpl: N.tpl, at: new Date().toISOString() })); oPush("crear la llista «" + nm + "»", () => saveLists((c) => c.filter((x) => x.id !== id))); state.newL = null; goList(id); } }, "Crea-la")));
+        saveLists((c) => c.concat(Object.assign({ id, name: nm, icon: N.icon || LTPL[N.tpl].icon, tpl: N.tpl, at: new Date().toISOString() }, N.date ? { date: N.date } : {}))); oPush("crear la llista «" + nm + "»", () => saveLists((c) => c.filter((x) => x.id !== id))); state.newL = null; goList(id); } }, "Crea-la")));
 }
 function goGifts() { goList("gifts"); }
 function giftSub() { const g = (state.gifts || []).filter((x) => x.season === GIFT_SEASON), n = giftLists().length; return g.length ? g.length + (g.length === 1 ? " regal" : " regals") + " · " + g.filter((x) => !x.done).length + " per comprar" : (n ? n + (n === 1 ? " llista" : " llistes") : "Festes " + GIFT_SEASON + ", per cases"); }
@@ -4061,10 +4066,10 @@ function finishArea(A) {
   if (state.conv) renderConv(A);
   const E = state.edm; if (!E) return;
   const inp = E.confirm ? null : el("input", { type: E.inputType || "text", value: E.value, "aria-label": E.title });
-  const save = () => { if (E.confirm) { state.edm = null; renderArea(); return; } const v = cap(inp.value.trim()); if (!v) { inp.focus(); return; } state.edm = null; E.onSave(v, E.icon); renderArea(); };
+  const save = () => { if (E.confirm) { state.edm = null; renderArea(); return; } const v = cap(inp.value.trim()); if (!v) { inp.focus(); return; } state.edm = null; E.onSave(v, E.icon, E.date); renderArea(); };
   if (inp) { inp.onkeydown = (e) => { if (e.key === "Enter") save(); }; setTimeout(() => { inp.focus(); inp.select(); }, 30); }
   A.append(el("div", { class: "edm", onclick: (e) => { if (e.target.classList.contains("edm")) { state.edm = null; renderArea(); } } }, el("div", { class: "edmb", role: "dialog", "aria-label": E.title },
-    el("h3", {}, E.title), E.hint ? el("p", { class: "vhint" }, E.hint) : null, inp, E.icon !== undefined ? iconPicker(E.icon, (ic) => { E.icon = ic; renderArea(); }, () => { if (inp) E.value = inp.value; }) : null, E.extra ? el("div", { class: "edmx" }, ...E.extra.map((x) => el("button", { type: "button", class: "chip", onclick: () => { state.edm = null; x.fn(); renderArea(); } }, x.label))) : null,
+    el("h3", {}, E.title), E.hint ? el("p", { class: "vhint" }, E.hint) : null, inp, E.date !== undefined ? el("label", { class: "ldate" }, el("span", {}, "📅 Data"), el("input", { type: "date", value: E.date, "aria-label": "Data", onchange: (e) => { E.date = e.target.value; } })) : null, E.icon !== undefined ? iconPicker(E.icon, (ic) => { E.icon = ic; renderArea(); }, () => { if (inp) E.value = inp.value; }) : null, E.extra ? el("div", { class: "edmx" }, ...E.extra.map((x) => el("button", { type: "button", class: "chip", onclick: () => { state.edm = null; x.fn(); renderArea(); } }, x.label))) : null,
     el("div", { class: "edmact" }, E.onDel ? el("button", { class: "gdel", onclick: () => { state.edm = null; E.onDel(); renderArea(); } }, E.delLabel || "Treu-la") : el("span"),
       el("span", { class: "edmr" }, el("button", { class: "aback", onclick: () => { state.edm = null; renderArea(); } }, "Cancel·la"), E.confirm ? null : el("button", { class: "btn primary", onclick: save }, "Desa"))))));
 }
@@ -4089,6 +4094,8 @@ function areaLongPress(key) {
     const doDel = () => { saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, deleted: true }); c[i] = Object.assign({}, c[i], { deleted: true }); return c; }); oPush("esborrar la llista «" + l.name + "»", () => saveLists((c) => c.map((x) => (x.id === v ? Object.assign({}, x, { deleted: false }) : x)))); };
     state.edm = { title: "Llista «" + l.name + "»", value: l.name, icon: l.icon || "📋", hint: (l.archived ? "Arxivada · " + dmy(l.date) + ". " : "") + "Canvia-li el nom o esborra-la" + (empty ? "." : " (té " + n + (n === 1 ? " element" : " elements") + " dins)."), extra: [l.archived ? { label: "📤 Desarxiva-la", fn: () => saveLists((c) => setL(c, v, { archived: false })) } : { label: "📦 Arxiva-la", fn: () => { state.edm = { title: "Arxiva «" + l.name + "»", value: l.date || todayIso(), inputType: "date", hint: "Quina és la data de l'esdeveniment? Així sabràs de quin any és.", onSave: (d) => saveLists((c) => setL(c, v, { archived: true, date: d })) }; } }].concat(l.tpl !== "persona" ? [{ label: "⧉ Repeteix (còpia sense marcar)", fn: () => dupList(l) }] : (true ? [{ label: "🔄 Converteix al format nou", fn: () => { state.conv = { l, items: otherOf(l.id).slice().sort((a, b) => (a.done - b.done) || (a.name || "").localeCompare(b.name || "", "ca")).map((o) => ({ o, gifts: false })) }; } }] : [])), onSave: (nm, ic) => saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, name: nm, icon: ic }); c[i] = Object.assign({}, c[i], { name: nm, icon: ic || c[i].icon }); return c; }),
       onDel: empty ? doDel : () => { state.edm = { confirm: true, title: "Esborrar «" + l.name + "»?", hint: "Desapareixerà de l'inici amb tot el que conté (" + n + (n === 1 ? " element" : " elements") + "). Es pot recuperar amb «Desfés» des de dins de qualsevol llista.", onDel: doDel, delLabel: "Sí, esborra-la" }; }, delLabel: "Esborra-la" }; }
+  if (k === "hlist" && state.edm && state.edm.icon !== undefined && !state.edm.confirm) { const E0 = state.edm, os = E0.onSave; E0.date = (allLists().find((x) => x.id === v) || {}).date || "";
+    E0.onSave = (n, ic, d) => { os(n, ic); saveLists((c) => { const i = c.findIndex((x) => x.id === v); if (i < 0) return c.concat({ id: v, date: d || "" }); c[i] = Object.assign({}, c[i], { date: d || "" }); return c; }); }; }
   if (k === "gift") { const g = (state.gifts || []).find((x) => x.id === v); if (!g) return; const G = state.gft = state.gft || {}; G.open = null; G.form = { list: g.list, id: g.id, what: g.what, forWho: asArr(g.forWho), fromWho: asArr(g.fromWho), qty: g.qty || "", price: g.price || "" }; }
   renderArea();
 }
@@ -4194,7 +4201,8 @@ function renderArea() {
     A.replaceChildren(mb, el("div", { class: "ain home" }, el("h2", {}, "Què voleu comprar?"),
       el("button", { class: "hbtn pri", onclick: goSuper }, el("span", { class: "hi", "aria-hidden": "true" }, "🛒"), el("span", {}, "Compra al súper", el("small", {}, need ? need + (need === 1 ? " producte a la llista" : " productes a la llista") : "La llista de la compra"))),
       /* «Per persona» amagat (20/12): el codi es manté (goByP) per tornar-lo a posar dins de les llistes */
-      ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn", "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", {}, l.name, el("small", {}, listSub(l))))),
+      ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn", "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", {}, l.name, el("small", {}, (l.date ? "📅 " + dmy(l.date) + " · " : "") + listSub(l))))),
+      !state.readOnly && ((state.cfg && state.cfg.listOrder) || []).length ? el("button", { class: "linkbtn hsort", onclick: () => { const prev = state.cfg.listOrder; state.cfg = Object.assign({}, state.cfg, { listOrder: [] }); db.doc("config/main").update({ listOrder: [] }).catch(() => {}); oPush("tornar a ordenar per data", () => { state.cfg = Object.assign({}, state.cfg, { listOrder: prev }); return db.doc("config/main").update({ listOrder: prev }); }); renderArea(); } }, "📅 Torna a ordenar per data") : null,
       state.readOnly ? null : state.newL ? newListBox() : el("button", { class: "gnew", onclick: () => { state.newL = { name: "", tpl: "grups", icon: "🎒" }; renderArea(); } }, "+ Nova llista / esdeveniment"),
       ...archBox()));
     finishArea(A);

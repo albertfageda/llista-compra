@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261220-2124",
+   "at": "2026-12-20T20:24+00:00",
+   "desc": "Llistes amb data opcional; a l'Inici s'ordenen per data"
+  },
+  {
    "id": "20261220-2111",
    "at": "2026-12-20T20:11+00:00",
    "desc": "Inici: arrossega les llistes per ordenar-les (el súper sempre a dalt)"
