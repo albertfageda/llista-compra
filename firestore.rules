@@ -60,6 +60,9 @@ service cloud.firestore {
     match /gifts/{id} {
       allow read, write: if isMember();
     }
+    match /listLog/{id} {
+      allow read, write: if isMember();
+    }
     match /aiPrices/{id} {
       allow read, write: if isMember();
     }

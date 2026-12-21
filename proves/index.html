@@ -958,6 +958,8 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .ahead h2 { flex: 1; margin: 0; font: 700 1.25rem var(--font-body); }
 #area .ahome { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; } #area .ahome svg { width: 24px; height: 24px; }
 #area .gtop2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; } #area .gtop2 > button { flex: 1 1 140px; margin: 0; height: 48px; font-size: 1rem; } #area .gdirect { padding: 4px 6px 8px; } #area .gdirect .gform { margin-top: 6px; }
+#area .hbtn { position: relative; } #area .hbtn .hnew { position: absolute; top: 12px; right: 14px; width: 12px; height: 12px; border-radius: 50%; background: #d93025; box-shadow: 0 0 0 2px var(--surface); }
+#area .chgbox { border: 1.5px solid #d93025; border-radius: 18px; padding: 12px 16px; margin: 4px 0 6px; display: grid; gap: 6px; background: var(--surface); } #area .chgbox .chgl { display: grid; gap: 4px; } #area .chgbox .chgl small { color: var(--muted); } #area .chgbox button { justify-self: end; }
 #area .aback { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .9rem var(--font-body); cursor: pointer; }
 #area .who { display: flex; flex-wrap: wrap; gap: 6px; }
 #area .who .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
@@ -4008,7 +4010,7 @@ function renderByPerson(A) {
   A.replaceChildren(el("div", { class: "ain" }, ...kids));
 }
 function homeBack() { const b = el("button", { class: "ahome", "aria-label": "Torna a l'Inici", title: "Inici", onclick: goHome }); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'; return b; }
-function goHome() { state.area = "home"; renderArea(); }
+function goHome() { if ((state.area === "other" || state.area === "gifts") && state.cur) seenSet(state.cur); state.chg = null; state.area = "home"; renderArea(); }
 function goSuper() { state.area = "super"; renderArea(); render(); }
 const GIFT_SEASON = "2026-27";
 /* 20/12 (Albert): llistes i esdeveniments genèrics. Altres compres i Regals Tió i Reis són dues llistes més (les seves dades no es mouen).
@@ -4028,7 +4030,49 @@ function curList() { return allLists().find((l) => l.id === state.cur) || allLis
 function saveLists(fn) { const c = ((state.cfg && state.cfg.lists) || []).slice(); const n = fn(c) || c; state.cfg = Object.assign({}, state.cfg, { lists: n }); db.doc("config/main").update({ lists: n }).catch(() => showNote("No s'ha pogut desar.")); }
 function otherOf(id) { return (state.other || []).filter((o) => (o.lid || "other") === id); }
 function subsOf(id) { return ((state.cfg && state.cfg.giftLists) || []).filter((l) => (l.lid || "gifts") === id && (id !== "gifts" || l.season === GIFT_SEASON)); }
-function goList(id) { const l = allLists().find((x) => x.id === id); if (!l) return; state.cur = id; state.oth = null; state.gft = null; state.area = l.tpl === "persona" ? "other" : "gifts"; renderArea(); }
+/* 21/12 (Albert): avís de canvis. Cada canvi a una llista (gifts/other) es desa a «listLog» {lid, at, by, uid, t}.
+   A l'Inici, punt vermell a la llista si algú altre hi ha fet canvis des de l'última vegada que hi vas entrar;
+   en entrar-hi, una caixa diu quins canvis i qui els ha fet. «Vist» es guarda en aquest mòbil. */
+function meWho() { try { const u = window.firebase && firebase.auth && firebase.auth().currentUser; if (u) return { uid: u.uid || u.email || "", by: ((u.displayName || u.email || "").split(/[\s@]/)[0]) || "" }; } catch (e) {} return { uid: "", by: "" }; }
+function seenGet(lid) { try { const v = localStorage.getItem("seen:" + lid); if (v) return v; let z = localStorage.getItem("seen0"); if (!z) { z = new Date().toISOString(); localStorage.setItem("seen0", z); } return z; } catch (e) { return "9999"; } }
+function seenSet(lid) { try { localStorage.setItem("seen:" + lid, new Date().toISOString()); } catch (e) {} }
+function lidOfGift(g) { if (!g) return ""; if (allLists().some((l) => l.id === g.list)) return g.list; const gl = ((state.cfg && state.cfg.giftLists) || []).find((x) => x.id === g.list); return gl ? (gl.lid || "gifts") : "gifts"; }
+function lidOfOther(o) { return (o && o.lid) || "other"; }
+function newChanges(lid, since) { const me = meWho().uid; return (state.llog || []).filter((c) => c.lid === lid && c.at > since && (!me || c.uid !== me)).sort((a, b) => b.at.localeCompare(a.at)); }
+function logWrap(db0) {
+  const raw = db0.collection.bind(db0);
+  const log = (lid, t) => { if (!lid || !t) return; const m = meWho(); raw("listLog").add({ lid, t, at: new Date().toISOString(), by: m.by, uid: m.uid }).catch(() => {}); };
+  const desc = (name, old, d, kind) => {
+    const isG = name === "gifts", lid = isG ? lidOfGift(Object.assign({}, old, d)) : lidOfOther(Object.assign({}, old, d)), w = (d && d.what) || (old && old.what) || "";
+    if (kind === "add") return [lid, "ha afegit «" + w + "»"];
+    if (kind === "del") return [lid, "ha esborrat «" + w + "»"];
+    if (d && "done" in d && Object.keys(d).length === 1) return [lid, (d.done ? "ha marcat com a comprat «" : "ha desmarcat «") + w + "»"];
+    if (d && old && (("list" in d && d.list !== old.list) || ("lid" in d && d.lid !== old.lid))) { const o = isG ? lidOfGift(old) : lidOfOther(old); if (o !== lid) log(o, "ha tret «" + w + "»"); return [lid, "ha mogut «" + w + "»"]; }
+    return [lid, "ha editat «" + w + "»"];
+  };
+  db0.collection = (name) => {
+    const c = raw(name); if (name !== "gifts" && name !== "other") return c;
+    const find = (id) => ((name === "gifts" ? state.gifts : state.other) || []).find((x) => x.id === id);
+    return new Proxy(c, { get(t, k) {
+      if (k === "add") return (d) => { const r = t.add(d); try { const [l, x] = desc(name, null, d, "add"); log(l, x); } catch (e) {} return r; };
+      if (k === "doc") return (id) => { const dr = t.doc(id); return new Proxy(dr, { get(u, kk) {
+        if (kk === "update" || kk === "set") return (d, o) => { const r = u[kk](d, o); try { const old = find(id); const [l, x] = desc(name, old, d, old ? "upd" : "add"); log(l, x); } catch (e) {} return r; };
+        if (kk === "delete") return () => { const old = find(id); const r = u.delete(); try { const [l, x] = desc(name, old, {}, "del"); log(l, x); } catch (e) {} return r; };
+        const v = u[kk]; return typeof v === "function" ? v.bind(u) : v; } }); };
+      const v = t[k]; return typeof v === "function" ? v.bind(t) : v; } });
+  };
+  return db0;
+}
+function chgBox() {
+  const C = state.chg; if (!C || C.lid !== state.cur || !C.list.length) return null;
+  const when = (iso) => { const d = new Date(iso), t = new Date(), y = new Date(Date.now() - 864e5), hm = d.toTimeString().slice(0, 5); return d.toDateString() === t.toDateString() ? "avui " + hm : d.toDateString() === y.toDateString() ? "ahir " + hm : dmy(iso.slice(0, 10)) + " " + hm; };
+  const L = C.list.slice(0, 12);
+  return el("div", { class: "chgbox" }, el("b", {}, "🔴 Canvis des de l'última vegada"),
+    el("div", { class: "chgl" }, ...L.map((c) => el("div", {}, "• ", el("b", {}, c.by || "Algú"), " " + c.t, el("small", {}, " · " + when(c.at))))),
+    C.list.length > L.length ? el("small", {}, "… i " + (C.list.length - L.length) + " canvis més") : null,
+    el("button", { type: "button", class: "aback", onclick: () => { state.chg = null; renderArea(); } }, "D'acord"));
+}
+function goList(id) { const l = allLists().find((x) => x.id === id); if (!l) return; state.cur = id; state.oth = null; state.gft = null; state.chg = { lid: id, list: newChanges(id, seenGet(id)) }; seenSet(id); state.area = l.tpl === "persona" ? "other" : "gifts"; renderArea(); }
 function listDone(l) {
   if (l.tpl === "persona") { const o = otherOf(l.id); return o.length > 0 && o.every((x) => x.done); }
   const ids = subsOf(l.id).map((x) => x.id).concat(l.id), g = (state.gifts || []).filter((x) => ids.includes(x.list));
@@ -4143,7 +4187,7 @@ function areaLongPress(key) {
 })();
 function renderGifts(A) {
   const G = state.gft = state.gft || {}; const CL = curList(), T = LTPL[CL.tpl] || LTPL.grups, lists = subsOf(CL.id), lids = lists.map((x) => x.id), gifts = (state.gifts || []).filter((x) => lids.includes(x.list) || x.list === CL.id);
-  const kids = [el("div", { class: "ahead" }, homeBack(), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name + " ", CL.occ ? el("small", { class: "gseas" }, GIFT_SEASON) : null))];
+  const kids = [el("div", { class: "ahead" }, homeBack(), el("h2", {}, (CL.icon ? CL.icon + " " : "") + CL.name + " ", CL.occ ? el("small", { class: "gseas" }, GIFT_SEASON) : null)), chgBox()].filter(Boolean);
   const ro = !!state.readOnly;
   /* nova llista: casa + Tió o Reis */
   if (!ro) {
@@ -4224,7 +4268,7 @@ function renderArea() {
     A.replaceChildren(mb, el("div", { class: "ain home" }, el("div", { class: "htitle" }, el("h2", {}, "Llistes"), state.readOnly ? null : el("button", { class: "hplus", "aria-label": "Nova llista o esdeveniment", title: "Nova llista o esdeveniment", onclick: () => { if (!state.newL) state.newL = { name: "", tpl: "grups", icon: "🎒" }; renderArea(); setTimeout(() => { const n = $("area").querySelector(".nlist"); if (n) n.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } }, "+")),
       el("button", { class: "hbtn pri", onclick: goSuper }, el("span", { class: "hi", "aria-hidden": "true" }, "🛒"), el("span", {}, "Compra al súper", el("small", {}, need ? need + (need === 1 ? " producte a la llista" : " productes a la llista") : "La llista de la compra"))),
       /* «Per persona» amagat (20/12): el codi es manté (goByP) per tornar-lo a posar dins de les llistes */
-      ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn" + (listDone(l) ? " hdone" : ""), "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", { class: "hbody" }, el("span", { class: "htop" }, el("span", { class: "htit" }, l.name)), l.date ? el("small", { class: "hdate" }, dmy(l.date)) : null, el("small", {}, listSub(l))), listDone(l) ? el("span", { class: "hstamp" }, "Completada") : null)),
+      ...allLists().filter((l) => !l.archived).map((l) => el("button", { class: "hbtn" + (listDone(l) ? " hdone" : ""), "data-lp": "hlist:" + l.id, onclick: () => goList(l.id) }, el("span", { class: "hi", "aria-hidden": "true" }, l.icon || "📋"), el("span", { class: "hbody" }, el("span", { class: "htop" }, el("span", { class: "htit" }, l.name)), l.date ? el("small", { class: "hdate" }, dmy(l.date)) : null, el("small", {}, listSub(l))), listDone(l) ? el("span", { class: "hstamp" }, "Completada") : null, newChanges(l.id, seenGet(l.id)).length ? el("span", { class: "hnew", title: "Hi ha canvis nous", "aria-label": "Hi ha canvis nous" }) : null)),
       !state.readOnly && ((state.cfg && state.cfg.listOrder) || []).length ? el("button", { class: "linkbtn hsort", onclick: () => { const prev = state.cfg.listOrder; state.cfg = Object.assign({}, state.cfg, { listOrder: [] }); db.doc("config/main").update({ listOrder: [] }).catch(() => {}); oPush("tornar a ordenar per data", () => { state.cfg = Object.assign({}, state.cfg, { listOrder: prev }); return db.doc("config/main").update({ listOrder: prev }); }); renderArea(); } }, "📅 Torna a ordenar per data") : null,
       state.readOnly ? null : state.newL ? newListBox() : el("button", { class: "gnew", onclick: () => { state.newL = { name: "", tpl: "grups", icon: "🎒" }; renderArea(); } }, "+ Nova llista / esdeveniment"),
       ...archBox()));
@@ -4239,7 +4283,7 @@ function renderArea() {
   const selBtn = !state.readOnly && mine.length ? el("button", { class: "aback", onclick: () => { O.sel = O.sel ? null : []; O.open = null; renderArea(); } }, O.sel ? "Cancel·la" : "Selecciona") : null;
   /* 19/12 (Albert): el filtre es diferencia del «Per a qui?»: etiqueta «Filtra», opció «Tots» i estil propi */
   const filt = el("div", { class: "who ofilt", role: "group", "aria-label": "Filtra la llista" }, (() => { const f = el("span", { class: "oflab", title: "Filtra" }); f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>'; return f; })(), ...[null, "Family", ...ppl].map((p) => el("button", { class: "chip" + (O.who === p ? " on" : ""), "aria-pressed": String(O.who === p), onclick: () => { O.who = p; if (O.add && !O.add.name && !O.add.img && !O.add.link) O.add = null; renderArea(); } }, p || "Tots")));
-  const kids = [head];
+  const kids = [head, chgBox()].filter(Boolean);
   if (O.sel) { const all = mine, n = O.sel.length;
     kids.push(el("div", { class: "oselbar" }, el("span", {}, n ? n + (n === 1 ? " seleccionada" : " seleccionades") : "Toca les coses que vulguis esborrar"),
       el("button", { onclick: () => { O.sel = all.filter((o) => o.done).map((o) => o.id); renderArea(); } }, "Les comprades"),
@@ -4395,12 +4439,14 @@ render();
 
 (async () => {
   db = window.claude ? await window.claude.use("db") : null;
+  if (db) { try { db = logWrap(db); } catch (e) {} }
   if (!db) { setSync("off", "Sense connexió"); state.loaded = true; showNote("No s'ha pogut connectar amb la llista."); render(); return; }
   const timer = setTimeout(() => setSync("off", "Sense connexió"), 10000);
   db.doc("config/main").onSnapshot((s) => { const d = s.data(); state.cfg = d || {}; relCheck(d); state.cats = (d && Array.isArray(d.categories)) ? d.categories : []; state.shops = (d && d.shops && typeof d.shops === "object") ? d.shops : {}; state.routes = (d && d.routes && typeof d.routes === "object") ? d.routes : {}; render(); }, () => {});
   db.collection("prices").onSnapshot((snap) => { const P = {}; for (const d of snap.docs) { const v = d.data(); if (v && v.p && typeof v.p === "object") P[d.id] = v.p; } state.prices = P; render(); }, () => {});
   db.collection("gifts").onSnapshot((snap) => { state.gifts = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); renderArea(); }, () => {});
   db.collection("other").onSnapshot((snap) => { state.other = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); renderArea(); }, () => {});
+  db.collection("listLog").onSnapshot((snap) => { state.llog = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((c) => c && c.at); if (!state.llogPruned) { state.llogPruned = true; const old = new Date(Date.now() - 60 * 864e5).toISOString(); state.llog.filter((c) => c.at < old).slice(0, 50).forEach((c) => db.collection("listLog").doc(c.id).delete().catch(() => {})); } if (state.area === "home") renderArea(); }, () => {});
   db.collection("aiPrices").doc("main").onSnapshot((d) => { const v = d && (typeof d.data === "function" ? d.data() : null); state.aiEst = (v && v.p) || {}; if (state.mode === "shop") render(); }, () => {});
   db.collection("priceLog").onSnapshot((snap) => { state.plog = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); }, () => {});
   db.collection("trips").onSnapshot((snap) => { state.tripsAll = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((t) => t.at); state.trips = state.tripsAll.filter((t) => !t.deleted).sort((a, b) => b.at.localeCompare(a.at)); if (state.menu) renderMenu(); }, () => {});
