@@ -4193,6 +4193,17 @@ function areaLongPress(key) {
   A.addEventListener("click", (e) => { if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); } }, true);
   A.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-lp]")) e.preventDefault(); });
 })();
+/* 24/12 (Albert): botó per tornar a l'ordre alfabètic quan s'ha mogut alguna cosa a mà */
+function alphaBtn(items, col, subs) {
+  const its = (items || []).filter((x) => typeof x.ord === "number"), sl = (subs || []).filter((x) => typeof x.ord === "number");
+  if (!its.length && !sl.length) return null;
+  return el("button", { class: "linkbtn hsort", onclick: () => {
+    const prevI = its.map((x) => [x.id, x.ord]), all = ((state.cfg && state.cfg.giftLists) || []).slice(), prevL = all.map((x) => Object.assign({}, x)), ids = sl.map((x) => x.id);
+    its.forEach((x) => { x.ord = null; db.collection(col).doc(x.id).update({ ord: null }).catch(() => {}); });
+    if (ids.length) saveGiftLists(all.map((x) => { if (!ids.includes(x.id)) return x; const y = Object.assign({}, x); delete y.ord; return y; }));
+    oPush("tornar a l'ordre alfabètic", () => Promise.all(prevI.map(([id, o]) => db.collection(col).doc(id).update({ ord: o }))).then(() => { if (ids.length) saveGiftLists(prevL); }));
+    renderArea(); } }, "🔤 Torna a ordenar per ordre alfabètic");
+}
 function reorderArea(kind, ids) {
   if (kind === "list") { const all = ((state.cfg && state.cfg.giftLists) || []).slice(), prev = all.map((x) => Object.assign({}, x));
     saveGiftLists(all.map((x) => (ids.includes(x.id) ? Object.assign({}, x, { ord: ids.indexOf(x.id) }) : x))); oPush("canviar l'ordre de les subllistes", () => saveGiftLists(prev)); return renderArea(); }
@@ -4265,6 +4276,7 @@ function renderGifts(A) {
   for (const l of lists.slice().sort((a, b) => (typeof a.ord === "number" || typeof b.ord === "number" ? 0 : (a.occ === b.occ ? 0 : a.occ === "Tió" ? -1 : 1)) || byOrd((x) => x.house)(a, b))) cardFor(l, false);
   if (!lists.length && !hasDirect && ro) kids.push(el("p", { class: "vhint" }, "Encara no hi ha res a la llista."));
   const lu = ((state.oth && state.oth.undo) || []).slice(-1)[0];
+  if (!ro) { const ab = alphaBtn(gifts, "gifts", lists); if (ab) kids.push(ab); }
   if (lu && !ro) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));
   A.replaceChildren(el("div", { class: "ain" }, ...kids)); finishArea(A);
 }
@@ -4347,6 +4359,7 @@ function renderArea() {
     kids.push(el("section", { class: "scard ocardp" + (left ? "" : " alldone") }, el("div", { class: "sch" }, el("span", { class: "schn" }, g), el("span", { class: "schc" }, left ? "falten " + left : "tot comprat")),
       ...items.map((o) => orow(o, g))));
   }
+  if (!state.readOnly) { const ab = alphaBtn(mine, "other", null); if (ab) kids.push(ab); }
   A.replaceChildren(el("div", { class: "ain" }, ...kids)); finishArea(A);
 }
 function otherAddBox() {

@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261224-1100",
+   "at": "2026-12-24T10:00+00:00",
+   "desc": "Llistes: botó «Torna a ordenar per ordre alfabètic»"
+  },
+  {
    "id": "20261224-1054",
    "at": "2026-12-24T09:54+00:00",
    "desc": "Ordre alfabètic a les llistes, arrossegar per moure; treu llegir full"
