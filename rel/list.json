@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261224-1054",
+   "at": "2026-12-24T09:54+00:00",
+   "desc": "Ordre alfabètic a les llistes, arrossegar per moure; treu llegir full"
+  },
+  {
    "id": "20261224-1038",
    "at": "2026-12-24T09:38+00:00",
    "desc": "Llegir full: només afegeix el que falta, noms literals, sense tocar el que hi ha"
