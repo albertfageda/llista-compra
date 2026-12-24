@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261224-1038",
+   "at": "2026-12-24T09:38+00:00",
+   "desc": "Llegir full: només afegeix el que falta, noms literals, sense tocar el que hi ha"
+  },
+  {
    "id": "20261224-1019",
    "at": "2026-12-24T09:19+00:00",
    "desc": "Llistes de regals/grups: llegir un full escrit a mà amb la IA"
