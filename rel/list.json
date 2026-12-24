@@ -2,6 +2,11 @@
  "default": "20261130-0107",
  "versions": [
   {
+   "id": "20261224-1019",
+   "at": "2026-12-24T09:19+00:00",
+   "desc": "Llistes de regals/grups: llegir un full escrit a mà amb la IA"
+  },
+  {
    "id": "20261221-2259",
    "at": "2026-12-21T21:59+00:00",
    "desc": "Avís de canvis: punt vermell a les llistes i què ha canviat"

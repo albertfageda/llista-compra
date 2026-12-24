@@ -960,6 +960,7 @@ body:not(.has-footer) header > .summary:not(:empty) { border-top-color: transpar
 #area .gtop2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; } #area .gtop2 > button { flex: 1 1 140px; margin: 0; height: 48px; font-size: 1rem; } #area .gdirect { padding: 4px 6px 8px; } #area .gdirect .gform { margin-top: 6px; }
 #area .hbtn { position: relative; } #area .hbtn .hnew { position: absolute; top: 12px; right: 14px; width: 12px; height: 12px; border-radius: 50%; background: #d93025; box-shadow: 0 0 0 2px var(--surface); }
 #area .chgbox { border: 1.5px solid #d93025; border-radius: 18px; padding: 12px 16px; margin: 4px 0 6px; display: grid; gap: 6px; background: var(--surface); } #area .chgbox .chgl { display: grid; gap: 4px; } #area .chgbox .chgl small { color: var(--muted); } #area .chgbox button { justify-self: end; }
+#area .gphoto { width: 100%; } #area .impall { display: flex; gap: 8px; align-items: center; font-weight: 700; flex-wrap: wrap; } #area .impall small { font-weight: 400; color: var(--muted); } #area .impbox .imps { font: 800 .85rem var(--font-body); text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; } #area .impr { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; padding: 6px 4px; font: 500 1rem var(--font-body); color: var(--fg); cursor: pointer; } #area .impr:not(.on) { opacity: .55; } #area .impr small { color: var(--muted); } #area .impr .impd { color: #b26a00; font-weight: 600; } #area .impc { flex: none; font-size: 1.15rem; }
 #area .aback { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 .9rem var(--font-body); cursor: pointer; }
 #area .who { display: flex; flex-wrap: wrap; gap: 6px; }
 #area .who .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: 600 .9rem var(--font-body); cursor: pointer; }
@@ -4202,6 +4203,9 @@ function renderGifts(A) {
             saveGiftLists(all); G.newList = false; G.nl = null; renderArea(); } }, "Crea-la"))));
     } else kids.push(el("div", { class: "gtop2" }, el("button", { class: "gnew", onclick: () => { G.newList = true; G.form = null; renderArea(); } }, CL.occ ? "+ Afegeix una casa" : "+ Afegeix una subllista"),
       el("button", { class: "gadd", onclick: () => { G.form = { list: CL.id, what: "", forWho: [], fromWho: [], qty: "", price: "" }; G.open = null; G.newList = false; renderArea(); } }, T.add)));
+    /* 24/12 (Albert): llegir un full escrit a mà amb la IA i afegir el que falti a la llista */
+    let sf = null; try { sf = sampleFn; } catch (e) {}
+    if (sf && !G.newList) kids.push(G.imp ? impBox(CL, lists, gifts, T) : el("button", { class: "gnew gphoto", onclick: () => { const f = el("input", { type: "file", accept: "image/*", hidden: "" }); f.onchange = () => { const x = f.files && f.files[0]; f.remove(); if (x) readSheet(x, CL, lists, gifts); }; document.body.append(f); f.click(); } }, "📷 Llegeix un full amb la IA"));
   }
   /* 20/12 (Albert): flexible: es poden afegir productes directament a la llista (sense subllista) o dins d'una subllista */
   const hasDirect = gifts.some((x) => x.list === CL.id);
@@ -4251,6 +4255,62 @@ function renderGifts(A) {
   const lu = ((state.oth && state.oth.undo) || []).slice(-1)[0];
   if (lu && !ro) kids.push(el("button", { class: "oundo", onclick: oUndo }, el("b", {}, "↶ Desfés"), el("span", {}, cap(lu.label))));
   A.replaceChildren(el("div", { class: "ain" }, ...kids)); finishArea(A);
+}
+function impBox(CL, lists, gifts, T) {
+  const G = state.gft, I = G.imp;
+  if (I.busy) return el("div", { class: "oadd" }, el("p", { class: "tread", role: "status" }, el("span", { class: "spin", "aria-hidden": "true" }), "Llegint el full… pot trigar una mica."));
+  if (I.err) return el("div", { class: "oadd" }, el("h3", { class: "oaddt" }, "No s'ha pogut llegir el full"), el("p", { class: "vhint" }, I.err), el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { G.imp = null; renderArea(); } }, "Tanca")));
+  const sel = I.rows.filter((r) => r.on).length + (I.done ? I.rows.filter((r) => r.dup && !r.dupDone).length : 0);
+  let lastS = null, lastF = null; const rows = [];
+  for (const r of I.rows) {
+    if (r.sub !== lastS) { rows.push(el("div", { class: "imps" }, (r.subNew ? "🆕 " : "") + (r.sub || "Directament a la llista"))); lastS = r.sub; lastF = null; }
+    if (r.forWho !== lastF) { rows.push(el("div", { class: "sfam gsub" }, el("i", { "aria-hidden": "true" }), r.forWho ? "Per a " + r.forWho : "Sense destinatari")); lastF = r.forWho; }
+    rows.push(el("button", { type: "button", class: "impr" + (r.on ? " on" : "") + (r.dup ? " dup" : ""), onclick: () => { r.on = !r.on; renderArea(); } }, el("span", { class: "impc", "aria-hidden": "true" }, r.on ? "☑" : "☐"), el("span", {}, r.what, r.fromWho.length ? el("small", {}, " · " + T.by.toLowerCase() + " " + r.fromWho.join(", ")) : null, r.dup ? el("small", { class: "impd" }, " · ja hi és") : null)));
+  }
+  const nd = I.rows.filter((r) => r.dup && !r.dupDone).length;
+  return el("div", { class: "oadd impbox" }, el("h3", { class: "oaddt" }, "Del full: revisa què vols afegir"),
+    el("p", { class: "vhint" }, "Marcat = s'afegirà. El que ja hi és surt desmarcat. Toca una línia per canviar-la."),
+    el("label", { class: "impall" }, el("input", { type: "checkbox", checked: I.done || null, onchange: (e) => { I.done = e.target.checked; renderArea(); } }), " Tot ja està comprat", nd ? el("small", {}, nd === 1 ? " (també marca com a comprada la que ja hi era)" : " (també marca com a comprades les " + nd + " que ja hi eren)") : null), ...rows,
+    el("div", { class: "oact2" }, el("button", { type: "button", class: "aback", onclick: () => { G.imp = null; renderArea(); } }, "Cancel·la"),
+      el("button", { type: "button", class: "btn primary", disabled: !sel || null, onclick: () => impApply(CL, lists) }, (I.done ? "Desa " : "Afegeix ") + sel)));
+}
+async function readSheet(file, CL, lists, gifts) {
+  const G = state.gft = state.gft || {}; G.imp = { busy: true }; renderArea();
+  let blob = file;
+  try { const bmp = await createImageBitmap(file); const sc = Math.min(1, 2200 / Math.max(bmp.width, bmp.height)); const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc); cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); blob = await new Promise((res) => cv.toBlob((b) => res(b || file), "image/jpeg", 0.85)); } catch (e) {}
+  const subs = lists.map((x) => x.occ ? x.house + " · " + x.occ : x.house), ppl = (people(CL.id) || []).map((x) => (typeof x === "string" ? x : x && x.name)).filter(Boolean);
+  const prompt = "La foto és un full escrit a mà amb llistes de regals o de coses per comprar, agrupades per seccions (títols) i per a qui és cada cosa.\n" +
+    "La llista de l'app on s'afegirà es diu «" + CL.name + "». Subllistes que ja té: " + (subs.length ? subs.join(", ") : "cap") + ". Persones conegudes: " + (ppl.length ? ppl.join(", ") : "cap") + ".\n" +
+    "Extreu NOMÉS les seccions del full que corresponen a aquesta llista (p. ex. si la llista es diu «Tió», les seccions «Tió …» i no les de «Reis …»; si el nom de la llista no apareix als títols, totes).\n" +
+    "Per a cada cosa dona: sub = la subllista (la casa o el grup del títol, p. ex. «Molló», «Sant Joan»; fes servir exactament el nom d'una subllista existent si és la mateixa, encara que al full estigui mal escrit); forWho = per a qui és (el nom escrit a l'esquerra del bloc; corregeix-lo cap a una persona coneguda si s'hi assembla); what = la cosa, amb l'ortografia corregida en català però sense inventar; fromWho = qui la fa o la compra (el que hi ha entre parèntesis o dins d'un cercle). Abreviatures: A = Albert, M = Marta, AM = Albert i Marta; «iaia» es manté «Iaia». Si un cercle o parèntesi va al costat d'un grup de línies, aplica'l a totes. Ignora les línies buides, els requadres buits i les marques de retolador.\n" +
+    'Respon NOMÉS amb JSON: {"items":[{"sub":"Molló","forWho":"Arià","what":"Jersei Nike","fromWho":["Marta"]}]}';
+  try {
+    const r = await sampleFn.json(prompt, { images: [blob], modelTier: "default" });
+    const its = (r && Array.isArray(r.items) ? r.items : []).filter((x) => x && x.what);
+    if (!its.length) throw { msg: "No hi he trobat cap cosa per a aquesta llista." };
+    const N = (x) => norm(String(x || "")).replace(/[^a-z0-9 ]/g, "").trim();
+    const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+    const subOf = (name) => { const n = N(name); if (!n) return null; return lists.find((l) => N(l.house) === n || N(l.occ ? l.house + " " + l.occ : l.house) === n || N(l.house).includes(n) || n.includes(N(l.house))) || lists.find((l) => lev(N(l.house), n) <= (n.length > 6 ? 2 : 1)) || null; };
+    const rows = its.map((x) => { const sl = subOf(x.sub), what = cap(String(x.what).trim()), fw = cap(String(x.forWho || "").trim()), fr = asArr(x.fromWho).map((y) => cap(String(y).trim())).filter(Boolean);
+      const lid = sl ? sl.id : (x.sub ? "" : CL.id);
+      const dg = !!lid && gifts.find((g) => g.list === lid && (N(g.what) === N(what) || (N(g.what).length > 3 && (N(g.what).includes(N(what)) || N(what).includes(N(g.what))))) && (!fw || !asArr(g.forWho).length || asArr(g.forWho).some((p) => N(p) === N(fw))));
+      return { sub: sl ? sl.house : cap(String(x.sub || "").trim()), subId: lid, subNew: !sl && !!x.sub, forWho: fw, what, fromWho: fr, dup: !!dg, dupId: dg ? dg.id : null, dupDone: !!(dg && dg.done), on: !dg }; });
+    rows.sort((a, b) => (a.sub || "").localeCompare(b.sub || "") || a.forWho.localeCompare(b.forWho));
+    G.imp = { rows };
+  } catch (e) { G.imp = { err: (e && e.msg) || "Prova amb una foto més nítida i amb el full sencer." }; }
+  renderArea();
+}
+async function impApply(CL, lists) {
+  const G = state.gft, I = G.imp, rows = I.rows.filter((r) => r.on); G.imp = null; renderArea();
+  const all = ((state.cfg && state.cfg.giftLists) || []).slice(), made = {};
+  for (const r of rows) if (!r.subId) { const k = r.sub; if (!made[k]) { const ex = all.find((l) => (l.lid || "gifts") === CL.id && l.house === k); made[k] = ex ? ex.id : null; if (!ex) { const n = Object.assign({ id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), season: GIFT_SEASON, house: k }, CL.occ ? { occ: "Tió" } : {}, CL.id !== "gifts" ? { lid: CL.id } : {}); all.push(n); made[k] = n.id; } } r.subId = made[k]; }
+  if (Object.keys(made).length) saveGiftLists(all);
+  let n = 0; const ids = [];
+  for (const r of rows) { try { const d = await db.collection("gifts").add({ what: r.what, forWho: r.forWho ? [r.forWho] : [], fromWho: r.fromWho, qty: null, price: null, list: r.subId, season: GIFT_SEASON, done: !!I.done, at: new Date().toISOString() }); ids.push(d.id); n++; } catch (e) {} }
+  const marked = I.done ? I.rows.filter((r) => r.dup && r.dupId && !r.dupDone).map((r) => r.dupId) : [];
+  for (const id of marked) { try { await db.collection("gifts").doc(id).update({ done: true }); } catch (e) {} }
+  if (ids.length || marked.length) oPush("afegir " + ids.length + " coses del full", () => Promise.all(ids.map((id) => db.collection("gifts").doc(id).delete()).concat(marked.map((id) => db.collection("gifts").doc(id).update({ done: false })))));
+  showNote(n ? "Afegides " + n + " coses del full." : "No s'ha pogut desar."); renderArea();
 }
 function goOther() { goList("other"); }
 function renderArea() {
